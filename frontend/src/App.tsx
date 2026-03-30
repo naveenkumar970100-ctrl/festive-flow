@@ -61,6 +61,12 @@ import Favorites from "./pages/Favorites";
 import ResetPassword from "./pages/ResetPassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import QRCodeGenerator from "./pages/QRCodeGenerator";
+import AIRecommendations from "./pages/AIRecommendations";
+import MerchantRecommendations from "./pages/MerchantRecommendations";
+import AdminRecommendations from "./pages/admin/AdminRecommendations";
+import LanguageSettings from "./pages/LanguageSettings";
+import MerchantLanguage from "./pages/MerchantLanguage";
+import AdminLanguage from "./pages/admin/AdminLanguage";
 
 const queryClient = new QueryClient();
 
@@ -108,6 +114,8 @@ const App = () => (
               <Route path="/favorites" element={<ProtectedRoute allowedRoles={["customer"]}><Favorites /></ProtectedRoute>} />
               <Route path="/customer-dashboard/settings" element={<ProtectedRoute allowedRoles={["customer"]}><CustomerSettings /></ProtectedRoute>} />
               <Route path="/customer-dashboard/profile" element={<ProtectedRoute allowedRoles={["customer"]}><CustomerProfile /></ProtectedRoute>} />
+              <Route path="/customer-dashboard/ai-recommendations" element={<ProtectedRoute allowedRoles={["customer"]}><AIRecommendations /></ProtectedRoute>} />
+              <Route path="/customer-dashboard/language" element={<ProtectedRoute allowedRoles={["customer"]}><LanguageSettings /></ProtectedRoute>} />
               
               {/* Merchant Routes */}
               <Route path="/merchant-dashboard/events" element={<ProtectedRoute allowedRoles={["merchant"]}><MerchantEvents /></ProtectedRoute>} />
@@ -123,6 +131,8 @@ const App = () => (
               <Route path="/merchant-dashboard/marketing" element={<ProtectedRoute allowedRoles={["merchant"]}><MarketingTools /></ProtectedRoute>} />
               <Route path="/merchant-dashboard/qr-codes" element={<ProtectedRoute allowedRoles={["merchant"]}><QRCodeGenerator /></ProtectedRoute>} />
               <Route path="/merchant-dashboard/settings" element={<ProtectedRoute allowedRoles={["merchant"]}><MerchantSettings /></ProtectedRoute>} />
+              <Route path="/merchant-dashboard/ai-recommendations" element={<ProtectedRoute allowedRoles={["merchant"]}><MerchantRecommendations /></ProtectedRoute>} />
+              <Route path="/merchant-dashboard/language" element={<ProtectedRoute allowedRoles={["merchant"]}><MerchantLanguage /></ProtectedRoute>} />
               {/* Legacy merchant routes (kept for backwards compat) */}
               <Route path="/merchant-settings" element={<ProtectedRoute allowedRoles={["merchant", "admin"]}><MerchantSettings /></ProtectedRoute>} />
               <Route path="/customer-settings" element={<ProtectedRoute allowedRoles={["customer"]}><CustomerSettings /></ProtectedRoute>} />
@@ -146,6 +156,8 @@ const App = () => (
               <Route path="/admin-dashboard/payouts" element={<ProtectedRoute allowedRoles={["admin"]}><AdminPayouts /></ProtectedRoute>} />
               <Route path="/admin-dashboard/bookings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminBookings /></ProtectedRoute>} />
               <Route path="/admin-dashboard/reports" element={<ProtectedRoute allowedRoles={["admin"]}><AdminReports /></ProtectedRoute>} />
+              <Route path="/admin-dashboard/ai-recommendations" element={<ProtectedRoute allowedRoles={["admin"]}><AdminRecommendations /></ProtectedRoute>} />
+              <Route path="/admin-dashboard/language" element={<ProtectedRoute allowedRoles={["admin"]}><AdminLanguage /></ProtectedRoute>} />
               <Route path="/create-event" element={<ProtectedRoute allowedRoles={["merchant"]}><CreateEvent /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>

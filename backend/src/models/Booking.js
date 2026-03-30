@@ -77,7 +77,9 @@ const bookingSchema = new mongoose.Schema(
     addOns: [{
       name:  { type: String },
       price: { type: Number }
-    }]
+    }],
+    // Seat numbers selected by customer (e.g. ["diamond-A1", "gold-B3", "seat-C2"])
+    selectedSeatNumbers: [{ type: String }]
   },
   { timestamps: true }
 );

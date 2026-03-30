@@ -209,7 +209,9 @@ router.post("/", verifyToken, async (req, res) => {
         appliedAt: new Date()
       } : {},
       // Add-ons selected by customer
-      addOns: Array.isArray(req.body.addOns) ? req.body.addOns : []
+      addOns: Array.isArray(req.body.addOns) ? req.body.addOns : [],
+      // Seat numbers selected by customer
+      selectedSeatNumbers: Array.isArray(req.body.seatNumbers) ? req.body.seatNumbers : []
     });
 
     // Increment ticket sold count for ticketed events
@@ -1284,8 +1286,7 @@ router.post("/validate/:ticketId/mark-used", verifyToken, requireRole("merchant"
 router.post("/:merchantId/process-payout", verifyToken, requireRole("admin"), async (req, res) => {
   try {
     const { merchantId } = req.params;
-    const { totalAmount, bookingIds } = req.body;
-
+    const { totalAmount, bookingIds, note } = req.body;
 
     // Validate merchant exists
     const merchant = await User.findById(merchantId);
@@ -1293,7 +1294,11 @@ router.post("/:merchantId/process-payout", verifyToken, requireRole("admin"), as
       return res.status(404).json({ error: "Merchant not found" });
     }
 
-    // Update bookings to mark payout as processed
+    if (!totalAmount || totalAmount <= 0) {
+      return res.status(400).json({ error: "Invalid payout amount" });
+    }
+
+    // Mark bookings as payout processed
     if (bookingIds && bookingIds.length > 0) {
       await Booking.updateMany(
         { _id: { $in: bookingIds } },
@@ -1301,21 +1306,49 @@ router.post("/:merchantId/process-payout", verifyToken, requireRole("admin"), as
       );
     }
 
-    // Create notification for merchant
+    // Generate a transaction reference
+    const transactionId = `PAY-ADMIN-${Date.now()}`;
+
+    // Create a Withdrawal record (status: completed) so merchant's availableBalance is credited
+    const Withdrawal = (await import("../models/Withdrawal.js")).default;
+    const withdrawal = await Withdrawal.create({
+      merchant: merchantId,
+      amount: totalAmount,
+      status: "completed",
+      bankDetails: { accountHolder: merchant.name, bankName: "Admin Processed", accountNumber: "N/A", ifscCode: "N/A" },
+      requestedAt: new Date(),
+      approvedAt: new Date(),
+      completedAt: new Date(),
+      transactionId
+    });
+
+    // Create a Transaction record for the merchant's history
+    const Transaction = (await import("../models/Transaction.js")).default;
+    await Transaction.create({
+      merchant: merchantId,
+      type: "withdrawal",
+      amount: totalAmount,
+      description: `Admin payout of ₹${totalAmount.toLocaleString()}${note ? ` — ${note}` : ""}`,
+      status: "completed",
+      relatedId: withdrawal._id.toString()
+    });
+
+    // Notify merchant
     await createNotification(
       merchantId,
-      "Payout Processed",
-      `Your payout of â‚¹${totalAmount.toLocaleString()} has been processed and will be transferred to your account within 2-3 business days.`,
-      "payout",
+      "Payout Credited ✅",
+      `₹${Number(totalAmount).toLocaleString()} has been credited to your account by admin. Transaction ID: ${transactionId}`,
+      "booking",
       merchantId,
-      "/merchant-dashboard/payouts"
+      "/merchant-dashboard/earnings"
     );
 
     res.json({ 
       success: true, 
-      message: "Payout processed successfully",
+      message: "Payout processed and credited to merchant successfully",
       merchant: merchant.name,
-      amount: totalAmount
+      amount: totalAmount,
+      transactionId
     });
   } catch (error) {
     res.status(500).json({ error: "Failed to process payout" });

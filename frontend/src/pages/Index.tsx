@@ -181,46 +181,46 @@ const Index = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden h-[65vh]">
+      <section className="relative isolate overflow-hidden min-h-[70vh] flex items-center">
         <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&q=80" alt="Event celebration" className="absolute inset-0 h-full w-full object-cover" loading="eager" />
-        <div className="absolute inset-0 bg-black/50" />
+        <div className="absolute inset-0 bg-black/55" />
         <div className="absolute inset-0" style={{ background: "var(--gradient-glow)" }} />
         
-        <div className="absolute inset-0 flex items-center">
-          <div className="container mx-auto px-4 py-10 mt-12">
+        <div className="relative w-full">
+          <div className="container mx-auto px-4 py-20 pt-28">
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
-              className="max-w-3xl pt-20"
+              className="max-w-3xl"
             >
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.2 }}
-                className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-2 text-sm text-primary"
+                className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs sm:text-sm text-primary"
               >
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Discover Extraordinary Events
               </motion.div>
-              <h1 className="font-display text-5xl font-bold leading-tight md:text-7xl">
+              <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl md:text-6xl lg:text-7xl">
                 <span className="text-white">Create </span>
                 <span className="text-gradient">Unforgettable</span>
                 <br />
                 <span className="text-white">Moments</span>
               </h1>
-              <p className="mt-6 max-w-xl text-lg text-white/80">
+              <p className="mt-4 max-w-xl text-sm sm:text-base lg:text-lg text-white/80">
                 From intimate workshops to grand festivals — discover, book, and manage events 
                 that bring people together and create lasting memories.
               </p>
-              <div className="mt-8 flex flex-wrap gap-4">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <Link to="/events">
-                  <Button size="lg" className="bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow">
+                  <Button size="lg" className="bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow text-sm sm:text-base">
                     Explore Events <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
                 <Link to="/register">
-                  <Button size="lg" variant="outline">
+                  <Button size="lg" variant="outline" className="text-sm sm:text-base">
                     Start Hosting
                   </Button>
                 </Link>
@@ -232,7 +232,7 @@ const Index = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6, duration: 0.6 }}
-              className="mt-12 grid grid-cols-3 gap-6 max-w-lg"
+              className="mt-10 grid grid-cols-3 gap-4 max-w-xs sm:max-w-sm"
             >
               {[
                 { label: "Events", value: "1,800+" },
@@ -240,8 +240,8 @@ const Index = () => {
                 { label: "Merchants", value: "340+" },
               ].map((stat) => (
                 <div key={stat.label} className="text-center">
-                  <p className="font-display text-2xl font-bold text-gradient">{stat.value}</p>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                  <p className="font-display text-xl sm:text-2xl font-bold text-gradient">{stat.value}</p>
+                  <p className="text-xs sm:text-sm text-white/70">{stat.label}</p>
                 </div>
               ))}
             </motion.div>
@@ -250,21 +250,16 @@ const Index = () => {
       </section>
 
       {/* Live Events Section */}
-      <section className="py-20 bg-red-500/5">
+      <section className="py-12 sm:py-20 bg-red-500/5">
         <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="mb-12"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <Video className="h-8 w-8 text-red-500" />
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-8 sm:mb-12">
+            <div className="flex items-center gap-3 mb-3">
+              <Video className="h-6 w-6 sm:h-8 sm:w-8 text-red-500 shrink-0" />
               <div>
-                <h2 className="font-display text-3xl font-bold md:text-4xl">
+                <h2 className="font-display text-2xl font-bold sm:text-3xl md:text-4xl">
                   🔴 <span className="text-gradient">Live</span> Events
                 </h2>
-                <p className="mt-2 text-muted-foreground">Watch exclusive events happening right now - View Only Mode</p>
+                <p className="mt-1 text-sm text-muted-foreground">Watch exclusive events happening right now</p>
               </div>
             </div>
           </motion.div>
@@ -452,9 +447,9 @@ const Index = () => {
       </section>
 
       {/* Our Services */}
-      <section className="py-20 bg-secondary/30">
+      <section className="py-12 sm:py-20 bg-secondary/30">
         <div className="container mx-auto px-4">
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-8 sm:mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-3xl font-bold md:text-4xl">
                 End-to-End Event Planning <span className="text-gradient">Services</span>
@@ -489,7 +484,7 @@ const Index = () => {
               <Briefcase className="h-4 w-4 opacity-50" /> No services available for this category yet.
             </div>
           ) : (
-          <div className="flex flex-wrap gap-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:flex lg:flex-wrap lg:gap-5">
             {filteredServices.map((svc: any, i: number) => (
               <motion.div
                 key={svc._id}
@@ -497,9 +492,9 @@ const Index = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className="w-44 rounded-2xl border border-border bg-card overflow-hidden shadow-sm"
+                className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm lg:w-44"
               >
-                <div className="h-40 overflow-hidden bg-secondary">
+                <div className="h-32 sm:h-40 overflow-hidden bg-secondary">
                   {imgSrc(svc.image) ? (
                     <img
                       src={imgSrc(svc.image)}
@@ -512,8 +507,8 @@ const Index = () => {
                     </div>
                   )}
                 </div>
-                <div className="p-3 text-center">
-                  <p className="font-medium text-sm text-foreground">{svc.name}</p>
+                <div className="p-2 sm:p-3 text-center">
+                  <p className="font-medium text-xs sm:text-sm text-foreground">{svc.name}</p>
                 </div>
               </motion.div>
             ))}
@@ -660,15 +655,15 @@ const Index = () => {
       )}
 
       {/* How It Works */}
-      <section className="py-20 bg-secondary/30">
+      <section className="py-12 sm:py-20 bg-secondary/30">
         <div className="container mx-auto px-4">
-          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-12">
-            <h2 className="font-display text-3xl font-bold md:text-4xl">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-8 sm:mb-12">
+            <h2 className="font-display text-2xl font-bold sm:text-3xl md:text-4xl">
               How <span className="text-gradient">JoyEvents</span> Works
             </h2>
-            <p className="mt-2 text-muted-foreground">Three simple steps to your next great experience</p>
+            <p className="mt-2 text-sm sm:text-base text-muted-foreground">Three simple steps to your next great experience</p>
           </motion.div>
-          <div className="grid gap-8 md:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-3">
             {[
               { icon: <Sparkles className="h-6 w-6" />, title: "Discover", desc: "Browse thousands of events across categories that match your interests." },
               { icon: <Users className="h-6 w-6" />, title: "Book", desc: "Secure your spot with our seamless booking experience and instant confirmations." },

@@ -1130,3 +1130,38 @@ export async function apiCustomerReply(id: string, text: string, token: string) 
   if (!res.ok) throw new Error("Failed to send reply");
   return res.json();
 }
+
+// ── AI Recommendations ───────────────────────────────────────────────────────
+
+export async function apiGetCustomerRecommendations(token: string) {
+  const res = await fetch(`${API_URL}/api/recommendations/customer`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error || "Failed to fetch recommendations");
+  }
+  return res.json();
+}
+
+export async function apiGetMerchantRecommendationStats(token: string) {
+  const res = await fetch(`${API_URL}/api/recommendations/merchant`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error || "Failed to fetch recommendation stats");
+  }
+  return res.json();
+}
+
+export async function apiGetAdminRecommendationData(token: string) {
+  const res = await fetch(`${API_URL}/api/recommendations/admin`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error || "Failed to fetch admin recommendation data");
+  }
+  return res.json();
+}

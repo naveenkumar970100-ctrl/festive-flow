@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import { apiMyBookings, apiListEvents, apiListServices } from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import EventCard from "@/components/EventCard";
@@ -23,6 +24,7 @@ const STATUS_BADGE: Record<string, string> = {
 const UserDashboard = () => {
   const { token, user } = useAuth() as any;
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"all" | "upcoming" | "completed">("all");
@@ -147,52 +149,47 @@ const UserDashboard = () => {
 
   return (
     <CustomerLayout>
-      <section className="p-8">
-        <div className="container mx-auto px-4">
+      <section className="p-4 sm:p-6 lg:p-8">
+        <div className="container mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <div className="mb-2">
-                <span className="text-muted-foreground text-lg">Welcome back,</span>
-                <span className="font-display text-2xl font-bold text-gradient ml-2">
+              <div className="mb-1">
+                <span className="text-muted-foreground text-base sm:text-lg">{t("welcome_back")},</span>
+                <span className="font-display text-xl sm:text-2xl font-bold text-gradient ml-2">
                   {user?.name || 'Customer'}
                 </span>
               </div>
-              <p className="mt-1 text-muted-foreground">Track your bookings and manage upcoming experiences.</p>
+              <p className="text-sm text-muted-foreground">Track your bookings and manage upcoming experiences.</p>
             </div>
             
-            {/* Search Section with Location and Text Search */}
+            {/* Search Section */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex-shrink-0 flex items-center gap-3"
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 md:flex-shrink-0"
             >
-              {/* Location Search (Left) */}
-              <div className="relative">
+              {/* Location Search */}
+              <div className="relative sm:w-[200px]">
                 <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="text"
                   placeholder="Location (e.g., Mumbai)"
                   value={locationQuery}
                   onChange={(e) => setLocationQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleSearch(e);
-                    }
-                  }}
-                  className="border-border bg-secondary pl-10 w-[200px] focus:w-[220px] transition-all"
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(e); } }}
+                  className="border-border bg-secondary pl-10 w-full"
                 />
               </div>
               
-              {/* Main Search (Right) */}
-              <form onSubmit={handleSearch} className="relative">
+              {/* Main Search */}
+              <form onSubmit={handleSearch} className="relative sm:w-[300px]">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="text"
                   placeholder="Search events & services..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="border-border bg-secondary pl-10 w-[300px] focus:w-[350px] transition-all"
+                  className="border-border bg-secondary pl-10 w-full pr-20"
                 />
                 <Button 
                   type="submit" 
@@ -200,7 +197,7 @@ const UserDashboard = () => {
                   variant="ghost" 
                   className="absolute right-1 top-1/2 -translate-y-1/2 h-7 px-3 hover:bg-primary hover:text-primary-foreground"
                 >
-                  Search
+                  {t("search")}
                 </Button>
               </form>
             </motion.div>
@@ -328,10 +325,10 @@ const UserDashboard = () => {
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-xl font-bold flex items-center gap-2">
-                <Ticket className="h-5 w-5 text-primary" /> Recent Bookings
+                <Ticket className="h-5 w-5 text-primary" /> {t("recent_bookings")}
               </h2>
               <Link to="/my-requests">
-                <Button size="sm" variant="outline">View All</Button>
+                <Button size="sm" variant="outline">{t("view_all")}</Button>
               </Link>
             </div>
 
@@ -350,41 +347,38 @@ const UserDashboard = () => {
               </div>
             ) : (
               <div className="rounded-xl border border-border bg-card overflow-hidden">
-                <table className="w-full text-sm">
+                <div className="overflow-x-auto">
+                <table className="w-full text-sm min-w-[500px]">
                   <thead>
                     <tr className="border-b border-border bg-secondary/50">
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">#</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Service/Event</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Price</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Date & Time</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Actions</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">#</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Service/Event</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Price</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Date</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Status</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {bookings.slice(0, 5).map((b, idx) => (
                       <tr key={b._id} className="border-b border-border last:border-0 hover:bg-secondary/20 transition-colors">
-                        <td className="px-4 py-3 text-muted-foreground">{idx + 1}</td>
-                        <td className="px-4 py-3 font-medium">
-                          {b.event?.title || b.serviceName}
-                          {b.event && (
-                            <span className="block text-xs text-primary mt-1">🎫 Event</span>
-                          )}
+                        <td className="px-3 py-3 text-muted-foreground">{idx + 1}</td>
+                        <td className="px-3 py-3 font-medium max-w-[140px]">
+                          <div className="truncate">{b.event?.title || b.serviceName}</div>
+                          {b.event && <span className="block text-xs text-primary mt-0.5">🎫 Event</span>}
                         </td>
-                        <td className="px-4 py-3 font-semibold">₹{b.price}</td>
-                        <td className="px-4 py-3 text-muted-foreground">
-                          <div>
-                            <div className="text-sm">{new Date(b.datetime).toLocaleDateString()}</div>
-                            <div className="text-xs">{new Date(b.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                          </div>
+                        <td className="px-3 py-3 font-semibold whitespace-nowrap">₹{b.price}</td>
+                        <td className="px-3 py-3 text-muted-foreground whitespace-nowrap">
+                          <div className="text-xs">{new Date(b.datetime).toLocaleDateString()}</div>
+                          <div className="text-xs">{new Date(b.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                         </td>
-                        <td className="px-4 py-3">
-                          <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${STATUS_BADGE[b.status] || "bg-secondary text-muted-foreground"}`}>
+                        <td className="px-3 py-3">
+                          <span className={`rounded-full px-2 py-1 text-xs font-semibold capitalize whitespace-nowrap ${STATUS_BADGE[b.status] || "bg-secondary text-muted-foreground"}`}>
                             {b.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3">
-                          <div className="flex gap-2">
+                        <td className="px-3 py-3">
+                          <div className="flex gap-1.5 flex-wrap">
                             {/* Download Ticket for confirmed event bookings */}
                             {(b.status === "confirmed" || b.status === "completed") && b.ticketId && b.event && (
                               <Button
@@ -586,16 +580,17 @@ const UserDashboard = () => {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             )}
           </motion.div>
 
           {/* Stats */}
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard title="Total Bookings" value={loading ? "…" : bookings.length} icon={<Ticket className="h-5 w-5" />} index={0} />
-            <StatCard title="Upcoming" value={loading ? "…" : upcomingBookings.length} icon={<Calendar className="h-5 w-5" />} index={1} />
-            <StatCard title="Completed" value={loading ? "…" : completedBookings.length} icon={<CheckCircle2 className="h-5 w-5" />} index={2} />
-            <StatCard title="Total Spent" value={loading ? "…" : `₹${totalSpent.toLocaleString()}`} icon={<DollarSign className="h-5 w-5" />} index={3} />
+            <StatCard title={t("total_bookings")} value={loading ? "…" : bookings.length} icon={<Ticket className="h-5 w-5" />} index={0} />
+            <StatCard title={t("upcoming")} value={loading ? "…" : upcomingBookings.length} icon={<Calendar className="h-5 w-5" />} index={1} />
+            <StatCard title={t("completed")} value={loading ? "…" : completedBookings.length} icon={<CheckCircle2 className="h-5 w-5" />} index={2} />
+            <StatCard title={t("total_spent")} value={loading ? "…" : `₹${totalSpent.toLocaleString()}`} icon={<DollarSign className="h-5 w-5" />} index={3} />
           </div>
 
           {/* Live Events Section */}
@@ -641,32 +636,32 @@ const UserDashboard = () => {
           </motion.div>
 
           {/* Booking History with tabs */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-12">
-            <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-              <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-8 sm:mt-12">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-3">
+              <h2 className="font-display text-xl sm:text-2xl font-bold flex items-center gap-2">
                 <BarChart3 className="h-5 w-5 text-primary" /> My Bookings
               </h2>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   onClick={() => setTab("all")}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${tab === "all" ? "bg-gradient-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                  className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${tab === "all" ? "bg-gradient-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
                 >
                   All ({bookings.length})
                 </button>
                 <button
                   onClick={() => setTab("upcoming")}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${tab === "upcoming" ? "bg-gradient-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                  className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${tab === "upcoming" ? "bg-gradient-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
                 >
                   Upcoming ({upcomingBookings.length})
                 </button>
                 <button
                   onClick={() => setTab("completed")}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${tab === "completed" ? "bg-gradient-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+                  className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${tab === "completed" ? "bg-gradient-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
                 >
-                  Completed ({completedBookings.length})
+                  Done ({completedBookings.length})
                 </button>
                 <Link to="/my-requests">
-                  <Button size="sm" variant="outline">Full List</Button>
+                  <Button size="sm" variant="outline" className="text-xs">Full List</Button>
                 </Link>
               </div>
             </div>
@@ -681,8 +676,9 @@ const UserDashboard = () => {
                 {tab === "all" ? "No bookings yet." : tab === "upcoming" ? "No upcoming bookings." : "No completed bookings."}
               </div>
             ) : (
-              <div className="rounded-xl border border-border bg-card overflow-x-auto">
-                <table className="w-full text-sm">
+              <div className="rounded-xl border border-border bg-card overflow-hidden">
+                <div className="overflow-x-auto">
+                <table className="w-full text-sm min-w-[480px]">
                   <thead>
                     <tr className="border-b border-border bg-secondary/50">
                       <th className="text-left px-4 py-3 font-medium text-muted-foreground">#</th>
@@ -957,13 +953,14 @@ const UserDashboard = () => {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             )}
           </motion.div>
 
           {/* Book a Service */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-12">
-            <div className="flex items-center justify-between mb-6">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-8 sm:mt-12">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
               <h2 className="font-display flex items-center gap-2 text-2xl font-bold">
                 <Clock className="h-5 w-5 text-primary" /> Book a Service
               </h2>

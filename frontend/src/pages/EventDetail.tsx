@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Layout from "@/components/Layout";
 import SimplePayment from "@/components/SimplePayment";
+import SeatSelection from "@/components/SeatSelection";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
@@ -17,7 +18,7 @@ import { savePendingEventBooking } from "@/lib/bookingState";
 const EventDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isLoggedIn, token } = useAuth();
+  const { isLoggedIn, token, role } = useAuth() as any;
   const [event, setEvent] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
@@ -25,6 +26,7 @@ const EventDetail = () => {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedTickets, setSelectedTickets] = useState<{ [key: string]: number }>({});
   const [selectedSession, setSelectedSession] = useState<"day" | "night" | null>(null);
+  const [showSeatModal, setShowSeatModal] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [appliedPromo, setAppliedPromo] = useState<any>(null);
   const [promoError, setPromoError] = useState("");
@@ -149,12 +151,8 @@ const EventDetail = () => {
   }, [showPaymentModal]);
 
   const handleBookEvent = () => {
-    console.log('🎫 Book Now clicked - isLoggedIn:', isLoggedIn, 'hasToken:', !!token);
     if (!isLoggedIn || !token) {
       const returnUrl = `/customer-dashboard/events/${id}`;
-      console.log('💾 SAVING authReturnTo:', returnUrl);
-      
-      // Save pending state for restoration after login
       savePendingEventBooking({
         eventId: id!,
         eventTitle: event.title,
@@ -164,54 +162,13 @@ const EventDetail = () => {
         promoCode: appliedPromo?.code || promoCode,
         returnTo: returnUrl
       });
-
       localStorage.setItem("authReturnTo", returnUrl);
-      console.log('✅ Saved to localStorage. Current value:', localStorage.getItem("authReturnTo"));
       toast.error("Please sign in to book this event");
       navigate(`/login?redirect=${encodeURIComponent(returnUrl)}`);
       return;
     }
-
-    if (event.eventType === "ticketed") {
-      // Check if all tickets are sold out
-      if (event.hasMultipleSessions) {
-        // For day/night events, check which sessions are enabled
-        const dayEnabled = event.sessions?.day?.enabled;
-        const nightEnabled = event.sessions?.night?.enabled;
-        
-        // Check if all tickets are sold out
-        const dayAllSoldOut = event.sessions?.day?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
-        const nightAllSoldOut = event.sessions?.night?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
-        
-        if (dayAllSoldOut && nightAllSoldOut) {
-          toast.error("This event is sold out");
-          return;
-        }
-        
-        // Auto-select session if only one is enabled
-        if (dayEnabled && !nightEnabled) {
-          setSelectedSession("day");
-        } else if (nightEnabled && !dayEnabled) {
-          setSelectedSession("night");
-        } else {
-          // Both enabled - let customer choose
-          setSelectedSession(null);
-        }
-      } else {
-        // For normal ticketed events
-        const allSoldOut = event.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
-        if (allSoldOut) {
-          toast.error("This event is sold out");
-          return;
-        }
-      }
-      
-      // Reset tickets when opening modal
-      setSelectedTickets({});
-      setShowTicketModal(true);
-    } else {
-      setShowPaymentModal(true);
-    }
+    // Seats already selected inline — go straight to payment
+    setShowPaymentModal(true);
   };
 
   const handleProceedToPayment = () => {
@@ -409,45 +366,13 @@ const EventDetail = () => {
             {/* Sidebar */}
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>
               <div className="sticky top-24 rounded-xl border border-border bg-card p-6 space-y-5">
-                {event.eventType === "ticketed" ? (
-                  <>
-                    <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
-                      <h3 className="font-display text-lg font-semibold mb-2 flex items-center gap-2">
-                        <Ticket className="h-5 w-5 text-primary" />
-                        Ticket Selection
-                      </h3>
-                      <p className="text-sm text-muted-foreground mb-3">
-                        {Object.values(selectedTickets).reduce((sum: number, q: any) => sum + q, 0)} ticket(s) selected
-                      </p>
-                      <Button
-                        onClick={() => setShowTicketModal(true)}
-                        className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90"
-                      >
-                        <Ticket className="mr-2 h-4 w-4" />
-                        Select Tickets
-                      </Button>
-                    </div>
 
-                    {Object.keys(selectedTickets).length > 0 && Object.values(selectedTickets).some((q: any) => q > 0) && (
-                      <div className="space-y-2 p-3 rounded-lg bg-primary/10 border border-primary/20">
-                        <div className="flex items-center justify-between">
-                          <span className="font-display text-2xl font-bold text-gradient">₹{getTicketPrice()}</span>
-                        </div>
-                        <div className="text-sm text-muted-foreground space-y-1">
-                          {Object.entries(selectedTickets).map(([type, qty]: any) => {
-                            if (qty > 0) {
-                              const ticket = event.tickets?.find((t: any) => t.type === type);
-                              return (
-                                <p key={type} className="capitalize">
-                                  {type} × {qty} = ₹{(ticket?.price || 0) * qty}
-                                </p>
-                              );
-                            }
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </>
+                {/* ── Header price ─────────────────────────────────────── */}
+                {event.eventType === "ticketed" ? (
+                  <div className="flex items-center gap-2">
+                    <Ticket className="h-5 w-5 text-primary" />
+                    <span className="font-display text-lg font-semibold">Book This Event</span>
+                  </div>
                 ) : (
                   <div className="flex items-center justify-between">
                     <span className="font-display text-3xl font-bold text-gradient">₹{event.price}</span>
@@ -455,6 +380,7 @@ const EventDetail = () => {
                   </div>
                 )}
 
+                {/* ── Event meta ───────────────────────────────────────── */}
                 <div className="space-y-3">
                   {[
                     { icon: Calendar, label: event.datetime ? new Date(event.datetime).toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : null },
@@ -468,149 +394,174 @@ const EventDetail = () => {
                   ))}
                 </div>
 
+                {/* ── Attendees bar (fullService) ──────────────────────── */}
                 {event.eventType === "fullService" && (
-                <div>
-                  <div className="flex items-center justify-between text-sm mb-2">
-                    <span className="text-muted-foreground flex items-center gap-1"><Users className="h-3 w-3" /> Attendees</span>
-                    <span className="text-foreground font-medium">
-                      {attendeesCount}{maxAttendees > 0 ? ` / ${maxAttendees}` : " booked"}
-                      {maxAttendees > 0 && attendeesCount >= maxAttendees && (
-                        <span className="ml-2 text-red-500 font-semibold text-xs">Full</span>
-                      )}
-                    </span>
-                  </div>
-                  {maxAttendees > 0 && (
-                  <div className="h-2 rounded-full bg-secondary overflow-hidden">
-                    <div className="h-full rounded-full bg-gradient-primary transition-all" style={{ width: `${progress}%` }} />
-                  </div>
-                  )}
-                </div>
-                )}
-
-                {/* Quantity selector for fullService events */}
-                {event.eventType === "fullService" && (() => {
-                  const remaining = maxAttendees > 0 ? maxAttendees - attendeesCount : Infinity;
-                  const isFull = maxAttendees > 0 && attendeesCount >= maxAttendees;
-                  return (
-                    <div className="p-3 rounded-lg bg-secondary/50 border border-border">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-medium flex items-center gap-1">
-                          <Users className="h-4 w-4 text-primary" /> Number of Tickets
-                        </span>
-                        {maxAttendees > 0 && (
-                          <span className="text-xs text-muted-foreground">{remaining === Infinity ? "Unlimited" : `${remaining} left`}</span>
+                  <div>
+                    <div className="flex items-center justify-between text-sm mb-2">
+                      <span className="text-muted-foreground flex items-center gap-1"><Users className="h-3 w-3" /> Attendees</span>
+                      <span className="text-foreground font-medium">
+                        {attendeesCount}{maxAttendees > 0 ? ` / ${maxAttendees}` : " booked"}
+                        {maxAttendees > 0 && attendeesCount >= maxAttendees && (
+                          <span className="ml-2 text-red-500 font-semibold text-xs">Full</span>
                         )}
+                      </span>
+                    </div>
+                    {maxAttendees > 0 && (
+                      <div className="h-2 rounded-full bg-secondary overflow-hidden">
+                        <div className="h-full rounded-full bg-gradient-primary transition-all" style={{ width: `${progress}%` }} />
                       </div>
-                      {isFull ? (
-                        <p className="text-sm text-red-500 font-semibold">This event is full</p>
-                      ) : (
-                        <div className="flex items-center gap-3 mt-2">
-                          <button
-                            onClick={() => setFullServiceQty(q => Math.max(1, q - 1))}
-                            className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors"
-                          >−</button>
-                          <span className="w-10 text-center font-semibold text-lg">{fullServiceQty}</span>
-                          <button
-                            onClick={() => setFullServiceQty(q => Math.min(remaining === Infinity ? 999 : remaining, q + 1))}
-                            className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors"
-                          >+</button>
-                          <span className="text-xs text-muted-foreground ml-1">× ₹{event.price} each</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Tag className="h-4 w-4 text-amber-600" />
-                    <p className="text-sm font-semibold text-amber-600">Apply Promo Code</p>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Enter code"
-                        value={promoCode}
-                        onChange={(e) => {
-                          setPromoCode(e.target.value);
-                          setPromoError("");
-                        }}
-                        className="text-sm h-8"
-                      />
-                      <Button
-                        onClick={applyPromoCode}
-                        size="sm"
-                        variant="outline"
-                        className="h-8"
-                      >
-                        Apply
-                      </Button>
-                    </div>
-                    {promoError && (
-                      <p className="text-xs text-red-500">{promoError}</p>
                     )}
                   </div>
-                  <AvailablePromoCodes
-                    onApply={applyPromoByCode}
-                    appliedCode={appliedPromo?.code}
-                    eventId={event._id}
-                    merchantId={event.createdBy?._id || event.createdBy}
-                    context={event.eventType === "fullService" ? "fullServiceEvent" : "ticketedEvent"}
-                    itemCategory={event.category}
-                  />
-                </div>
+                )}
 
-                {/* Price Display */}
-                <div className="space-y-2 p-3 rounded-lg bg-primary/10 border border-primary/20">
-                  {appliedPromo && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Subtotal:</span>
-                      <span className="line-through text-muted-foreground">₹{getTicketPrice()}</span>
+                {/* ── SEAT SELECTION — only for logged-in customers ────── */}
+                {isLoggedIn && role === "customer" ? (
+                  <>
+                    <div className="rounded-xl border border-primary/30 bg-primary/5 overflow-hidden">
+                      <div className="px-4 py-3 border-b border-primary/20 flex items-center gap-2">
+                        <Ticket className="h-4 w-4 text-primary" />
+                        <span className="font-semibold text-sm">Select Your Seats</span>
+                        {(event.eventType === "ticketed"
+                          ? Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0) > 0
+                          : fullServiceQty > 0) && (
+                          <span className="ml-auto text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                            {event.eventType === "ticketed"
+                              ? `${Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0)} selected`
+                              : `${fullServiceQty} selected`}
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-3 max-h-[420px] overflow-y-auto">
+                        <SeatSelection
+                          eventType={event.eventType}
+                          tickets={event.hasMultipleSessions && selectedSession
+                            ? event.sessions?.[selectedSession]?.tickets
+                            : event.tickets}
+                          maxAttendees={event.maxAttendees}
+                          attendeesCount={event.attendeesCount}
+                          price={event.price}
+                          onConfirm={(sel) => {
+                            if (sel.selectedTickets) setSelectedTickets(sel.selectedTickets);
+                            if (sel.quantity) setFullServiceQty(sel.quantity);
+                            setShowPaymentModal(true);
+                          }}
+                          onClose={() => {}}
+                          inline
+                        />
+                      </div>
                     </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <span className="font-display text-lg font-semibold">Total:</span>
-                    <span className="font-display text-2xl font-bold text-gradient">₹{getFinalPrice().toFixed(0)}</span>
-                  </div>
-                  {appliedPromo && (
-                    <p className="text-xs text-green-600 font-semibold">
-                      You save ₹{(getTicketPrice() - getFinalPrice()).toFixed(0)}
-                    </p>
-                  )}
-                </div>
 
-                <Button
-                  className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow disabled:opacity-60 disabled:cursor-not-allowed"
-                  size="lg"
-                  onClick={handleBookEvent}
-                  disabled={
-                    (event.eventType === "ticketed" && (() => {
-                      if (event.hasMultipleSessions) {
-                        const dayAllSoldOut = event.sessions?.day?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
-                        const nightAllSoldOut = event.sessions?.night?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
-                        return dayAllSoldOut && nightAllSoldOut;
+                    {/* ── Promo code ─────────────────────────────────────── */}
+                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Tag className="h-4 w-4 text-amber-600" />
+                        <p className="text-sm font-semibold text-amber-600">Promo Code</p>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="Enter code"
+                            value={promoCode}
+                            onChange={(e) => { setPromoCode(e.target.value); setPromoError(""); }}
+                            className="text-sm h-8"
+                          />
+                          <Button onClick={applyPromoCode} size="sm" variant="outline" className="h-8">Apply</Button>
+                        </div>
+                        {promoError && <p className="text-xs text-red-500">{promoError}</p>}
+                      </div>
+                      <AvailablePromoCodes
+                        onApply={applyPromoByCode}
+                        appliedCode={appliedPromo?.code}
+                        eventId={event._id}
+                        merchantId={event.createdBy?._id || event.createdBy}
+                        context={event.eventType === "fullService" ? "fullServiceEvent" : "ticketedEvent"}
+                        itemCategory={event.category}
+                      />
+                    </div>
+
+                    {/* ── Price summary ──────────────────────────────────── */}
+                    <div className="space-y-2 p-3 rounded-lg bg-primary/10 border border-primary/20">
+                      {appliedPromo && (
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Subtotal:</span>
+                          <span className="line-through text-muted-foreground">₹{getTicketPrice()}</span>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between">
+                        <span className="font-display text-lg font-semibold">Total:</span>
+                        <span className="font-display text-2xl font-bold text-gradient">₹{getFinalPrice().toFixed(0)}</span>
+                      </div>
+                      {appliedPromo && (
+                        <p className="text-xs text-green-600 font-semibold">
+                          You save ₹{(getTicketPrice() - getFinalPrice()).toFixed(0)}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* ── Confirm Booking button — gated behind seat selection ── */}
+                    <Button
+                      className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow disabled:opacity-50 disabled:cursor-not-allowed"
+                      size="lg"
+                      onClick={handleBookEvent}
+                      disabled={
+                        // ticketed: must have at least 1 seat selected
+                        (event.eventType === "ticketed" && Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0) === 0) ||
+                        // fullService: must have qty > 0 and not full
+                        (event.eventType === "fullService" && (fullServiceQty === 0 || (maxAttendees > 0 && attendeesCount >= maxAttendees))) ||
+                        // sold out checks
+                        (event.eventType === "ticketed" && (() => {
+                          if (event.hasMultipleSessions) {
+                            const d = event.sessions?.day?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
+                            const n = event.sessions?.night?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
+                            return d && n;
+                          }
+                          return event.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
+                        })())
                       }
-                      return event.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
-                    })()) ||
-                    (event.eventType === "fullService" && maxAttendees > 0 && attendeesCount >= maxAttendees)
-                  }
-                >
-                  <DollarSign className="mr-2 h-4 w-4" />
-                  {(() => {
-                    if (event.eventType === "ticketed") {
-                      if (event.hasMultipleSessions) {
-                        const dayAllSoldOut = event.sessions?.day?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
-                        const nightAllSoldOut = event.sessions?.night?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
-                        if (dayAllSoldOut && nightAllSoldOut) return "Sold Out";
-                      } else {
-                        if (event.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0)) return "Sold Out";
-                      }
-                    } else if (event.eventType === "fullService" && maxAttendees > 0 && attendeesCount >= maxAttendees) {
-                      return "Full";
-                    }
-                    return `Book Now - ₹${getFinalPrice().toFixed(0)}`;
-                  })()}
-                </Button>
+                    >
+                      <DollarSign className="mr-2 h-4 w-4" />
+                      {(() => {
+                        if (event.eventType === "ticketed") {
+                          const soldOut = event.hasMultipleSessions
+                            ? event.sessions?.day?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0) &&
+                              event.sessions?.night?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0)
+                            : event.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
+                          if (soldOut) return "Sold Out";
+                          const total = Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0);
+                          return total === 0 ? "Select Seats to Continue" : `Confirm Booking — ₹${getFinalPrice().toFixed(0)}`;
+                        }
+                        if (maxAttendees > 0 && attendeesCount >= maxAttendees) return "Full";
+                        return fullServiceQty === 0 ? "Select Seats to Continue" : `Confirm Booking — ₹${getFinalPrice().toFixed(0)}`;
+                      })()}
+                    </Button>
+                  </>
+                ) : (
+                  /* ── Not logged in or not a customer: show price + login prompt ── */
+                  <>
+                    {event.eventType === "fullService" && (
+                      <div className="p-3 rounded-lg bg-secondary/50 border border-border">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-sm font-medium flex items-center gap-1">
+                            <Users className="h-4 w-4 text-primary" /> Number of Tickets
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 mt-2">
+                          <button onClick={() => setFullServiceQty(q => Math.max(1, q - 1))} className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">−</button>
+                          <span className="w-10 text-center font-semibold text-lg">{fullServiceQty}</span>
+                          <button onClick={() => setFullServiceQty(q => q + 1)} className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">+</button>
+                          <span className="text-xs text-muted-foreground ml-1">× ₹{event.price} each</span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-center space-y-3">
+                      <Ticket className="h-8 w-8 text-primary mx-auto" />
+                      <p className="text-sm font-semibold">Sign in as a customer to select seats and book</p>
+                      <Button className="w-full bg-gradient-primary text-primary-foreground" onClick={handleBookEvent}>
+                        Sign In to Book
+                      </Button>
+                    </div>
+                  </>
+                )}
 
                 <div className="flex gap-2">
                   <Button variant="outline" className="flex-1" onClick={handleToggleFavorite} disabled={favLoading}>
@@ -695,6 +646,25 @@ const EventDetail = () => {
           </div>
         </motion.div>
       )}
+
+      {/* Seat Selection Modal */}
+      <Dialog open={showSeatModal} onOpenChange={setShowSeatModal}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          {event && (
+            <SeatSelection
+              eventType={event.eventType}
+              tickets={event.hasMultipleSessions && selectedSession
+                ? event.sessions?.[selectedSession]?.tickets
+                : event.tickets}
+              maxAttendees={event.maxAttendees}
+              attendeesCount={event.attendeesCount}
+              price={event.price}
+              onConfirm={handleSeatConfirm}
+              onClose={() => setShowSeatModal(false)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Ticket Selection Modal */}
       <Dialog open={showTicketModal} onOpenChange={setShowTicketModal}>

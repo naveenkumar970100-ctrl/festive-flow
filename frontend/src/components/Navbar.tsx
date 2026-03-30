@@ -1,12 +1,15 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "next-themes";
-import { motion } from "framer-motion";
-import { Calendar, Menu, X, User, Store, Shield, Sun, Moon, ChevronDown, Heart } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Calendar, X, User, Store, Shield, Sun, Moon, ChevronDown, Heart, Briefcase, Menu } from "lucide-react";
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { dashboardPaths, roleLabels } from "@/lib/auth";
 import NotificationBell from "@/components/NotificationBell";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { usePlatformName } from "@/hooks/usePlatformName";
 import {
   DropdownMenu,
@@ -20,9 +23,11 @@ import { clearSession } from "@/lib/session";
 const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }) => {
   const { role, isLoggedIn, setIsLoggedIn, setToken, setUser } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [expandedMobileMenu, setExpandedMobileMenu] = useState<string | null>(null);
   const dashboardPath = dashboardPaths[role];
   const platformName = usePlatformName();
 
@@ -110,25 +115,25 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
   }
 
   const logoElement = hideDashboardLinks ? (
-    <div className="flex items-center gap-2 cursor-default w-64 shrink-0">
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary">
+    <div className="flex items-center gap-2 cursor-default shrink-0">
+      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-primary shrink-0">
         <Calendar className="h-5 w-5 text-primary-foreground" />
       </div>
-      <span className="font-display text-xl font-bold text-foreground">{platformName}</span>
+      <span className="font-display text-lg font-bold text-foreground hidden sm:block">{platformName}</span>
     </div>
   ) : isCustomer ? (
     <Link to="/customer-dashboard" className="flex items-center gap-2">
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary">
+      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-primary shrink-0">
         <Calendar className="h-5 w-5 text-primary-foreground" />
       </div>
-      <span className="font-display text-xl font-bold text-foreground">{platformName}</span>
+      <span className="font-display text-lg font-bold text-foreground hidden sm:block">{platformName}</span>
     </Link>
   ) : (
     <Link to="/" className="flex items-center gap-2">
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary">
+      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-primary shrink-0">
         <Calendar className="h-5 w-5 text-primary-foreground" />
       </div>
-      <span className="font-display text-xl font-bold text-foreground">{platformName}</span>
+      <span className="font-display text-lg font-bold text-foreground hidden sm:block">{platformName}</span>
     </Link>
   );
 
@@ -136,6 +141,7 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
   const RoleIcon = roleIcons[role] || User;
 
   return (
+    <>
     <motion.nav
       initial={{ y: -100 }}
       animate={{ y: 0 }}
@@ -221,6 +227,8 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
             <NotificationBell />
           )}
 
+          <LanguageSwitcher />
+
           <Button
             variant="ghost"
             size="sm"
@@ -238,18 +246,18 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
           {!isAuthPage && (
             isLoggedIn ? (
               <Button variant="outline" size="sm" onClick={handleLogout}>
-                Logout
+                {t("logout")}
               </Button>
             ) : (
               <>
                 <Link to="/login">
                   <Button size="sm" variant="outline" className="text-foreground hover:bg-secondary">
-                    Sign In
+                    {t("sign_in")}
                   </Button>
                 </Link>
                 <Link to="/register">
                   <Button size="sm" className="bg-gradient-primary text-primary-foreground hover:opacity-90">
-                    Register Now
+                    {t("register")}
                   </Button>
                 </Link>
               </>
@@ -258,160 +266,349 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
           {isLoginPage && !isLoggedIn && (
             <Link to="/register">
               <Button size="sm" className="bg-gradient-primary text-primary-foreground hover:opacity-90">
-                Register Now
+                {t("register")}
               </Button>
             </Link>
           )}
           {isRegisterPage && !isLoggedIn && (
             <Link to="/login">
               <Button size="sm" variant="outline" className="text-foreground hover:bg-secondary">
-                Sign In
+                {t("sign_in")}
               </Button>
             </Link>
           )}
         </div>
 
-        <button className="text-foreground xl:hidden" onClick={() => setMobileOpen(!mobileOpen)}>
-          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        <button
+          className="flex items-center justify-center w-10 h-10 rounded-lg text-foreground hover:bg-secondary transition-colors xl:hidden"
+          onClick={() => { setMobileOpen(!mobileOpen); if (mobileOpen) setExpandedMobileMenu(null); }}
+          aria-label="Toggle menu"
+        >
+          <motion.div
+            animate={mobileOpen ? "open" : "closed"}
+            className="flex flex-col gap-1.5 w-5"
+          >
+            <motion.span
+              variants={{ open: { rotate: 45, y: 8 }, closed: { rotate: 0, y: 0 } }}
+              className="block h-0.5 w-5 bg-foreground rounded-full origin-center transition-all"
+            />
+            <motion.span
+              variants={{ open: { opacity: 0, x: -8 }, closed: { opacity: 1, x: 0 } }}
+              className="block h-0.5 w-5 bg-foreground rounded-full transition-all"
+            />
+            <motion.span
+              variants={{ open: { rotate: -45, y: -8 }, closed: { rotate: 0, y: 0 } }}
+              className="block h-0.5 w-5 bg-foreground rounded-full origin-center transition-all"
+            />
+          </motion.div>
         </button>
       </div>
 
+      {/* Mobile drawer overlay */}
       {mobileOpen && (
         <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          className="glass border-t border-border xl:hidden"
-        >
-          <div className="container mx-auto flex flex-col gap-3 px-4 py-4">
-            {navLinks.map((link) => {
-              if (link.label === "Events") {
-                return (
-                  <div key={link.to} className="flex flex-col gap-2 relative group">
-                    <Link
-                      to={link.to}
-                      onClick={() => setMobileOpen(false)}
-                      className="text-sm font-medium text-muted-foreground hover:text-primary flex items-center gap-2"
-                    >
-                      Events <ChevronDown className="h-4 w-4" />
-                    </Link>
-                    <div className="pl-4 flex flex-col gap-2 border-l border-border mt-1">
-                      <Link
-                        to="/events"
-                        onClick={() => setMobileOpen(false)}
-                        className="text-sm font-medium text-muted-foreground hover:text-primary"
-                      >
-                        All Events
-                      </Link>
-                      {eventCategories.map((cat: any) => (
-                        <Link
-                          key={cat._id}
-                          to={`/events?category=${encodeURIComponent(cat.name)}`}
-                          onClick={() => setMobileOpen(false)}
-                          className="text-sm font-medium text-muted-foreground hover:text-primary"
-                        >
-                          {cat.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
-
-              if (link.label === "Our Services") {
-                return (
-                  <div key={link.to} className="flex flex-col gap-2 relative group">
-                    <Link
-                      to={link.to}
-                      onClick={() => setMobileOpen(false)}
-                      className="text-sm font-medium text-muted-foreground hover:text-primary flex items-center gap-2"
-                    >
-                      Services <ChevronDown className="h-4 w-4" />
-                    </Link>
-                    <div className="pl-4 flex flex-col gap-2 border-l border-border mt-1">
-                      <Link
-                        to="/services"
-                        onClick={() => setMobileOpen(false)}
-                        className="text-sm font-medium text-muted-foreground hover:text-primary"
-                      >
-                        All Services
-                      </Link>
-                      {serviceCategories.map((cat: any) => (
-                        <Link
-                          key={cat._id}
-                          to={`/services?category=${encodeURIComponent(cat.name)}`}
-                          onClick={() => setMobileOpen(false)}
-                          className="text-sm font-medium text-muted-foreground hover:text-primary"
-                        >
-                          {cat.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                );
-              }
-
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setMobileOpen(false)}
-                  className="text-sm font-medium text-muted-foreground hover:text-primary"
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setTheme(theme === "dark" ? "light" : "dark");
-                setMobileOpen(false);
-              }}
-              className="w-full justify-start text-foreground hover:bg-secondary"
-            >
-              {theme === "dark" ? <Sun className="h-4 w-4 mr-2" /> : <Moon className="h-4 w-4 mr-2" />}
-              {theme === "dark" ? "Light Mode" : "Dark Mode"}
-            </Button>
-            {isLoggedIn && (
-              <div className="flex items-center gap-2">
-                <NotificationBell />
-                <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-xs font-medium text-foreground">
-                  <RoleIcon className="h-3.5 w-3.5 text-primary" />
-                  {roleLabels[role]}
-                </div>
-              </div>
-            )}
-            {!isAuthPage && (
-              isLoggedIn ? (
-                <Button variant="outline" size="sm" onClick={handleLogout}>
-                  Logout
-                </Button>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  <Link to="/login" onClick={() => setMobileOpen(false)}>
-                    <Button size="sm" variant="outline" className="w-full text-foreground hover:bg-secondary">Sign In</Button>
-                  </Link>
-                  <Link to="/register" onClick={() => setMobileOpen(false)}>
-                    <Button size="sm" className="w-full bg-gradient-primary text-primary-foreground">Register Now</Button>
-                  </Link>
-                </div>
-              )
-            )}
-            {isLoginPage && !isLoggedIn && (
-              <Link to="/register" onClick={() => setMobileOpen(false)}>
-                <Button size="sm" className="w-full bg-gradient-primary text-primary-foreground">Register Now</Button>
-              </Link>
-            )}
-            {isRegisterPage && !isLoggedIn && (
-              <Link to="/login" onClick={() => setMobileOpen(false)}>
-                <Button size="sm" variant="outline" className="w-full text-foreground hover:bg-secondary">Sign In</Button>
-              </Link>
-            )}
-          </div>
-        </motion.div>
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 xl:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
       )}
+
+      {/* Mobile slide-in drawer */}
+      <motion.div
+        initial={{ x: "100%" }}
+        animate={{ x: mobileOpen ? 0 : "100%" }}
+        transition={{ type: "spring", damping: 25, stiffness: 200 }}
+        className="fixed top-0 right-0 bottom-0 w-[280px] bg-card border-l border-border z-50 xl:hidden flex flex-col shadow-2xl"
+      >
+        {/* Drawer header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary">
+              <Calendar className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span className="font-display text-base font-bold">{platformName}</span>
+          </div>
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary transition-colors"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Drawer body */}
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
+          {navLinks.map((link) => {
+            if (link.label === "Events") {
+              return (
+                <div key={link.to} className="space-y-1">
+                  <Link
+                    to={link.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${location.pathname === link.to ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+                  >
+                    <Calendar className="h-4 w-4" /> Events
+                  </Link>
+                  <div className="ml-7 space-y-1 border-l border-border pl-3">
+                    {eventCategories.slice(0, 5).map((cat: any) => (
+                      <Link key={cat._id} to={`/events?category=${encodeURIComponent(cat.name)}`} onClick={() => setMobileOpen(false)}
+                        className="block text-xs text-muted-foreground hover:text-primary py-1 transition-colors">{cat.name}</Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
+            if (link.label === "Our Services") {
+              return (
+                <div key={link.to} className="space-y-1">
+                  <Link
+                    to={link.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${location.pathname === link.to ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+                  >
+                    <Briefcase className="h-4 w-4" /> Services
+                  </Link>
+                  <div className="ml-7 space-y-1 border-l border-border pl-3">
+                    {serviceCategories.slice(0, 5).map((cat: any) => (
+                      <Link key={cat._id} to={`/services?category=${encodeURIComponent(cat.name)}`} onClick={() => setMobileOpen(false)}
+                        className="block text-xs text-muted-foreground hover:text-primary py-1 transition-colors">{cat.name}</Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
+            return (
+              <Link key={link.to} to={link.to} onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${location.pathname === link.to ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Drawer footer */}
+        <div className="border-t border-border px-4 py-4 space-y-3">
+          {isLoggedIn && (
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2">
+              <RoleIcon className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">{roleLabels[role]}</span>
+              <div className="ml-auto"><NotificationBell /></div>
+            </div>
+          )}
+          <div className="flex gap-2">
+            <LanguageSwitcher />
+            <button
+              onClick={() => { setTheme(theme === "dark" ? "light" : "dark"); }}
+              className="flex-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === "dark" ? t("light_mode") : t("dark_mode")}
+            </button>
+          </div>
+          {!isAuthPage && (
+            isLoggedIn ? (
+              <button onClick={handleLogout}
+                className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-500 hover:bg-red-500/10 transition-colors">
+                Logout
+              </button>
+            ) : (
+              <div className="space-y-2">
+                <Link to="/login" onClick={() => setMobileOpen(false)}>
+                  <Button size="sm" variant="outline" className="w-full">Sign In</Button>
+                </Link>
+                <Link to="/register" onClick={() => setMobileOpen(false)}>
+                  <Button size="sm" className="w-full bg-gradient-primary text-primary-foreground">Register Now</Button>
+                </Link>
+              </div>
+            )
+          )}
+        </div>
+      </motion.div>
     </motion.nav>
+
+    {/* Mobile drawer — rendered via portal to avoid stacking context issues */}
+    {createPortal(
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            {/* Overlay */}
+            <motion.div
+              key="overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+              style={{ zIndex: 9998 }}
+              onClick={() => setMobileOpen(false)}
+            />
+
+            {/* Drawer */}
+            <motion.div
+              key="drawer"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 220 }}
+              className="fixed top-0 right-0 bottom-0 w-[300px] bg-card border-l border-border flex flex-col shadow-2xl"
+              style={{ zIndex: 9999 }}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary shrink-0">
+                    <Calendar className="h-4 w-4 text-primary-foreground" />
+                  </div>
+                  <span className="font-display text-base font-bold">{platformName}</span>
+                </div>
+                <button
+                  onClick={() => setMobileOpen(false)}
+                  className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary transition-colors"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {/* Nav links */}
+              <div className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
+                {navLinks.map((link) => {
+                  if (link.label === "Events") {
+                    const isExpanded = expandedMobileMenu === "events";
+                    return (
+                      <div key={link.to}>
+                        <button
+                          onClick={() => setExpandedMobileMenu(isExpanded ? null : "events")}
+                          className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${location.pathname === link.to ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+                        >
+                          <Calendar className="h-4 w-4 shrink-0" />
+                          <span className="flex-1 text-left">Events</span>
+                          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+                        </button>
+                        <AnimatePresence>
+                          {isExpanded && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="ml-4 pl-3 border-l border-border py-1 space-y-0.5">
+                                <Link to="/events" onClick={() => { setMobileOpen(false); setExpandedMobileMenu(null); }}
+                                  className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary px-3 py-2 rounded-lg hover:bg-secondary transition-colors">
+                                  All Events
+                                </Link>
+                                {eventCategories.map((cat: any) => (
+                                  <Link key={cat._id} to={`/events?category=${encodeURIComponent(cat.name)}`}
+                                    onClick={() => { setMobileOpen(false); setExpandedMobileMenu(null); }}
+                                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary px-3 py-2 rounded-lg hover:bg-secondary transition-colors">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-primary/50 shrink-0" />
+                                    {cat.name}
+                                  </Link>
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  }
+                  if (link.label === "Our Services") {
+                    const isExpanded = expandedMobileMenu === "services";
+                    return (
+                      <div key={link.to}>
+                        <button
+                          onClick={() => setExpandedMobileMenu(isExpanded ? null : "services")}
+                          className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${location.pathname === link.to ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+                        >
+                          <Briefcase className="h-4 w-4 shrink-0" />
+                          <span className="flex-1 text-left">Services</span>
+                          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+                        </button>
+                        <AnimatePresence>
+                          {isExpanded && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="ml-4 pl-3 border-l border-border py-1 space-y-0.5">
+                                <Link to="/services" onClick={() => { setMobileOpen(false); setExpandedMobileMenu(null); }}
+                                  className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary px-3 py-2 rounded-lg hover:bg-secondary transition-colors">
+                                  All Services
+                                </Link>
+                                {serviceCategories.map((cat: any) => (
+                                  <Link key={cat._id} to={`/services?category=${encodeURIComponent(cat.name)}`}
+                                    onClick={() => { setMobileOpen(false); setExpandedMobileMenu(null); }}
+                                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary px-3 py-2 rounded-lg hover:bg-secondary transition-colors">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-primary/50 shrink-0" />
+                                    {cat.name}
+                                  </Link>
+                                ))}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  }
+                  return (
+                    <Link key={link.to} to={link.to} onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${location.pathname === link.to ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}>
+                      {link.label}
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Footer */}
+              <div className="border-t border-border px-4 py-4 space-y-2">
+                {isLoggedIn && (
+                  <div className="flex items-center gap-3 rounded-lg border border-border bg-secondary px-3 py-2.5">
+                    <RoleIcon className="h-4 w-4 text-primary shrink-0" />
+                    <span className="text-sm font-semibold">{roleLabels[role]}</span>
+                    <div className="ml-auto"><NotificationBell /></div>
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <LanguageSwitcher />
+                  <button
+                    onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                    className="flex-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+                  >
+                    {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                    {theme === "dark" ? t("light_mode") : t("dark_mode")}
+                  </button>
+                </div>
+          {!isAuthPage && (
+            isLoggedIn ? (
+              <button onClick={handleLogout}
+                className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-500 hover:bg-red-500/10 transition-colors">
+                {t("logout")}
+              </button>
+            ) : (
+              <div className="space-y-2 pt-1">
+                <Link to="/login" onClick={() => setMobileOpen(false)}>
+                  <Button size="sm" variant="outline" className="w-full">{t("sign_in")}</Button>
+                </Link>
+                <Link to="/register" onClick={() => setMobileOpen(false)}>
+                  <Button size="sm" className="w-full bg-gradient-primary text-primary-foreground">{t("register")}</Button>
+                </Link>
+              </div>
+            )
+          )}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>,
+      document.body
+    )}
+    </>
   );
 };
 

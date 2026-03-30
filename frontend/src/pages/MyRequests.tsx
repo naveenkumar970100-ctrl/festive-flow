@@ -475,16 +475,27 @@ const MyRequests = () => {
                                     // Ensure totalQuantity is never 0
                                     if (totalQuantity === 0) totalQuantity = b.quantity || 1;
                                     
-                                    // Generate ticket breakdown HTML
+                                    // Generate ticket breakdown HTML with seat numbers
+                                    const seatNumbers: string[] = b.selectedSeatNumbers || [];
                                     const ticketBreakdownHTML = Object.entries(ticketBreakdown).length > 0 ? `
                                       <div style="margin-top: 15px; padding: 15px; background: #f0f4ff; border-radius: 8px; border-left: 4px solid #667eea;">
                                         <div style="font-weight: bold; color: #333; margin-bottom: 10px; font-size: 14px;">🎫 Ticket Breakdown:</div>
-                                        ${Object.entries(ticketBreakdown).map(([type, qty]) => `
-                                          <div style="display: flex; justify-content: space-between; margin-bottom: 8px; padding: 5px 0; border-bottom: 1px solid #e0e0e0;">
-                                            <span style="color: #666; font-size: 13px; text-transform: capitalize;">${type === 'silver' ? '🥈 Silver' : type === 'gold' ? '🥇 Gold' : type === 'diamond' ? '💎 Diamond' : type}</span>
-                                            <span style="color: #667eea; font-weight: bold; font-size: 13px;">${qty} Ticket${Number(qty) > 1 ? 's' : ''}</span>
-                                          </div>
-                                        `).join('')}
+                                        ${Object.entries(ticketBreakdown).map(([type, qty]) => {
+                                          const tierSeats = seatNumbers.filter(s => s.startsWith(type + '-') || s.startsWith('seat-')).map(s => s.split('-')[1]);
+                                          const emoji = type === 'silver' ? '🥈' : type === 'gold' ? '🥇' : type === 'diamond' ? '💎' : '🎫';
+                                          return `
+                                          <div style="margin-bottom: 10px; padding: 8px 0; border-bottom: 1px solid #e0e0e0;">
+                                            <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                              <span style="color: #333; font-size: 13px; font-weight: bold; text-transform: capitalize;">${emoji} ${type.charAt(0).toUpperCase() + type.slice(1)}</span>
+                                              <span style="color: #667eea; font-weight: bold; font-size: 13px;">${qty} Ticket${Number(qty) > 1 ? 's' : ''}</span>
+                                            </div>
+                                            ${tierSeats.length > 0 ? `<div style="font-size: 11px; color: #667eea; margin-top: 3px;">Seats: <strong>${tierSeats.join(', ')}</strong></div>` : ''}
+                                          </div>`;
+                                        }).join('')}
+                                        ${seatNumbers.filter(s => s.startsWith('seat-')).length > 0 ? `
+                                          <div style="font-size: 12px; color: #555; margin-top: 6px;">
+                                            🪑 Seat Numbers: <strong style="color:#667eea;">${seatNumbers.filter(s => s.startsWith('seat-')).map(s => s.split('-')[1]).join(', ')}</strong>
+                                          </div>` : ''}
                                       </div>
                                     ` : '';
 
@@ -641,6 +652,20 @@ const MyRequests = () => {
         <span class="detail-label">💰 Price Paid</span>
         <span class="detail-value">₹${b.price}</span>
       </div>
+      
+      ${seatNumbers.length > 0 ? `
+      <div class="detail-row">
+        <span class="detail-label">🪑 Seat Numbers</span>
+        <span class="detail-value" style="font-family:monospace; font-size:12px; color:#667eea; font-weight:bold;">
+          ${seatNumbers.map(s => {
+            const parts = s.split('-');
+            const tier = parts[0];
+            const seat = parts[1];
+            const emoji = tier === 'diamond' ? '💎' : tier === 'gold' ? '🥇' : tier === 'silver' ? '🥈' : '🪑';
+            return `${emoji}${seat}`;
+          }).join('  ')}
+        </span>
+      </div>` : ''}
       
       <div class="detail-row">
         <span class="detail-label">👤 Merchant</span>

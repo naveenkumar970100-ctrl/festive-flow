@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
-import { apiListBookings, apiListUsers, apiFetchWithdrawals, apiApproveWithdrawal, apiRejectWithdrawal } from "@/lib/api";
+import { apiListBookings, apiListUsers, apiFetchWithdrawals, apiApproveWithdrawal, apiRejectWithdrawal, apiProcessMerchantPayout } from "@/lib/api";
 import { toast } from "sonner";
 
 interface Merchant {
@@ -238,17 +238,24 @@ const AdminPayouts = () => {
   const handleProcessPayout = async () => {
     if (!selectedMerchant) return;
 
-    if (!payoutNote.trim()) {
-      toast.error("Please provide a payout note");
-      return;
-    }
-
     setProcessing(true);
     try {
-      // In a real implementation, this would call a payment gateway API
-      // await apiProcessMerchantPayout(selectedMerchant._id, payoutAmount, payoutNote, token!);
+      const payout = merchantPayouts.find(p => p.merchant._id === selectedMerchant._id);
+      if (!payout) throw new Error("Payout data not found");
+
+      // Get booking IDs for this merchant
+      const merchantBookingIds = bookings
+        .filter(b => b.assignedTo?._id === selectedMerchant._id)
+        .map(b => b._id);
+
+      await apiProcessMerchantPayout(
+        selectedMerchant._id,
+        Math.round(payout.netPayout * 100) / 100,
+        merchantBookingIds,
+        token!
+      );
       
-      toast.success(`Payout processed successfully for ${selectedMerchant.name}`);
+      toast.success(`₹${payout.netPayout.toLocaleString()} credited to ${selectedMerchant.name} successfully!`);
       setPayoutDialogOpen(false);
       setPayoutNote("");
       loadData();

@@ -4,6 +4,7 @@ import App from "./App.tsx";
 import "./index.css";
 import { initSession } from "./lib/session";
 import { syncPlatformSettings } from "./lib/platformName";
+import "./lib/i18n"; // initialize i18next
 
 // Must run before React renders — clears inherited sessionStorage on fresh tab loads
 initSession();

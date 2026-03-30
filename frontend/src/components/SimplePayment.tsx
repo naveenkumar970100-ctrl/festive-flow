@@ -31,6 +31,7 @@ interface SimplePaymentProps {
     discount?: number;
     addOns?: { name: string; price: number }[];
     paymentType?: "full" | "advance" | "remaining";
+    seatNumbers?: string[];
   };
   onSuccess: (booking: any) => void;
   onError: (error: string) => void;
@@ -119,7 +120,9 @@ const SimplePayment = ({ amount, bookingId, bookingData, onSuccess, onError, onC
           originalPrice: bookingData.originalAmount,
           discount: bookingData.discount,
           // Add-ons
-          addOns: bookingData.addOns || []
+          addOns: bookingData.addOns || [],
+          // Seat numbers
+          seatNumbers: bookingData.seatNumbers || []
         };
         
         // Handle multiple tickets or single ticket
