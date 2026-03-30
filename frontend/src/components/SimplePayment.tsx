@@ -30,6 +30,7 @@ interface SimplePaymentProps {
     originalAmount?: number;
     discount?: number;
     addOns?: { name: string; price: number }[];
+    paymentType?: "full" | "advance" | "remaining";
   };
   onSuccess: (booking: any) => void;
   onError: (error: string) => void;
@@ -95,7 +96,8 @@ const SimplePayment = ({ amount, bookingId, bookingData, onSuccess, onError, onC
         // Payment for an existing booking
         result = await apiPayForBooking(bookingId, {
           paymentMethod: selectedMethod,
-          paymentDetails
+          paymentDetails,
+          paymentType: bookingData.paymentType || "full"
         }, token);
       } else {
         // Create new booking with payment details
@@ -327,7 +329,8 @@ const SimplePayment = ({ amount, bookingId, bookingData, onSuccess, onError, onC
           </>
         ) : (
           <>
-            Pay ₹{amount.toLocaleString()} & Submit for Approval
+            Pay {bookingData.paymentType === "advance" ? "Advance" : (bookingData.paymentType === "remaining" ? "Remaining" : "")} ₹{amount.toLocaleString()} 
+            {bookingData.paymentType === "remaining" ? " & Complete" : " & Confirm"}
           </>
         )}
       </Button>

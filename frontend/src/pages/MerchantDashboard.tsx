@@ -33,6 +33,9 @@ const MerchantDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [completing, setCompleting] = useState<string | null>(null);
   const [approving, setApproving] = useState<string | null>(null);
+  const [approvalOptions, setApprovalOptions] = useState<{ id: string; show: boolean }>({ id: "", show: false });
+  const [customAdvance, setCustomAdvance] = useState<string>("");
+  const [showCustomInput, setShowCustomInput] = useState(false);
   const [rejecting, setRejecting] = useState<{ id: string; show: boolean }>({ id: "", show: false });
   const [rejectionReason, setRejectionReason] = useState("");
   const [tab, setTab] = useState<"active" | "completed" | "cancelled">("active");
@@ -141,11 +144,31 @@ const MerchantDashboard = () => {
     }
   };
 
-  const handleApprove = async (id: string) => {
+  const handleApprove = async (id: string, paymentType: "full" | "advance" = "full", customAdvanceAmount?: number) => {
     setApproving(id);
     try {
-      await apiApproveBooking(id, token);
-      toast.success("Booking approved! Customer ticket generated.");
+      const body: any = { paymentType };
+      if (paymentType === "advance" && customAdvanceAmount) {
+        body.customAdvanceAmount = customAdvanceAmount;
+      }
+      const res = await fetch(`${API_URL}/api/bookings/${id}/approve`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body)
+      });
+      
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Failed to approve booking");
+      }
+      
+      toast.success(paymentType === "advance" 
+        ? `Booking approved with advance payment of ₹${customAdvanceAmount || "30%"}!` 
+        : "Booking approved with full payment requirement!");
+      
+      setApprovalOptions({ id: "", show: false });
+      setCustomAdvance("");
+      setShowCustomInput(false);
       loadBookings();
     } catch (e: any) {
       toast.error(e?.message || "Failed to approve booking");
@@ -448,14 +471,14 @@ const MerchantDashboard = () => {
                         {tab === "active" && (
                           <td className="px-4 py-3">
                             <div className="flex gap-2 flex-wrap">
-                              {/* Initial approval/rejection for NEW pending bookings (never approved before) */}
-                              {(b.status === "pending" || b.status === "pending_approval") && !b.approvedAt && (
+                              {/* Initial approval/rejection for NEW pending bookings (never approved before) - ONLY for Services */}
+                              {b.service && (b.status === "pending" || b.status === "pending_approval") && !b.approvedAt && (
                                 <>
                                   <Button
                                     size="sm"
                                     className="bg-green-600 text-white hover:bg-green-700"
                                     disabled={approving === b._id}
-                                    onClick={() => handleApprove(b._id)}
+                                    onClick={() => setApprovalOptions({ id: b._id, show: true })}
                                   >
                                     {approving === b._id ? "…" : "✓ Approve"}
                                   </Button>
@@ -469,17 +492,19 @@ const MerchantDashboard = () => {
                                 </>
                               )}
                               
-                              {/* Status management for approved bookings OR pending bookings that were approved before */}
-                              {(b.status === "paid" || b.status === "confirmed" || b.status === "awaiting_payment" || b.status === "approved" || b.status === "assigned" || b.status === "accepted" || b.status === "processing" || ((b.status === "pending" || b.status === "pending_approval") && b.approvedAt)) && (
+                              {/* Status management for approved bookings OR pending bookings that were approved before - ONLY for Services */}
+                              {b.service && (b.status === "paid" || b.status === "confirmed" || b.status === "awaiting_payment" || b.status === "approved" || b.status === "assigned" || b.status === "accepted" || b.status === "processing" || ((b.status === "pending" || b.status === "pending_approval") && b.approvedAt)) && (
                                 <>
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => setStatusUpdate({ id: b._id, show: true, currentStatus: b.status })}
-                                    className="text-xs"
-                                  >
-                                    Update Status
-                                  </Button>
+                                  {b.status !== "completed" && (
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => setStatusUpdate({ id: b._id, show: true, currentStatus: b.status })}
+                                      className="text-xs"
+                                    >
+                                      Update Status
+                                    </Button>
+                                  )}
                                   {b.status !== "completed" && (
                                     <Button
                                       size="sm"
@@ -619,6 +644,101 @@ const MerchantDashboard = () => {
                       setRejecting({ id: "", show: false });
                       setRejectionReason("");
                     }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Approval Options Modal */}
+          {approvalOptions.show && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+              <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
+                <h3 className="font-display text-xl font-bold mb-4 text-center">Approve Service</h3>
+                <p className="text-sm text-muted-foreground mb-6 text-center">
+                  Choose the payment requirement for this service booking:
+                </p>
+                
+                <div className="space-y-3">
+                  {/* 30% Advance */}
+                  <button
+                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/20 transition-all duration-200 group"
+                    onClick={() => { setShowCustomInput(false); handleApprove(approvalOptions.id, "advance"); }}
+                    disabled={approving === approvalOptions.id}
+                  >
+                    <div className="flex items-center justify-center w-10 h-10 rounded-full bg-orange-500/20 group-hover:bg-orange-500/30 transition-colors">
+                      <CreditCard className="w-5 h-5 text-orange-400" />
+                    </div>
+                    <div className="text-left">
+                      <p className="font-semibold text-orange-400">Require 30% Advance</p>
+                      <p className="text-xs text-orange-400/70">Customer pays 30% now to confirm, remaining 70% after service.</p>
+                    </div>
+                  </button>
+
+                  {/* Custom Advance Amount */}
+                  <div className="rounded-xl bg-yellow-500/10 border border-yellow-500/20 overflow-hidden">
+                    <button
+                      className="w-full flex items-center gap-4 p-4 hover:bg-yellow-500/20 transition-all duration-200 group"
+                      onClick={() => { setShowCustomInput(!showCustomInput); setCustomAdvance(""); }}
+                      disabled={approving === approvalOptions.id}
+                    >
+                      <div className="flex items-center justify-center w-10 h-10 rounded-full bg-yellow-500/20 group-hover:bg-yellow-500/30 transition-colors">
+                        <CreditCard className="w-5 h-5 text-yellow-400" />
+                      </div>
+                      <div className="text-left flex-1">
+                        <p className="font-semibold text-yellow-400">Custom Advance Amount</p>
+                        <p className="text-xs text-yellow-400/70">Set a specific advance amount for the customer to pay.</p>
+                      </div>
+                      <span className="text-yellow-400 text-lg">{showCustomInput ? "▲" : "▼"}</span>
+                    </button>
+                    {showCustomInput && (
+                      <div className="px-4 pb-4 space-y-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-yellow-400 font-bold text-lg">₹</span>
+                          <input
+                            type="number"
+                            min="1"
+                            placeholder="Enter advance amount"
+                            value={customAdvance}
+                            onChange={(e) => setCustomAdvance(e.target.value)}
+                            className="flex-1 bg-background border border-yellow-500/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500/50"
+                          />
+                        </div>
+                        <Button
+                          className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-semibold"
+                          disabled={!customAdvance || Number(customAdvance) <= 0 || approving === approvalOptions.id}
+                          onClick={() => handleApprove(approvalOptions.id, "advance", Number(customAdvance))}
+                        >
+                          Confirm ₹{customAdvance || "0"} Advance
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Full Payment */}
+                  <button
+                    className="w-full flex items-center gap-4 p-4 rounded-xl bg-green-500/10 hover:bg-green-500/20 border border-green-500/20 transition-all duration-200 group"
+                    onClick={() => { setShowCustomInput(false); handleApprove(approvalOptions.id, "full"); }}
+                    disabled={approving === approvalOptions.id}
+                  >
+                    <div className="flex items-center justify-center w-10 h-10 rounded-full bg-green-500/20 group-hover:bg-green-500/30 transition-colors">
+                      <DollarSign className="w-5 h-5 text-green-400" />
+                    </div>
+                    <div className="text-left">
+                      <p className="font-semibold text-green-400">Require Full Payment</p>
+                      <p className="text-xs text-green-400/70">Customer pays 100% now to confirm the booking.</p>
+                    </div>
+                  </button>
+                </div>
+                
+                <div className="mt-6">
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => { setApprovalOptions({ id: "", show: false }); setShowCustomInput(false); setCustomAdvance(""); }}
+                    disabled={approving === approvalOptions.id}
                   >
                     Cancel
                   </Button>

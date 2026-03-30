@@ -167,6 +167,13 @@ router.post("/", verifyToken, async (req, res) => {
       }
     }
 
+    // Determine initial status based on whether it's an event or service
+    const isService = !!req.body.serviceId;
+    // Events are confirmed immediately after payment, Services need merchant approval
+    const initialStatus = isService ? "pending_approval" : "confirmed";
+    const initialPaymentStatus = isService ? "pending" : "paid";
+    const payId = isService ? "" : `PAY-${Date.now()}`;
+
     const booking = await Booking.create({
       customer: req.user._id,
       event: eventId || null,
@@ -176,10 +183,10 @@ router.post("/", verifyToken, async (req, res) => {
       eventId: eventId || "",
       price: Number(price),
       datetime: dt,
-      status: "pending_approval", // Start with pending_approval status
-      assignedTo: merchantToNotify ? merchantToNotify._id : null, // Auto-assign to event creator
-      paymentStatus: "pending", // Start with pending payment status
-      paymentId: "",
+      status: initialStatus,
+      assignedTo: merchantToNotify ? merchantToNotify._id : null,
+      paymentStatus: initialPaymentStatus,
+      paymentId: payId,
       ticketId,
       ticketType: ticketType || "",
       quantity: bookingQuantity,
@@ -277,11 +284,19 @@ router.post("/", verifyToken, async (req, res) => {
       }
     }
 
+    // Determine notification message based on whether it's an event or service
+    const customerMessage = isService 
+      ? `Your booking request for ${serviceName || eventName} has been submitted for merchant approval.`
+      : `Your booking for ${serviceName || eventName} has been confirmed! Your tickets are now available in your dashboard.`;
+    const merchantMessage = isService
+      ? `You have received a new booking request for ${serviceName || eventName} that requires your approval.`
+      : `A new booking has been confirmed for ${serviceName || eventName}. Payment has been received.`;
+
     // Create notification for customer about new booking
     await createNotification(
       req.user._id,
-      "Booking Submitted",
-      `Your booking request for ${serviceName || eventName} has been submitted for merchant approval.`,
+      isService ? "Booking Submitted" : "Booking Created",
+      customerMessage,
       "booking",
       booking._id,
       "/my-requests"
@@ -291,8 +306,8 @@ router.post("/", verifyToken, async (req, res) => {
     if (merchantToNotify) {
       await createNotification(
         merchantToNotify._id,
-        "New Approval Request",
-        `You have received a new booking request for ${serviceName || eventName} that requires your approval.`,
+        isService ? "New Approval Request" : "New Paid Booking",
+        merchantMessage,
         "booking",
         booking._id,
         "/merchant-bookings"
@@ -519,13 +534,17 @@ router.patch("/:id/assign", verifyToken, requireRole("admin"), async (req, res) 
 // Merchant: mark booking as completed
 router.patch("/:id/complete", verifyToken, requireRole("merchant"), async (req, res) => {
   try {
+    const existing = await Booking.findOne({ _id: req.params.id, assignedTo: req.user._id });
+    if (!existing) return res.status(404).json({ error: "Booking not found or not assigned to you" });
+    if (existing.status === "completed") {
+      return res.status(400).json({ error: "Booking is already completed." });
+    }
+
     const booking = await Booking.findOneAndUpdate(
       { _id: req.params.id, assignedTo: req.user._id },
       { status: "completed", completedAt: new Date() },
       { new: true }
     ).populate("customer", "name email");
-
-    if (!booking) return res.status(404).json({ error: "Booking not found or not assigned to you" });
 
     // Create notification for customer about completion
     await createNotification(
@@ -561,17 +580,32 @@ router.patch("/:id/status", verifyToken, requireRole("merchant"), async (req, re
   try {
     const { status } = req.body;
 
-    if (!["pending", "pending_approval", "approved", "awaiting_payment", "paid", "confirmed", "assigned", "accepted", "processing", "completed", "cancelled"].includes(status)) {
+    if (!["pending", "pending_approval", "approved", "awaiting_payment", "paid", "confirmed", "assigned", "accepted", "processing", "completed", "cancelled", "awaiting_final_payment"].includes(status)) {
       return res.status(400).json({ error: "Invalid status" });
+    }
+
+    // Get current booking to check for advance payment status
+    const currentBooking = await Booking.findOne({ _id: req.params.id, assignedTo: req.user._id });
+    if (!currentBooking) return res.status(404).json({ error: "Booking not found or not assigned to you" });
+
+    // Prevent any status change once booking is completed
+    if (currentBooking.status === "completed") {
+      return res.status(400).json({ error: "Booking is already completed and cannot be updated." });
+    }
+
+    // Special logic for completing services with advance payment
+    let finalStatus = status;
+    if (status === "completed" && currentBooking.service && currentBooking.paymentType === "advance" && !currentBooking.isRemainingPaid) {
+      finalStatus = "awaiting_final_payment";
     }
 
     const booking = await Booking.findOneAndUpdate(
       { _id: req.params.id, assignedTo: req.user._id },
       {
-        status,
-        ...(status === "completed" ? { completedAt: new Date() } : {}),
-        ...(status === "accepted" ? { acceptedAt: new Date() } : {}),
-        ...(status === "cancelled" ? { cancelledAt: new Date() } : {})
+        status: finalStatus,
+        ...(finalStatus === "completed" ? { completedAt: new Date() } : {}),
+        ...(finalStatus === "accepted" ? { acceptedAt: new Date() } : {}),
+        ...(finalStatus === "cancelled" ? { cancelledAt: new Date() } : {})
       },
       { new: true }
     ).populate("customer", "name email");
@@ -580,7 +614,7 @@ router.patch("/:id/status", verifyToken, requireRole("merchant"), async (req, re
 
     // Determine notification message based on status
     let title, message;
-    switch (status) {
+    switch (finalStatus) {
       case "paid":
         title = "Payment Received";
         message = `Your payment for ${booking.serviceName || booking.event} has been received and confirmed.`;
@@ -639,9 +673,10 @@ router.patch("/:id/status", verifyToken, requireRole("merchant"), async (req, re
   }
 });
 
-// Merchant: approve booking (requires payment from customer)
+// Merchant: approve booking (requires payment from customer if it's a service)
 router.patch("/:id/approve", verifyToken, requireRole("merchant"), async (req, res) => {
   try {
+    const { paymentType = "full", customAdvanceAmount } = req.body; // "full" or "advance"
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) return res.status(404).json({ error: "Booking not found" });
@@ -651,13 +686,35 @@ router.patch("/:id/approve", verifyToken, requireRole("merchant"), async (req, r
       return res.status(403).json({ error: "Not authorized to approve this booking" });
     }
 
-    // Update booking to awaiting_payment status
+    const isService = !!booking.service;
+    
+    // Determine new status based on whether it's an event or service
+    // Services go to awaiting_payment, Events go to confirmed (since they already paid)
+    const newStatus = isService ? "awaiting_payment" : "confirmed";
+
+    // Calculate advance and remaining if applicable
+    let advanceAmount = 0;
+    let remainingAmount = 0;
+    if (isService && paymentType === "advance") {
+      if (customAdvanceAmount && Number(customAdvanceAmount) > 0 && Number(customAdvanceAmount) < booking.price) {
+        advanceAmount = Math.round(Number(customAdvanceAmount));
+      } else {
+        advanceAmount = Math.round(booking.price * 0.3); // 30% advance
+      }
+      remainingAmount = booking.price - advanceAmount;
+    }
+
+    // Update booking
     const updatedBooking = await Booking.findByIdAndUpdate(
       req.params.id,
       {
-        status: "awaiting_payment",
+        status: newStatus,
         approvedAt: new Date(),
-        approvedBy: req.user._id
+        approvedBy: req.user._id,
+        paymentType: isService ? paymentType : "full",
+        advanceAmount,
+        remainingAmount: isService && paymentType === "advance" ? remainingAmount : 0,
+        ...(newStatus === "confirmed" ? { acceptedAt: new Date() } : {})
       },
       { new: true }
     )
@@ -665,15 +722,40 @@ router.patch("/:id/approve", verifyToken, requireRole("merchant"), async (req, r
       .populate("event", "title datetime location image price category")
       .populate("assignedTo", "name email");
 
-    // Create notification for customer about approval and payment request
+    // Create notification for customer
+    const notificationTitle = isService ? "Booking Approved - Payment Required" : "Booking Confirmed";
+    let notificationMessage = "";
+    if (isService) {
+      notificationMessage = paymentType === "advance" 
+        ? `Your booking for ${updatedBooking.serviceName || updatedBooking.event?.title} has been approved with an advance payment requirement of ₹${advanceAmount}. Please pay to confirm.`
+        : `Your booking for ${updatedBooking.serviceName || updatedBooking.event?.title} has been approved. Please pay the full amount (₹${updatedBooking.price}) to confirm.`;
+    } else {
+      notificationMessage = `Your booking for ${updatedBooking.serviceName || updatedBooking.event?.title} has been confirmed! Your tickets are now available.`;
+    }
+
     await createNotification(
       updatedBooking.customer._id,
-      "Booking Approved - Payment Required",
-      `Your booking for ${updatedBooking.serviceName || updatedBooking.event?.title} has been approved. Please proceed to payment to confirm.`,
+      notificationTitle,
+      notificationMessage,
       "booking",
       updatedBooking._id,
       "/my-requests"
     );
+
+    // Create notification for admin if confirmed
+    if (newStatus === "confirmed") {
+      const admins = await User.find({ role: "admin" });
+      for (const admin of admins) {
+        await createNotification(
+          admin._id,
+          "Booking Confirmed",
+          `A booking has been confirmed: ${updatedBooking.serviceName || updatedBooking.event?.title}`,
+          "booking",
+          updatedBooking._id,
+          "/admin-dashboard/bookings"
+        );
+      }
+    }
 
     res.json({ booking: updatedBooking });
   } catch (err) {
@@ -691,8 +773,13 @@ router.patch("/:id/pay", verifyToken, async (req, res) => {
     if (booking.customer._id.toString() !== req.user._id.toString()) {
       return res.status(403).json({ error: "Not authorized to pay for this booking" });
     }
-    if (booking.status !== "awaiting_payment") {
-      return res.status(400).json({ error: "Booking is not in awaiting payment status" });
+    
+    const { paymentType = "full" } = req.body; // "full", "advance", or "remaining"
+
+    // Check if valid status for payment
+    const allowedStatuses = ["awaiting_payment", "awaiting_final_payment", "processing", "accepted", "completed"];
+    if (!allowedStatuses.includes(booking.status)) {
+      return res.status(400).json({ error: "Booking is not in a payable status" });
     }
 
     // Extract payment details
@@ -709,27 +796,48 @@ router.patch("/:id/pay", verifyToken, async (req, res) => {
       }
     }
 
+    const payId = `PAY-${Date.now()}`;
+    let updateFields = {
+      paymentMethod: paymentMethod || "card",
+      upiId,
+      cardLast4,
+      cardholderName
+    };
+
+    if (paymentType === "advance") {
+      updateFields.status = "paid"; 
+      updateFields.paymentStatus = "partially_paid";
+      updateFields.isAdvancePaid = true;
+      updateFields.advancePaymentId = payId;
+      updateFields.advancePaidAt = new Date();
+    } else if (paymentType === "remaining") {
+      updateFields.status = "paid";
+      updateFields.paymentStatus = "paid";
+      updateFields.isRemainingPaid = true;
+      updateFields.remainingPaymentId = payId;
+      updateFields.remainingPaidAt = new Date();
+      updateFields.paymentId = payId; 
+    } else {
+      // Full payment
+      updateFields.status = "paid";
+      updateFields.paymentStatus = "paid";
+      updateFields.paymentId = payId;
+      updateFields.confirmedAt = new Date();
+    }
+
     // Update booking status and payment status
     const updatedBooking = await Booking.findByIdAndUpdate(
       req.params.id,
-      {
-        status: "paid", // Explicitly set status to paid
-        paymentStatus: "paid",
-        paymentId: `PAY-${Date.now()}`,
-        paymentMethod: paymentMethod || "card",
-        upiId,
-        cardLast4,
-        cardholderName,
-        confirmedAt: new Date()
-      },
+      updateFields,
       { new: true }
     ).populate("customer assignedTo event service");
 
     // Create notification for customer
+    const amountPaid = paymentType === "advance" ? updatedBooking.advanceAmount : (paymentType === "remaining" ? updatedBooking.remainingAmount : updatedBooking.price);
     await createNotification(
       updatedBooking.customer._id,
       "Payment Successful",
-      `Your payment for ${updatedBooking.serviceName || updatedBooking.event?.title} was successful. Your booking is now confirmed.`,
+      `Your ${paymentType} payment of â‚¹${amountPaid} for ${updatedBooking.serviceName || updatedBooking.event?.title} was successful.`,
       "booking",
       updatedBooking._id,
       "/my-requests"
@@ -740,7 +848,7 @@ router.patch("/:id/pay", verifyToken, async (req, res) => {
       await createNotification(
         updatedBooking.assignedTo._id,
         "Payment Received",
-        `Payment has been received for the booking: ${updatedBooking.serviceName || updatedBooking.event?.title}. You can now start processing.`,
+        `${paymentType === "advance" ? "Advance" : "Full"} payment has been received for the booking: ${updatedBooking.serviceName || updatedBooking.event?.title}.`,
         "booking",
         updatedBooking._id,
         "/merchant-bookings"
@@ -753,7 +861,7 @@ router.patch("/:id/pay", verifyToken, async (req, res) => {
       await createNotification(
         admin._id,
         "New Payment Received",
-        `A payment of ₹${updatedBooking.price} has been received for booking ${updatedBooking._id}.`,
+        `A ${paymentType} payment of â‚¹${amountPaid} has been received for booking ${updatedBooking._id}.`,
         "booking",
         updatedBooking._id,
         "/admin-dashboard/bookings"
@@ -1068,7 +1176,6 @@ router.get("/validate/:ticketId", verifyToken, requireRole("merchant"), async (r
   try {
     const { ticketId } = req.params;
     
-    
     // Find booking by ticket ID
     const booking = await Booking.findOne({ ticketId })
       .populate("customer", "name email")
@@ -1080,30 +1187,19 @@ router.get("/validate/:ticketId", verifyToken, requireRole("merchant"), async (r
       return res.status(404).json({ error: "Ticket not found" });
     }
     
-    // Check authorization:
-    // 1. If booking is assigned to this merchant, allow
-    // 2. If event was created by this merchant, allow
-    // 3. If merchant has any events, allow (they can validate tickets for their events)
-    
-    const isAssignedToMerchant = booking.assignedTo?.toString() === req.user._id.toString();
-    
+    // Only allow if:
+    // 1. Booking is assigned to this merchant, OR
+    // 2. The event was created by this merchant
+    const isAssignedToMerchant = booking.assignedTo?._id?.toString() === req.user._id.toString()
+      || booking.assignedTo?.toString() === req.user._id.toString();
+
     let isEventCreator = false;
-    if (booking.event) {
-      if (booking.event.createdBy) {
-        isEventCreator = booking.event.createdBy.toString() === req.user._id.toString();
-      }
+    if (booking.event?.createdBy) {
+      isEventCreator = booking.event.createdBy.toString() === req.user._id.toString();
     }
     
-    // If not assigned and not event creator, check if merchant has any events
-    let hasMerchantEvents = false;
     if (!isAssignedToMerchant && !isEventCreator) {
-      const Event = (await import("../models/Event.js")).default;
-      const merchantEvents = await Event.find({ createdBy: req.user._id }).limit(1);
-      hasMerchantEvents = merchantEvents.length > 0;
-    }
-    
-    if (!isAssignedToMerchant && !isEventCreator && !hasMerchantEvents) {
-      return res.status(403).json({ error: "Not authorized to validate this ticket" });
+      return res.status(403).json({ error: "Not authorized to validate this ticket. This ticket does not belong to your events." });
     }
 
     // Check if ticket has already been validated
@@ -1133,11 +1229,33 @@ router.post("/validate/:ticketId/mark-used", verifyToken, requireRole("merchant"
   try {
     const { ticketId } = req.params;
     
-    
-    // First, find the booking to verify it exists
-    const existingBooking = await Booking.findOne({ ticketId });
-    
-    // Find and update booking
+    // Find booking first to check ownership
+    const existingBooking = await Booking.findOne({ ticketId })
+      .populate("event", "title createdBy")
+      .populate("assignedTo", "name email");
+
+    if (!existingBooking) {
+      return res.status(404).json({ error: "Ticket not found" });
+    }
+
+    // Only allow if assigned to this merchant OR event created by this merchant
+    const isAssignedToMerchant = existingBooking.assignedTo?._id?.toString() === req.user._id.toString()
+      || existingBooking.assignedTo?.toString() === req.user._id.toString();
+
+    let isEventCreator = false;
+    if (existingBooking.event?.createdBy) {
+      isEventCreator = existingBooking.event.createdBy.toString() === req.user._id.toString();
+    }
+
+    if (!isAssignedToMerchant && !isEventCreator) {
+      return res.status(403).json({ error: "Not authorized to validate this ticket. This ticket does not belong to your events." });
+    }
+
+    if (existingBooking.ticketValidated) {
+      return res.status(400).json({ error: "Ticket already used" });
+    }
+
+    // Mark as validated
     const booking = await Booking.findOneAndUpdate(
       { ticketId },
       {
@@ -1151,10 +1269,6 @@ router.post("/validate/:ticketId/mark-used", verifyToken, requireRole("merchant"
       .populate("event", "title datetime location price category createdBy")
       .populate("assignedTo", "name email")
       .populate("ticketValidatedBy", "name email");
-    
-    if (!booking) {
-      return res.status(404).json({ error: "Ticket not found" });
-    }
     
     res.json({ 
       success: true,

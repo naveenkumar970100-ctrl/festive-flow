@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowLeft, Ticket, AlertCircle, Star, X, FileText, CreditCard } from "lucide-react";
+import QRCode from "qrcode";
 import CustomerLayout from "@/components/CustomerLayout";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -22,6 +23,7 @@ const STATUS_BADGE: Record<string, string> = {
   confirmed: "bg-green-500/15 text-green-400 border border-green-500/30",
   completed: "bg-purple-500/15 text-purple-400 border border-purple-500/30",
   cancelled: "bg-red-500/15 text-red-400 border border-red-500/30",
+  awaiting_final_payment: "bg-pink-500/15 text-pink-400 border border-pink-500/30 font-bold",
 };
 
 const MyRequests = () => {
@@ -342,7 +344,24 @@ const MyRequests = () => {
                             <span className="block text-xs text-primary mt-1">🎫 Event Booking</span>
                           )}
                         </td>
-                        <td className="px-4 py-3">₹{b.price}</td>
+                        <td className="px-4 py-3">
+                          <div>₹{b.price}</div>
+                          {b.paymentType === "advance" && (
+                            <div className="mt-1 space-y-0.5">
+                              {b.isAdvancePaid ? (
+                                <div className="text-xs text-emerald-400">✓ Advance paid: ₹{b.advanceAmount}</div>
+                              ) : (
+                                <div className="text-xs text-orange-400">Advance due: ₹{b.advanceAmount}</div>
+                              )}
+                              {b.isAdvancePaid && !b.isRemainingPaid && (
+                                <div className="text-xs text-pink-400">Remaining: ₹{b.remainingAmount}</div>
+                              )}
+                              {b.isRemainingPaid && (
+                                <div className="text-xs text-emerald-400">✓ Fully paid</div>
+                              )}
+                            </div>
+                          )}
+                        </td>
                         <td className="px-4 py-3 text-muted-foreground">
                           <div>{new Date(b.datetime).toLocaleDateString()}</div>
                           <div className="text-xs">{new Date(b.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
@@ -382,7 +401,7 @@ const MyRequests = () => {
                               </Button>
                             )}
 
-                            {/* Pay Button - For approved bookings awaiting payment */}
+                            {/* Pay Button - For approved bookings awaiting payment (Full or Advance) */}
                             {b.status === "awaiting_payment" && (
                               <Button
                                 size="sm"
@@ -390,7 +409,20 @@ const MyRequests = () => {
                                 className="bg-green-600 hover:bg-green-700 text-white font-bold"
                                 onClick={() => openPaymentModal(b)}
                               >
-                                <CreditCard className="h-4 w-4 mr-2" /> Pay Now
+                                <CreditCard className="h-4 w-4 mr-2" /> 
+                                {b.paymentType === "advance" ? `Pay Advance (₹${b.advanceAmount})` : "Pay Now"}
+                              </Button>
+                            )}
+
+                            {/* Pay Remaining Button - For completed services awaiting final payment */}
+                            {b.status === "awaiting_final_payment" && (
+                              <Button
+                                size="sm"
+                                variant="default"
+                                className="bg-purple-600 hover:bg-purple-700 text-white font-bold"
+                                onClick={() => openPaymentModal(b)}
+                              >
+                                <CreditCard className="h-4 w-4 mr-2" /> Pay Remaining (₹{b.remainingAmount})
                               </Button>
                             )}
 
@@ -399,15 +431,20 @@ const MyRequests = () => {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => {
+                                onClick={async () => {
                                   try {
                                     // Generate HTML ticket with event image
                                    const eventImage = b.event?.image ?
                                       (b.event.image.startsWith('http') ? b.event.image: `${API_URL}${b.event.image}`) :
                                       '';
 
-                                    // Generate QR code URL using QR Server API
-                                    const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(b.ticketId)}`;
+                                    // Generate QR code as inline SVG (no canvas needed, works in all browsers)
+                                    const qrSvg = await QRCode.toString(b.ticketId, {
+                                      type: "svg",
+                                      width: 180,
+                                      margin: 2,
+                                      color: { dark: "#667eea", light: "#ffffff" }
+                                    });
                                     
                                     // Get customer name from user object
                                     const customerName = user?.name || 'Guest';
@@ -534,21 +571,30 @@ const MyRequests = () => {
     }
     .qr-section {
       margin-top: 20px;
-      padding: 20px;
-      background: white;
+      padding: 24px 20px;
+      background: linear-gradient(135deg, #f0f4ff, #f5f3ff);
       border: 2px solid #667eea;
-      border-radius: 8px;
+      border-radius: 12px;
       text-align: center;
     }
     .qr-code {
-      width: 200px;
-      height: 200px;
-      margin: 0 auto 15px;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 12px;
+      display: block;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(102,126,234,0.25);
+    }
+    .qr-code svg {
+      width: 180px;
+      height: 180px;
+      border-radius: 8px;
     }
     .qr-text {
-      color: #666;
+      color: #555;
       font-size: 12px;
       margin-top: 10px;
+      line-height: 1.6;
     }
   </style>
 </head>
@@ -614,20 +660,15 @@ const MyRequests = () => {
     
     <div class="ticket-footer">
       <div class="qr-section">
-        <div style="font-size: 14px; font-weight: bold; color: #333; margin-bottom: 10px;">Scan to Verify</div>
-        <img src="${qrCodeUrl}" alt="QR Code" class="qr-code">
+        <div style="font-size: 13px; font-weight: bold; color: #667eea; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px;">📱 Scan to Verify Entry</div>
+        <div class="qr-code">${qrSvg}</div>
         <div class="qr-text">
-          📱 Show this ticket at the event entrance<br>
-          Scan QR code to verify your booking
+          Show this QR code at the event entrance<br>
+          <strong style="color:#667eea;">${b.ticketId}</strong>
         </div>
       </div>
       
-      <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd;">
-        <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Ticket ID</div>
-        <div class="ticket-id">${b.ticketId}</div>
-      </div>
-      
-      <div style="margin-top: 15px; font-size: 11px; color: #999;">
+      <div style="margin-top: 15px; font-size: 11px; color: #999; text-align: center;">
         This is a digitally generated ticket. No signature required.
       </div>
     </div>
@@ -765,7 +806,7 @@ const MyRequests = () => {
             </DialogHeader>
             <div className="mt-4">
               <SimplePayment
-                amount={paymentBooking.price}
+                amount={paymentBooking.status === "awaiting_final_payment" ? paymentBooking.remainingAmount : (paymentBooking.paymentType === "advance" ? paymentBooking.advanceAmount : paymentBooking.price)}
                 bookingId={paymentBooking._id}
                 onSuccess={handlePaymentSuccess}
                 onError={(err) => toast.error(err)}
@@ -777,6 +818,7 @@ const MyRequests = () => {
                   serviceName: paymentBooking.serviceName || paymentBooking.event?.title,
                   date: new Date(paymentBooking.datetime).toISOString().split('T')[0],
                   time: new Date(paymentBooking.datetime).toTimeString().split(' ')[0].slice(0, 5),
+                  paymentType: paymentBooking.status === "awaiting_final_payment" ? "remaining" : (paymentBooking.paymentType === "advance" ? "advance" : "full")
                 }}
               />
             </div>

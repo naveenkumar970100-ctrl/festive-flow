@@ -44,6 +44,14 @@ const TicketValidation = () => {
             message: "This ticket has already been used"
           });
           toast.error("❌ Ticket already used! Cannot accept this ticket again.");
+        } else if (response.status === 403) {
+          setValidationResult({
+            valid: false,
+            alreadyValidated: false,
+            notAuthorized: true,
+            message: data.error || "Not authorized to validate this ticket"
+          });
+          toast.error("⛔ This ticket does not belong to your events.");
         } else {
           setValidationResult({
             valid: false,
@@ -192,10 +200,16 @@ const TicketValidation = () => {
                               ? "✓ Valid Ticket" 
                               : validationResult.alreadyValidated
                               ? "✗ Ticket Already Used - REJECTED"
+                              : validationResult.notAuthorized
+                              ? "⛔ Not Your Event"
                               : "✗ Invalid Ticket"}
                           </h3>
                           
-                          {validationResult.booking ? (
+                          {validationResult.notAuthorized ? (
+                            <div className="mt-4 p-4 bg-orange-500/10 border border-orange-500/30 rounded-lg">
+                              <p className="text-sm font-semibold text-orange-600">This ticket belongs to a different merchant's event. You can only validate tickets for your own events.</p>
+                            </div>
+                          ) : validationResult.booking ? (
                             <div className="mt-4 space-y-3">
                               {validationResult.alreadyValidated && (
                                 <div className="p-3 bg-red-500/20 border border-red-500/30 rounded-lg">

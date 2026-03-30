@@ -190,40 +190,8 @@ const CustomerEventDetail = () => {
       }
     }
 
-    // Updated flow: Submit for approval
-    try {
-      const res = await fetch(`${API_URL}/api/bookings`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          eventId: event._id,
-          eventName: event.title,
-          price: getFinalPrice(),
-          date: new Date(event.datetime).toISOString().split("T")[0],
-          time: new Date(event.datetime).toTimeString().split(" ")[0].slice(0, 5),
-          selectedTickets: event.eventType === "fullService" ? undefined : selectedTickets,
-          selectedSession,
-          quantity: event.eventType === "fullService" ? fullServiceQty : undefined,
-          promoCode: appliedPromo,
-          originalPrice: getTicketPrice(),
-          discount: getTicketPrice() - getFinalPrice()
-        })
-      });
-
-      if (res.ok) {
-        toast.success("Booking request submitted! Waiting for merchant approval.");
-        clearPendingEventBooking();
-        navigate("/customer-dashboard/bookings");
-      } else {
-        const err = await res.json();
-        toast.error(err.error || "Failed to submit booking");
-      }
-    } catch (error) {
-      toast.error("An error occurred while submitting booking");
-    }
+    // Show payment modal for events (reverted to old flow)
+    setShowPaymentModal(true);
   };
 
   const isSoldOut = () => {

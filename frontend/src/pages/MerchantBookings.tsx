@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, Calendar, AlertCircle, MapPin, ExternalLink, Check, X } from "lucide-react";
+import { ArrowLeft, Calendar, AlertCircle, MapPin, ExternalLink, Check, X, Loader2, CreditCard } from "lucide-react";
 import MerchantLayout from "@/components/MerchantLayout";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -25,21 +25,41 @@ const STATUS_BADGE: Record<string, string> = {
   confirmed: "bg-green-500/15 text-green-400 border border-green-500/30",
   completed: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30",
   cancelled: "bg-red-500/15 text-red-400 border border-red-500/30",
+  paid: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold",
+  awaiting_final_payment: "bg-pink-500/15 text-pink-400 border border-pink-500/30 font-bold",
 };
 
 const MerchantBookings = () => {
   const { token } = useAuth() as any;
   const [items, setItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<"active" | "history">("active");
+
+  const [approving, setApproving] = useState<string | null>(null);
+  const [approvalOptions, setApprovalOptions] = useState<{ id: string; show: boolean }>({ id: "", show: false });
+  const [customAdvance, setCustomAdvance] = useState<string>("");
+  const [showCustomInput, setShowCustomInput] = useState(false);
 
   const load = async () => {
     if (!token) return;
+    setLoading(true);
     try {
       const res = await apiAssignedBookings(token);
       setItems(res.bookings || []);
     } catch (e) {
-      // silently ignore
+      toast.error("Failed to load bookings");
+    } finally {
+      setLoading(false);
     }
   };
+
+  useEffect(() => {
+    load();
+  }, [token]);
+
+  const activeItems = items.filter(b => !["completed", "cancelled"].includes(b.status) || b.status === "awaiting_final_payment");
+  const historyItems = items.filter(b => ["completed", "cancelled"].includes(b.status));
+  const displayItems = tab === "active" ? activeItems : historyItems;
 
   const handleUpdateStatus = async (id: string, status: string) => {
     try {
@@ -51,13 +71,32 @@ const MerchantBookings = () => {
     }
   };
 
-  const handleApprove = async (id: string) => {
+  const handleApprove = async (id: string, paymentType: "full" | "advance" = "full", customAdvanceAmount?: number) => {
+    setApproving(id);
     try {
-      await apiApproveBooking(id, token);
-      toast.success("Booking approved! Waiting for customer payment.");
+      const API_URL = import.meta.env.VITE_API_URL || '';
+      const body: any = { paymentType };
+      if (paymentType === "advance" && customAdvanceAmount) {
+        body.customAdvanceAmount = customAdvanceAmount;
+      }
+      const res = await fetch(`${API_URL}/api/bookings/${id}/approve`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error("Failed to approve booking");
+      
+      toast.success(paymentType === "advance" 
+        ? `Booking approved with advance payment of ₹${customAdvanceAmount || "30%"}!` 
+        : "Booking approved with full payment requirement!");
+      setApprovalOptions({ id: "", show: false });
+      setCustomAdvance("");
+      setShowCustomInput(false);
       load();
     } catch (e: any) {
       toast.error(e.message || "Failed to approve booking");
+    } finally {
+      setApproving(null);
     }
   };
 
@@ -92,18 +131,38 @@ const MerchantBookings = () => {
                 <h1 className="font-display text-3xl font-bold">
                   Assigned <span className="text-gradient">Bookings</span>
                 </h1>
-                <p className="text-muted-foreground text-sm">Manage your assigned bookings and mark them as completed</p>
+                <p className="text-muted-foreground text-sm">Manage your assigned bookings and track performance history</p>
               </div>
+            </div>
+
+            {/* Tabs */}
+            <div className="flex items-center gap-4 mt-8 mb-4">
+              <button
+                onClick={() => setTab("active")}
+                className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${tab === "active" ? "bg-gradient-primary text-primary-foreground shadow-lg shadow-primary/20" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+              >
+                Active ({activeItems.length})
+              </button>
+              <button
+                onClick={() => setTab("history")}
+                className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${tab === "history" ? "bg-gradient-primary text-primary-foreground shadow-lg shadow-primary/20" : "bg-secondary text-muted-foreground hover:text-foreground"}`}
+              >
+                History ({historyItems.length})
+              </button>
             </div>
           </motion.div>
 
           {/* Content */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-8">
-            {items.length === 0 ? (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-4">
+            {loading ? (
+              <div className="flex items-center justify-center py-20">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            ) : displayItems.length === 0 ? (
               <div className="rounded-xl border border-border bg-card p-12 text-center text-muted-foreground">
                 <AlertCircle className="mx-auto mb-4 h-12 w-12 opacity-40" />
-                <p className="font-medium text-lg">No assigned bookings</p>
-                <p className="text-sm mt-2">Your assigned bookings will appear here</p>
+                <p className="font-medium text-lg">No {tab} bookings</p>
+                <p className="text-sm mt-2">Your {tab} bookings will appear here</p>
               </div>
             ) : (
               <div className="rounded-xl border border-border bg-card overflow-hidden">
@@ -120,7 +179,7 @@ const MerchantBookings = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {items.map((b) => (
+                    {displayItems.map((b) => (
                       <tr key={b._id} className="border-b border-border last:border-0 hover:bg-secondary/20 transition-colors">
                         <td className="px-4 py-3 font-medium">
                           <div>
@@ -214,13 +273,14 @@ const MerchantBookings = () => {
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          {b.status === "pending_approval" ? (
+                          {b.service && b.status === "pending_approval" ? (
                             <div className="flex items-center gap-2">
                               <Button
                                 size="sm"
                                 variant="default"
                                 className="bg-green-600 hover:bg-green-700 h-8 px-3"
-                                onClick={() => handleApprove(b._id)}
+                                onClick={() => setApprovalOptions({ id: b._id, show: true })}
+                                disabled={approving === b._id}
                               >
                                 <Check className="h-4 w-4 mr-1" /> Approve
                               </Button>
@@ -233,7 +293,7 @@ const MerchantBookings = () => {
                                 <X className="h-4 w-4 mr-1" /> Reject
                               </Button>
                             </div>
-                          ) : b.status !== "completed" && b.status !== "cancelled" ? (
+                          ) : b.status !== "completed" && b.status !== "cancelled" && b.service ? (
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button size="sm" variant="outline" className="h-8">Update Status</Button>
@@ -286,6 +346,101 @@ const MerchantBookings = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Approval Options Modal */}
+      {approvalOptions.show && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
+            <h3 className="font-display text-xl font-bold mb-4 text-center">Approve Service</h3>
+            <p className="text-sm text-muted-foreground mb-6 text-center">
+              Choose the payment requirement for this service booking:
+            </p>
+            
+            <div className="space-y-3">
+              {/* 30% Advance */}
+              <button
+                className="w-full flex items-center gap-4 p-4 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/20 transition-all duration-200 group"
+                onClick={() => { setShowCustomInput(false); handleApprove(approvalOptions.id, "advance"); }}
+                disabled={approving === approvalOptions.id}
+              >
+                <div className="flex items-center justify-center w-10 h-10 rounded-full bg-orange-500/20 group-hover:bg-orange-500/30 transition-colors">
+                  <CreditCard className="w-5 h-5 text-orange-400" />
+                </div>
+                <div className="text-left">
+                  <p className="font-semibold text-orange-400">Require 30% Advance</p>
+                  <p className="text-xs text-orange-400/70">Customer pays 30% now to confirm, remaining 70% after service.</p>
+                </div>
+              </button>
+
+              {/* Custom Advance Amount */}
+              <div className="rounded-xl bg-yellow-500/10 border border-yellow-500/20 overflow-hidden">
+                <button
+                  className="w-full flex items-center gap-4 p-4 hover:bg-yellow-500/20 transition-all duration-200 group"
+                  onClick={() => { setShowCustomInput(!showCustomInput); setCustomAdvance(""); }}
+                  disabled={approving === approvalOptions.id}
+                >
+                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-yellow-500/20 group-hover:bg-yellow-500/30 transition-colors">
+                    <CreditCard className="w-5 h-5 text-yellow-400" />
+                  </div>
+                  <div className="text-left flex-1">
+                    <p className="font-semibold text-yellow-400">Custom Advance Amount</p>
+                    <p className="text-xs text-yellow-400/70">Set a specific advance amount for the customer to pay.</p>
+                  </div>
+                  <span className="text-yellow-400 text-lg">{showCustomInput ? "▲" : "▼"}</span>
+                </button>
+                {showCustomInput && (
+                  <div className="px-4 pb-4 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-yellow-400 font-bold text-lg">₹</span>
+                      <input
+                        type="number"
+                        min="1"
+                        placeholder="Enter advance amount"
+                        value={customAdvance}
+                        onChange={(e) => setCustomAdvance(e.target.value)}
+                        className="flex-1 bg-background border border-yellow-500/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500/50"
+                      />
+                    </div>
+                    <Button
+                      className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-semibold"
+                      disabled={!customAdvance || Number(customAdvance) <= 0 || approving === approvalOptions.id}
+                      onClick={() => handleApprove(approvalOptions.id, "advance", Number(customAdvance))}
+                    >
+                      Confirm ₹{customAdvance || "0"} Advance
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {/* Full Payment */}
+              <button
+                className="w-full flex items-center gap-4 p-4 rounded-xl bg-green-500/10 hover:bg-green-500/20 border border-green-500/20 transition-all duration-200 group"
+                onClick={() => { setShowCustomInput(false); handleApprove(approvalOptions.id, "full"); }}
+                disabled={approving === approvalOptions.id}
+              >
+                <div className="flex items-center justify-center w-10 h-10 rounded-full bg-green-500/20 group-hover:bg-green-500/30 transition-colors">
+                  <Check className="w-5 h-5 text-green-400" />
+                </div>
+                <div className="text-left">
+                  <p className="font-semibold text-green-400">Require Full Payment</p>
+                  <p className="text-xs text-green-400/70">Customer pays 100% now to confirm the booking.</p>
+                </div>
+              </button>
+            </div>
+            
+            <div className="mt-6">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => { setApprovalOptions({ id: "", show: false }); setShowCustomInput(false); setCustomAdvance(""); }}
+                disabled={approving === approvalOptions.id}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </MerchantLayout>
   );
 };
