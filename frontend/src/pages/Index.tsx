@@ -1,0 +1,726 @@
+import { motion } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Sparkles, TrendingUp, Users, X, Briefcase, Loader2, Video, ChevronLeft, ChevronRight, Ticket, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import Layout from "@/components/Layout";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+import { apiListServices, apiListEvents, apiListCategories, apiGetPromoCodes, apiGetAllPromoCodes } from "@/lib/api";
+import { API_URL } from "@/lib/config";
+import EventCard from "@/components/EventCard";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import SimplePayment from "@/components/SimplePayment";
+import { savePendingServiceBooking, getPendingServiceBooking, clearPendingServiceBooking, savePendingEventBooking } from "@/lib/bookingState";
+
+const Index = () => {
+  const { isLoggedIn, token } = useAuth() as any;
+  const navigate = useNavigate();
+
+  const [services,   setServices]   = useState<any[]>([]);
+  const [svcLoading, setSvcLoading] = useState(true);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedService, setSelectedService] = useState<any>(null);
+  const [liveEvents, setLiveEvents] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+  const [selectedEventForGallery, setSelectedEventForGallery] = useState<any>(null);
+
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [dbCategories, setDbCategories] = useState<any[]>([]);
+  const [promoCodes, setPromoCodes] = useState<any[]>([]);
+  const [promoLoading, setPromoLoading] = useState(true);
+
+  useEffect(() => {
+    apiListCategories("service").then(res => setDbCategories(res.categories || [])).catch(() => {});
+  }, []);
+
+  // Load promo codes
+  useEffect(() => {
+    const loadPromoCodes = async () => {
+      try {
+        const res = await apiGetAllPromoCodes();
+        setPromoCodes((res.promoCodes || []).filter((p: any) => p.isActive));
+      } catch (error) {
+      } finally {
+        setPromoLoading(false);
+      }
+    };
+
+    loadPromoCodes();
+
+    // Poll for promo code updates
+    const pollInterval = setInterval(loadPromoCodes, 10000);
+    return () => clearInterval(pollInterval);
+  }, []);
+
+  const categories = ["All", ...Array.from(new Set([
+    ...dbCategories.map(c => c.name),
+    ...services.map((s: any) => s.category || "General")
+  ]))];
+
+  const filteredServices = services.filter((s: any) => activeCategory === "All" || (s.category || "General") === activeCategory);
+
+  useEffect(() => {
+    apiListServices()
+      .then((res) => setServices((res.services || []).filter((s: any) => s.active !== false)))
+      .catch(() => {/* silent */})
+      .finally(() => setSvcLoading(false));
+  }, []);
+
+  // Load live events
+  useEffect(() => {
+    const loadLiveEvents = async () => {
+      try {
+        const res = await apiListEvents();
+        const allEvents = res.events || [];
+        // Consider events "live" if they are explicitly marked live OR starting within next 2 hours
+        const now = new Date();
+        const live = allEvents.filter((e: any) => {
+          if (e.live) return true;
+          const eventTime = new Date(e.datetime);
+          const diff = eventTime.getTime() - now.getTime();
+          return diff > -3600000 && diff < 7200000; // 1hr ago to 2hrs from now
+        });
+        setLiveEvents(live);
+      } catch (error) {
+        console.error("Failed to load live events:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadLiveEvents();
+    const pollInterval = setInterval(loadLiveEvents, 10000);
+    return () => clearInterval(pollInterval);
+  }, []);
+
+  const imgSrc = (image: string) => 
+    image?.startsWith("http") ? image : image ? `${API_URL}${image}` : "";
+
+  const handleImageClick = (event: any, imageIndex: number) => {
+    setSelectedEventForGallery(event);
+    setSelectedImageIndex(imageIndex);
+  };
+
+  const handleBookEvent = (event: any) => {
+    const dashboardUrl = `/customer-dashboard/events/${event._id}`;
+    if (!isLoggedIn || !token) {
+      savePendingEventBooking({
+        eventId: event._id,
+        eventTitle: event.title,
+        selectedTickets: {},
+        selectedSession: null,
+        fullServiceQty: 1,
+        promoCode: "",
+        returnTo: dashboardUrl,
+      });
+      localStorage.setItem("authReturnTo", dashboardUrl);
+      toast.error("Please sign in to book this event");
+      navigate(`/login?redirect=${encodeURIComponent(dashboardUrl)}`);
+      return;
+    }
+    navigate(dashboardUrl);
+  };
+
+  const openBook = (svc: any) => {
+    const dashboardUrl = `/customer-dashboard/services/${svc._id}`;
+    if (!isLoggedIn || !token) {
+      savePendingServiceBooking({
+        serviceId: svc._id,
+        serviceName: svc.name,
+        servicePrice: svc.price,
+        date: "",
+        time: "",
+        selectedAddOns: [],
+        customerAddress: "",
+        customerLocation: null,
+        promoCode: "",
+        returnTo: dashboardUrl,
+      });
+      localStorage.setItem("authReturnTo", dashboardUrl);
+      toast.error("Please sign in to book this service");
+      navigate(`/login?redirect=${encodeURIComponent(dashboardUrl)}`);
+      return;
+    }
+    navigate(dashboardUrl);
+  };
+
+  const handlePaymentSuccess = (booking: any) => {
+    setShowPaymentModal(false);
+    toast.success("Payment successful! Your booking is being reviewed.");
+    navigate("/customer-dashboard/bookings");
+  };
+
+  const handlePaymentError = (error: string) => {
+    toast.error(error || "Payment failed. Please try again.");
+  };
+
+  const totalPrice = () => {
+    if (!selectedService) return 0;
+    const addOnTotal = (selectedService.addOns || [])
+      .filter((a: any) => false) // Add-ons not used in home page flow anymore
+      .reduce((sum: number, a: any) => sum + Number(a.price), 0);
+    return selectedService.price + addOnTotal;
+  };
+
+  const toggleAddOn = (name: string) => {
+    // Not used in home page flow anymore
+  };
+
+  const proceedToPayment = () => {
+    // Not used in home page flow anymore
+  };
+
+  const closeLightbox = () => {
+    setSelectedImageIndex(null);
+    setSelectedEventForGallery(null);
+  };
+
+  return (
+    <Layout>
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden h-[65vh]">
+        <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&q=80" alt="Event celebration" className="absolute inset-0 h-full w-full object-cover" loading="eager" />
+        <div className="absolute inset-0 bg-black/50" />
+        <div className="absolute inset-0" style={{ background: "var(--gradient-glow)" }} />
+        
+        <div className="absolute inset-0 flex items-center">
+          <div className="container mx-auto px-4 py-10 mt-12">
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+              className="max-w-3xl pt-20"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2 }}
+                className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-2 text-sm text-primary"
+              >
+                <Sparkles className="h-4 w-4" />
+                Discover Extraordinary Events
+              </motion.div>
+              <h1 className="font-display text-5xl font-bold leading-tight md:text-7xl">
+                <span className="text-white">Create </span>
+                <span className="text-gradient">Unforgettable</span>
+                <br />
+                <span className="text-white">Moments</span>
+              </h1>
+              <p className="mt-6 max-w-xl text-lg text-white/80">
+                From intimate workshops to grand festivals — discover, book, and manage events 
+                that bring people together and create lasting memories.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link to="/events">
+                  <Button size="lg" className="bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow">
+                    Explore Events <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link to="/register">
+                  <Button size="lg" variant="outline">
+                    Start Hosting
+                  </Button>
+                </Link>
+              </div>
+            </motion.div>
+
+            {/* Stats Row */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6, duration: 0.6 }}
+              className="mt-12 grid grid-cols-3 gap-6 max-w-lg"
+            >
+              {[
+                { label: "Events", value: "1,800+" },
+                { label: "Attendees", value: "50K+" },
+                { label: "Merchants", value: "340+" },
+              ].map((stat) => (
+                <div key={stat.label} className="text-center">
+                  <p className="font-display text-2xl font-bold text-gradient">{stat.value}</p>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Live Events Section */}
+      <section className="py-20 bg-red-500/5">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="mb-12"
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <Video className="h-8 w-8 text-red-500" />
+              <div>
+                <h2 className="font-display text-3xl font-bold md:text-4xl">
+                  🔴 <span className="text-gradient">Live</span> Events
+                </h2>
+                <p className="mt-2 text-muted-foreground">Watch exclusive events happening right now - View Only Mode</p>
+              </div>
+            </div>
+          </motion.div>
+          
+          {loading ? (
+            <div className="flex items-center justify-center py-16 text-muted-foreground gap-2">
+              <Loader2 className="h-5 w-5 animate-spin" /> Loading live events...
+            </div>
+          ) : liveEvents.length === 0 ? (
+            <div className="py-20 text-center text-muted-foreground border border-border rounded-xl bg-card">
+              <Video className="h-12 w-12 mx-auto mb-4 opacity-30" />
+              <p>No live events at the moment. Check back later!</p>
+            </div>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+              {liveEvents.map((event, idx) => (
+                <motion.div
+                  key={event._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.1 }}
+                >
+                  <EventCard 
+                    event={event} 
+                    index={idx} 
+                    onBookNow={handleBookEvent}
+                    onViewDetails={(e) => navigate(`/events/${e._id}`)}
+                    onImageClick={(imageIdx) => handleImageClick(event, imageIdx)}
+                  />
+                </motion.div>
+              ))}
+            </div>
+          )}
+          
+          <div className="mt-8 text-center">
+            <Link to="/events">
+              <Button variant="outline" size="lg">
+                Browse All Events <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Promo Codes Section */}
+      {!promoLoading && promoCodes.length > 0 && (
+        <section className="py-20 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10">
+          <div className="container mx-auto px-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              className="mb-12"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <Ticket className="h-8 w-8 text-amber-500" />
+                <div>
+                  <h2 className="font-display text-3xl font-bold md:text-4xl">
+                    <span className="text-gradient">Exclusive</span> Promo Codes
+                  </h2>
+                  <p className="mt-2 text-muted-foreground">Save big with special discounts from our merchants</p>
+                </div>
+              </div>
+            </motion.div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {promoCodes.slice(0, 6).map((promo, idx) => (
+                <motion.div
+                  key={promo._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.1 }}
+                  className="rounded-xl border border-amber-200/50 bg-gradient-to-br from-amber-50/50 to-orange-50/50 dark:from-amber-950/20 dark:to-orange-950/20 p-5 hover-lift"
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <code className="bg-amber-100 dark:bg-amber-900/50 px-3 py-1 rounded font-mono font-bold text-amber-700 dark:text-amber-300 text-sm">
+                        {promo.code}
+                      </code>
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
+                        {promo.description && (
+                          <p className="text-xs text-muted-foreground">{promo.description}</p>
+                        )}
+                        {promo.minBookingAmount > 0 && (
+                          <span className="text-[10px] font-semibold rounded-full bg-amber-500/15 text-amber-600 px-2 py-0.5">
+                            Min ₹{promo.minBookingAmount}
+                          </span>
+                        )}
+                      </div>
+                      {promo.minBookingAmount > 0 && (
+                        <p className="text-[11px] text-amber-700/90 dark:text-amber-300 mt-1">
+                          Spend ₹{promo.minBookingAmount}+ to get {promo.discountType === "percentage" ? `${promo.discountValue}% off` : `₹${promo.discountValue} off`}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(promo.code);
+                        toast.success("Code copied!");
+                      }}
+                      className="text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t border-amber-200/30">
+                    <span className="font-semibold text-amber-600 dark:text-amber-400">
+                      {promo.discountType === "percentage" ? `${promo.discountValue}% OFF` : `₹${promo.discountValue} OFF`}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      {promo.merchant?.name && (
+                        <span className="text-[11px] text-muted-foreground">{promo.merchant.name}</span>
+                      )}
+                      <span className="text-xs text-muted-foreground">
+                        {promo.maxUses ? `${promo.currentUses}/${promo.maxUses} used` : "Unlimited"}
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {promoCodes.length > 6 && (
+              <div className="mt-8 text-center">
+                <p className="text-sm text-muted-foreground mb-4">
+                  And {promoCodes.length - 6} more exclusive offers available!
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Featured Events */}
+      <section className="py-20">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="mb-12 flex items-end justify-between"
+          >
+            <div>
+              <h2 className="font-display text-3xl font-bold md:text-4xl">
+                <span className="text-gradient">Featured</span> Events
+              </h2>
+              <p className="mt-2 text-muted-foreground">Curated experiences you don't want to miss</p>
+            </div>
+            <Link to="/events" className="hidden items-center gap-1 text-sm font-medium text-primary hover:underline md:flex">
+              View All <ArrowRight className="h-4 w-4" />
+            </Link>
+          </motion.div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {loading ? (
+              <div className="flex items-center justify-center py-16 text-muted-foreground gap-2 col-span-full">
+                <Loader2 className="h-5 w-5 animate-spin" /> Loading featured events...
+              </div>
+            ) : liveEvents.length > 0 ? (
+              liveEvents.slice(0, 3).map((event, idx) => (
+                <motion.div
+                  key={event._id + "-featured"}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.1 }}
+                >
+                  <EventCard 
+                    event={event} 
+                    index={idx} 
+                    onBookNow={handleBookEvent}
+                    onViewDetails={(e) => navigate(`/events/${e._id}`)}
+                    onImageClick={(imageIdx) => handleImageClick(event, imageIdx)}
+                  />
+                </motion.div>
+              ))
+            ) : (
+              <div className="py-12 text-center text-muted-foreground col-span-full">
+                No featured events at the moment.
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Our Services */}
+      <section className="py-20 bg-secondary/30">
+        <div className="container mx-auto px-4">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-3xl font-bold md:text-4xl">
+                End-to-End Event Planning <span className="text-gradient">Services</span>
+              </h2>
+              <p className="mt-2 text-muted-foreground">Choose a service to explore and send a booking request</p>
+            </div>
+            {!svcLoading && services.length > 0 && (
+              <div className="w-full md:w-64">
+                <Select value={activeCategory} onValueChange={setActiveCategory}>
+                  <SelectTrigger className="w-full bg-card">
+                    <SelectValue placeholder="Select Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat} value={cat}>
+                        {cat}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </motion.div>
+
+          {/* Image Cards Row */}
+          {svcLoading ? (
+            <div className="flex items-center gap-2 text-muted-foreground py-6">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading services…
+            </div>
+          ) : filteredServices.length === 0 ? (
+            <div className="flex items-center gap-2 text-muted-foreground py-6">
+              <Briefcase className="h-4 w-4 opacity-50" /> No services available for this category yet.
+            </div>
+          ) : (
+          <div className="flex flex-wrap gap-5">
+            {filteredServices.map((svc: any, i: number) => (
+              <motion.div
+                key={svc._id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                className="w-44 rounded-2xl border border-border bg-card overflow-hidden shadow-sm"
+              >
+                <div className="h-40 overflow-hidden bg-secondary">
+                  {imgSrc(svc.image) ? (
+                    <img
+                      src={imgSrc(svc.image)}
+                      alt={svc.name}
+                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-110"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-muted-foreground">
+                      <Briefcase className="h-8 w-8 opacity-30" />
+                    </div>
+                  )}
+                </div>
+                <div className="p-3 text-center">
+                  <p className="font-medium text-sm text-foreground">{svc.name}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+          )}
+
+          {/* Service Detail Cards */}
+          {!svcLoading && filteredServices.length > 0 && (
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredServices.map((svc: any, i: number) => (
+              <motion.div
+                key={svc._id + "-card"}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                className="rounded-xl border border-border bg-card overflow-hidden hover-lift"
+              >
+                <div className="h-48 overflow-hidden relative bg-secondary">
+                  {imgSrc(svc.image) ? (
+                    <img
+                      src={imgSrc(svc.image)}
+                      alt={svc.name}
+                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-muted-foreground">
+                      <Briefcase className="h-12 w-12 opacity-30" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                  <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                    Starting ₹{svc.price}
+                  </span>
+                </div>
+                <div className="p-5">
+                  <h3 className="font-display text-lg font-semibold text-foreground">{svc.name}</h3>
+                  {svc.description && (
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{svc.description}</p>
+                  )}
+                  {svc.highlights?.length > 0 && (
+                    <ul className="mt-3 space-y-1">
+                      {svc.highlights.map((h: string) => (
+                        <li key={h} className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Button
+                    className="mt-5 w-full bg-gradient-primary text-primary-foreground hover:opacity-90"
+                    onClick={() => openBook(svc)}
+                  >
+                    Book Now
+                  </Button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+          )}
+        </div>
+      </section>
+
+      {/* Payment Modal */}
+      <Dialog open={showPaymentModal} onOpenChange={setShowPaymentModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Payment & Booking Details</DialogTitle>
+          </DialogHeader>
+          {selectedService && date && time && (
+            <SimplePayment
+              amount={totalPrice()}
+              bookingData={{
+                serviceName: selectedService.name,
+                date: date,
+                time: time,
+                addOns: selectedAddOns.length > 0
+                  ? (selectedService.addOns || []).filter((a: any) => selectedAddOns.includes(a.name)).map((a: any) => ({ name: a.name, price: Number(a.price) }))
+                  : undefined,
+              }}
+              onSuccess={handlePaymentSuccess}
+              onError={handlePaymentError}
+              onClose={() => {
+                setShowPaymentModal(false);
+                setShowServiceModal(true);
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Image Lightbox Modal for Gallery */}
+      {selectedImageIndex !== null && selectedEventForGallery && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-4"
+          onClick={() => setSelectedImageIndex(null)}
+        >
+          <div className="relative max-w-7xl max-h-screen p-4 flex items-center justify-center w-full h-full" onClick={(e) => e.stopPropagation()}>
+            {/* Close button */}
+            <button
+              onClick={() => setSelectedImageIndex(null)}
+              className="absolute top-4 right-4 z-[60] rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors"
+            >
+              <X className="h-6 w-6" />
+            </button>
+
+            {/* Previous button */}
+            {selectedImageIndex > 0 && (
+              <button
+                onClick={() => setSelectedImageIndex(selectedImageIndex - 1)}
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-[60] rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors"
+              >
+                <ChevronLeft className="h-8 w-8" />
+              </button>
+            )}
+
+            {/* Next button */}
+            {selectedEventForGallery.gallery && selectedImageIndex < selectedEventForGallery.gallery.length - 1 && (
+              <button
+                onClick={() => setSelectedImageIndex(selectedImageIndex + 1)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-[60] rounded-full bg-white/10 p-3 text-white hover:bg-white/20 transition-colors"
+              >
+                <ChevronRight className="h-8 w-8" />
+              </button>
+            )}
+
+            {/* Main Image */}
+            <div className="flex flex-col items-center gap-4 max-w-5xl">
+              <img
+                src={selectedEventForGallery.gallery[selectedImageIndex]}
+                alt={`Gallery image ${selectedImageIndex + 1}`}
+                className="max-h-[80vh] max-w-full object-contain rounded-lg"
+              />
+              <div className="text-white text-sm">
+                Image {selectedImageIndex + 1} of {selectedEventForGallery.gallery?.length || 0}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* How It Works */}
+      <section className="py-20 bg-secondary/30">
+        <div className="container mx-auto px-4">
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-12">
+            <h2 className="font-display text-3xl font-bold md:text-4xl">
+              How <span className="text-gradient">JoyEvents</span> Works
+            </h2>
+            <p className="mt-2 text-muted-foreground">Three simple steps to your next great experience</p>
+          </motion.div>
+          <div className="grid gap-8 md:grid-cols-3">
+            {[
+              { icon: <Sparkles className="h-6 w-6" />, title: "Discover", desc: "Browse thousands of events across categories that match your interests." },
+              { icon: <Users className="h-6 w-6" />, title: "Book", desc: "Secure your spot with our seamless booking experience and instant confirmations." },
+              { icon: <TrendingUp className="h-6 w-6" />, title: "Experience", desc: "Attend amazing events and create memories that last a lifetime." },
+            ].map((step, i) => (
+              <motion.div
+                key={step.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.15 }}
+                className="rounded-xl border border-border bg-card p-8 text-center hover-lift"
+              >
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground">
+                  {step.icon}
+                </div>
+                <h3 className="font-display text-xl font-semibold">{step.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{step.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="relative overflow-hidden rounded-2xl bg-gradient-primary p-12 text-center md:p-20"
+          >
+            <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, white 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
+            <h2 className="relative font-display text-3xl font-bold text-primary-foreground md:text-5xl">
+              Ready to Host Your Event?
+            </h2>
+            <p className="relative mt-4 text-primary-foreground/80 max-w-xl mx-auto">
+              Join hundreds of merchants who trust JoyEvents to manage and promote their events to thousands of attendees.
+            </p>
+            <Link to="/register" className="relative mt-8 inline-block">
+              <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
+                Get Started Free <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+    </Layout>
+  );
+};
+
+export default Index;
+
+

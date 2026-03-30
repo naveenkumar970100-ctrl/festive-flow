@@ -1,0 +1,682 @@
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  ArrowLeft, CalendarDays, Calendar, Clock, MapPin, Users, Loader2,
+  Heart, Share2, Tag, Ticket, X, Check, Star, CheckCircle2, Images,
+} from "lucide-react";
+import CustomerLayout from "@/components/CustomerLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import SimplePayment from "@/components/SimplePayment";
+import { useAuth } from "@/contexts/AuthContext";
+import { apiGetEventById, apiCheckFavorite, apiAddFavorite, apiRemoveFavorite, apiValidatePromoCode } from "@/lib/api";
+import { API_URL } from "@/lib/config";
+import { toast } from "sonner";
+import { savePendingEventBooking, getPendingEventBooking, clearPendingEventBooking } from "@/lib/bookingState";
+import AvailablePromoCodes from "@/components/AvailablePromoCodes";
+
+const CustomerEventDetail = () => {
+  const { id } = useParams<{ id: string }>();
+  const { isLoggedIn, token } = useAuth() as any;
+  const navigate = useNavigate();
+
+  const [event, setEvent] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Booking state
+  const [selectedTickets, setSelectedTickets] = useState<Record<string, number>>({});
+  const [selectedSession, setSelectedSession] = useState<"day" | "night" | null>(null);
+  const [fullServiceQty, setFullServiceQty] = useState(1);
+  const [promoCode, setPromoCode] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<any>(null);
+  const [promoError, setPromoError] = useState("");
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  // Favorites
+  const [isFavorited, setIsFavorited] = useState(false);
+  const [favoriteId, setFavoriteId] = useState<string | null>(null);
+  const [favLoading, setFavLoading] = useState(false);
+
+  const imgSrc = (img: string) => !img ? "" : img.startsWith("http") ? img : `${API_URL}${img}`;
+
+  // Load + poll
+  useEffect(() => {
+    const load = async (initial = false) => {
+      if (initial) setLoading(true);
+      try {
+        const res = await apiGetEventById(id!);
+        setEvent(res.event);
+      } catch {
+        if (initial) { toast.error("Failed to load event"); navigate("/customer-dashboard/browse-events"); }
+      } finally {
+        if (initial) setLoading(false);
+      }
+    };
+    load(true);
+    const interval = setInterval(() => load(false), 5000);
+    return () => clearInterval(interval);
+  }, [id]);
+
+  // Favorites
+  useEffect(() => {
+    if (!event || !isLoggedIn || !token) return;
+    apiCheckFavorite("event", event._id, token)
+      .then((res: any) => { setIsFavorited(res.isFavorited); setFavoriteId(res.favoriteId || null); })
+      .catch(() => {});
+  }, [event?._id, isLoggedIn, token]);
+
+  // Restore pending booking after login redirect
+  useEffect(() => {
+    if (!isLoggedIn || !event) return;
+    const pending = getPendingEventBooking();
+    if (!pending || pending.eventId !== id) return;
+    clearPendingEventBooking();
+    setSelectedTickets(pending.selectedTickets || {});
+    setSelectedSession(pending.selectedSession || null);
+    setFullServiceQty(pending.fullServiceQty || 1);
+    setPromoCode(pending.promoCode || "");
+    
+    // Re-apply promo code if present
+    if (pending.promoCode) {
+      applyPromoByCode(pending.promoCode);
+    }
+
+    // Auto-open payment modal if all required info is present
+    if (event.eventType === "ticketed") {
+      if (pending.selectedSession && Object.values(pending.selectedTickets || {}).some(q => q > 0)) {
+        setShowPaymentModal(true);
+      }
+    } else {
+      setShowPaymentModal(true);
+    }
+  }, [isLoggedIn, event]);
+
+  const handleToggleFavorite = async () => {
+    if (!isLoggedIn || !token) { toast.error("Please sign in to save favorites"); return; }
+    setFavLoading(true);
+    try {
+      if (isFavorited && favoriteId) {
+        await apiRemoveFavorite(favoriteId, token);
+        setIsFavorited(false); setFavoriteId(null);
+        toast.success("Removed from favorites");
+      } else {
+        const res: any = await apiAddFavorite(event._id, null, "event", token);
+        setIsFavorited(true); setFavoriteId(res.favorite?._id || null);
+        toast.success("Saved to favorites");
+      }
+    } catch { toast.error("Failed to update favorites"); }
+    finally { setFavLoading(false); }
+  };
+
+  const getTicketPrice = () => {
+    if (!event) return 0;
+    if (event.eventType === "ticketed") {
+      let total = 0;
+      if (event.hasMultipleSessions && selectedSession) {
+        const tickets = event.sessions?.[selectedSession]?.tickets || [];
+        Object.entries(selectedTickets).forEach(([type, qty]) => {
+          const t = tickets.find((t: any) => t.type === type);
+          total += (t?.price || 0) * qty;
+        });
+      } else {
+        Object.entries(selectedTickets).forEach(([type, qty]) => {
+          const t = event.tickets?.find((t: any) => t.type === type);
+          total += (t?.price || 0) * qty;
+        });
+      }
+      return total;
+    }
+    return event.price * fullServiceQty;
+  };
+
+  const getFinalPrice = () => {
+    const base = getTicketPrice();
+    if (!appliedPromo) return base;
+    const discount = appliedPromo.discountType === "percentage"
+      ? Math.min((base * appliedPromo.discountValue) / 100, appliedPromo.maxDiscount || Infinity)
+      : appliedPromo.discountValue;
+    return Math.max(0, base - discount);
+  };
+
+  const applyPromoCode = async () => {
+    await applyPromoByCode(promoCode);
+  };
+
+  const applyPromoByCode = async (code: string) => {
+    if (!code.trim()) {
+      setPromoError("Please enter a promo code");
+      return;
+    }
+    setPromoCode(code);
+    setPromoError("");
+    try {
+      setAppliedPromo(null);
+      const data = await apiValidatePromoCode(code.toUpperCase(), getTicketPrice(), event?._id, undefined, token || undefined);
+      setAppliedPromo(data.promo);
+      toast.success(`Promo applied! You save ₹${data.discount}`);
+    } catch (error: any) {
+      setPromoError(error?.message || "Failed to apply promo code");
+      setAppliedPromo(null);
+      toast.error(error?.message || "Failed to apply promo code");
+    }
+  };
+
+  const handleBookNow = async () => {
+    if (!isLoggedIn || !token) {
+      const returnUrl = `/customer-dashboard/events/${id}`;
+      savePendingEventBooking({
+        eventId: id!, eventTitle: event.title,
+        selectedTickets, selectedSession, fullServiceQty, promoCode,
+        returnTo: returnUrl,
+      });
+      localStorage.setItem("authReturnTo", returnUrl);
+      toast.error("Please sign in to book");
+      navigate(`/login?redirect=${encodeURIComponent(returnUrl)}`);
+      return;
+    }
+
+    // Validation
+    if (event.eventType === "ticketed") {
+      if (event.hasMultipleSessions && !selectedSession) {
+        toast.error("Please select a session");
+        return;
+      }
+      if (!Object.values(selectedTickets).some(q => q > 0)) {
+        toast.error("Please select at least one ticket");
+        return;
+      }
+    }
+
+    // Updated flow: Submit for approval
+    try {
+      const res = await fetch(`${API_URL}/api/bookings`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          eventId: event._id,
+          eventName: event.title,
+          price: getFinalPrice(),
+          date: new Date(event.datetime).toISOString().split("T")[0],
+          time: new Date(event.datetime).toTimeString().split(" ")[0].slice(0, 5),
+          selectedTickets: event.eventType === "fullService" ? undefined : selectedTickets,
+          selectedSession,
+          quantity: event.eventType === "fullService" ? fullServiceQty : undefined,
+          promoCode: appliedPromo,
+          originalPrice: getTicketPrice(),
+          discount: getTicketPrice() - getFinalPrice()
+        })
+      });
+
+      if (res.ok) {
+        toast.success("Booking request submitted! Waiting for merchant approval.");
+        clearPendingEventBooking();
+        navigate("/customer-dashboard/bookings");
+      } else {
+        const err = await res.json();
+        toast.error(err.error || "Failed to submit booking");
+      }
+    } catch (error) {
+      toast.error("An error occurred while submitting booking");
+    }
+  };
+
+  const isSoldOut = () => {
+    if (!event) return false;
+    if (event.eventType === "ticketed") {
+      if (event.hasMultipleSessions) {
+        const d = event.sessions?.day?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
+        const n = event.sessions?.night?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
+        return d && n;
+      }
+      return event.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
+    }
+    return event.maxAttendees > 0 && (event.attendeesCount || 0) >= event.maxAttendees;
+  };
+
+  const getTicketList = () => {
+    if (!event) return [];
+    if (event.hasMultipleSessions) {
+      const sess = selectedSession || (event.sessions?.day?.enabled ? "day" : "night");
+      return event.sessions?.[sess]?.tickets || [];
+    }
+    return event.tickets || [];
+  };
+
+  if (loading) return (
+    <CustomerLayout>
+      <div className="flex items-center justify-center h-[60vh] text-muted-foreground gap-2">
+        <Loader2 className="h-5 w-5 animate-spin" /> Loading event…
+      </div>
+    </CustomerLayout>
+  );
+
+  if (!event) return null;
+
+  const attendeesCount = event.attendeesCount || 0;
+  const maxAttendees = event.maxAttendees || 0;
+  const progress = maxAttendees > 0 ? Math.min(100, Math.round((attendeesCount / maxAttendees) * 100)) : 0;
+  const remaining = maxAttendees > 0 ? maxAttendees - attendeesCount : Infinity;
+
+  return (
+    <CustomerLayout>
+      <div className="min-h-screen">
+        {/* Back */}
+        <div className="px-6 pt-6">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/customer-dashboard/browse-events")}>
+            <ArrowLeft className="h-4 w-4 mr-2" /> Back to Events
+          </Button>
+        </div>
+
+        {/* Split layout */}
+        <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+
+          {/* LEFT — Image + Info */}
+          <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} className="lg:w-1/2 relative">
+            <div className="lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] flex flex-col">
+              {/* Image */}
+              <div className="relative flex-1 min-h-72 overflow-hidden bg-secondary">
+                {imgSrc(event.image) ? (
+                  <img src={imgSrc(event.image)} alt={event.title} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full items-center justify-center">
+                    <CalendarDays className="h-24 w-24 opacity-10" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-8">
+                  {event.category && (
+                    <span className="inline-block rounded-full bg-primary/20 border border-primary/40 px-3 py-1 text-xs font-semibold text-primary mb-3">
+                      {event.category}
+                    </span>
+                  )}
+                  <h1 className="font-display text-4xl font-bold text-white leading-tight">{event.title}</h1>
+                  {event.createdBy?.name && (
+                    <p className="mt-2 text-white/70 text-sm">
+                      Hosted by <span className="text-white font-medium">{event.createdBy.name}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Info */}
+              <div className="bg-card border-t border-border p-8 overflow-y-auto">
+                {/* Meta */}
+                <div className="grid grid-cols-2 gap-3 mb-6">
+                  {[
+                    { icon: Calendar, label: event.datetime ? new Date(event.datetime).toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : null },
+                    { icon: Clock, label: event.datetime ? new Date(event.datetime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : null },
+                    { icon: MapPin, label: event.location },
+                    { icon: Users, label: maxAttendees > 0 ? `${attendeesCount} / ${maxAttendees} attendees` : `${attendeesCount} attending` },
+                  ].map(({ icon: Icon, label }) => label && (
+                    <div key={label} className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Icon className="h-4 w-4 text-primary shrink-0" />
+                      <span className="truncate">{label}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Attendee progress */}
+                {maxAttendees > 0 && (
+                  <div className="mb-6">
+                    <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                      <span>Seats filled</span>
+                      <span>{progress}%</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-secondary overflow-hidden">
+                      <div className="h-full rounded-full bg-gradient-primary transition-all" style={{ width: `${progress}%` }} />
+                    </div>
+                  </div>
+                )}
+
+                {event.description && (
+                  <div className="mb-6">
+                    <h3 className="font-semibold text-base mb-2 flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-primary" /> About This Event
+                    </h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">{event.description}</p>
+                  </div>
+                )}
+
+                {/* Ticket types info */}
+                {event.eventType === "ticketed" && !event.hasMultipleSessions && event.tickets?.length > 0 && (
+                  <div>
+                    <h3 className="font-semibold text-base mb-3 flex items-center gap-2">
+                      <Star className="h-4 w-4 text-primary" /> Ticket Types
+                    </h3>
+                    <div className="space-y-2">
+                      {event.tickets.map((t: any) => {
+                        const rem = (t.available || 0) - (t.sold || 0);
+                        return (
+                          <div key={t.type} className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-2.5">
+                            <div>
+                              <span className="text-sm font-medium capitalize">{t.type}</span>
+                              {rem <= 0 && <span className="ml-2 text-xs text-red-500 font-semibold">SOLD OUT</span>}
+                              {rem > 0 && <span className="ml-2 text-xs text-green-500">{rem} left</span>}
+                            </div>
+                            <span className="text-sm font-semibold text-primary">₹{t.price}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Favorite + Share */}
+                <div className="flex gap-3 mt-6">
+                  <Button variant="outline" className="flex-1" onClick={handleToggleFavorite} disabled={favLoading}>
+                    <Heart className={`mr-2 h-4 w-4 ${isFavorited ? "fill-red-500 text-red-500" : ""}`} />
+                    {isFavorited ? "Saved" : "Save"}
+                  </Button>
+                  <Button variant="outline" className="flex-1" onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("Link copied!"); }}>
+                    <Share2 className="mr-2 h-4 w-4" /> Share
+                  </Button>
+                </div>
+
+                {/* Organiser contact */}
+                {event.createdBy && (
+                  <div className="mt-4 rounded-lg bg-card border border-border p-4">
+                    <p className="text-xs text-muted-foreground mb-1">Event Organiser</p>
+                    <p className="font-semibold text-sm">{event.createdBy.name}</p>
+                    {event.createdBy.email && (
+                      <a href={`mailto:${event.createdBy.email}`} className="text-xs text-primary hover:underline mt-1 block">
+                        📧 {event.createdBy.email}
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {/* Gallery */}
+                {event.gallery?.length > 0 && (
+                  <div className="mt-6">
+                    <h3 className="font-semibold text-base mb-3 flex items-center gap-2">
+                      <Images className="h-4 w-4 text-primary" /> Gallery
+                    </h3>
+                    <div className="grid grid-cols-3 gap-2">
+                      {event.gallery.map((img: string, idx: number) => (
+                        <button
+                          key={idx}
+                          onClick={() => setLightboxIndex(idx)}
+                          className="relative aspect-square rounded-lg overflow-hidden bg-secondary hover:opacity-90 transition-opacity"
+                        >
+                          <img src={imgSrc(img)} alt={`Gallery ${idx + 1}`} className="h-full w-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* RIGHT — Booking Form */}
+          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} className="lg:w-1/2 border-l border-border bg-card">
+            <div className="p-8 max-w-lg mx-auto">
+              <h2 className="font-display text-2xl font-bold mb-1">Book This Event</h2>
+              <p className="text-muted-foreground text-sm mb-8">
+                {event.eventType === "ticketed" ? "Select your tickets below" : "Choose how many seats you need"}
+              </p>
+
+              {isSoldOut() ? (
+                <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-8 text-center">
+                  <Ticket className="mx-auto h-12 w-12 text-red-500 opacity-50 mb-3" />
+                  <p className="font-semibold text-red-500 text-lg">
+                    {event.eventType === "ticketed" ? "Sold Out" : "Event Full"}
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">No more spots available</p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+
+                  {/* Session selector for day/night events */}
+                  {event.eventType === "ticketed" && event.hasMultipleSessions &&
+                    event.sessions?.day?.enabled && event.sessions?.night?.enabled && (
+                    <div>
+                      <p className="text-sm font-semibold mb-3">Select Session</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        {(["day", "night"] as const).map(sess => {
+                          const soldOut = event.sessions?.[sess]?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
+                          return (
+                            <button
+                              key={sess}
+                              disabled={soldOut}
+                              onClick={() => { setSelectedSession(sess); setSelectedTickets({}); }}
+                              className={`p-4 rounded-xl border-2 text-sm font-medium transition-all ${
+                                selectedSession === sess
+                                  ? "border-primary bg-primary/10 text-primary"
+                                  : soldOut
+                                  ? "border-red-500/30 bg-red-500/5 text-red-500 opacity-60 cursor-not-allowed"
+                                  : "border-border bg-card hover:border-primary/50"
+                              }`}
+                            >
+                              <div className="text-xl mb-1">{sess === "day" ? "☀️" : "🌙"}</div>
+                              <div className="capitalize">{sess} Session</div>
+                              <div className="text-xs text-muted-foreground mt-1">{event.sessions?.[sess]?.time}</div>
+                              {soldOut && <div className="text-xs font-bold mt-1 text-red-500">SOLD OUT</div>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Ticket selection */}
+                  {event.eventType === "ticketed" && (
+                    <div>
+                      <p className="text-sm font-semibold mb-3">
+                        {event.hasMultipleSessions && !selectedSession
+                          ? "Select a session first"
+                          : "Select Tickets"}
+                      </p>
+                      {(!event.hasMultipleSessions || selectedSession ||
+                        (event.sessions?.day?.enabled && !event.sessions?.night?.enabled) ||
+                        (!event.sessions?.day?.enabled && event.sessions?.night?.enabled)) && (
+                        <div className="space-y-3">
+                          {getTicketList().map((ticket: any) => {
+                            const rem = (ticket.available || 0) - (ticket.sold || 0);
+                            const soldOut = rem <= 0;
+                            const qty = selectedTickets[ticket.type] || 0;
+                            return (
+                              <div key={ticket.type} className={`rounded-xl border p-4 transition-colors ${soldOut ? "border-red-500/20 bg-red-500/5 opacity-60" : qty > 0 ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
+                                <div className="flex items-center justify-between mb-3">
+                                  <div>
+                                    <p className="font-semibold capitalize">{ticket.type}</p>
+                                    <p className="text-sm text-muted-foreground">₹{ticket.price} per ticket</p>
+                                  </div>
+                                  <div className="text-right">
+                                    {soldOut
+                                      ? <span className="text-xs font-bold text-red-500">SOLD OUT</span>
+                                      : <span className="text-xs font-semibold text-green-500">{rem} available</span>}
+                                  </div>
+                                </div>
+                                {!soldOut && (
+                                  <div className="flex items-center gap-3">
+                                    <button onClick={() => setSelectedTickets(p => ({ ...p, [ticket.type]: Math.max(0, qty - 1) }))}
+                                      className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">−</button>
+                                    <span className="w-10 text-center font-semibold text-lg">{qty}</span>
+                                    <button onClick={() => setSelectedTickets(p => ({ ...p, [ticket.type]: Math.min(rem, qty + 1) }))}
+                                      disabled={qty >= rem}
+                                      className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors disabled:opacity-40">+</button>
+                                    {qty > 0 && <span className="ml-auto text-sm font-semibold text-primary">₹{ticket.price * qty}</span>}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* fullService qty */}
+                  {event.eventType === "fullService" && (
+                    <div>
+                      <p className="text-sm font-semibold mb-3">Number of Tickets</p>
+                      <div className="rounded-xl border border-border bg-card p-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-sm text-muted-foreground">₹{event.price} per person</span>
+                          {maxAttendees > 0 && <span className="text-xs text-muted-foreground">{remaining === Infinity ? "" : `${remaining} seats left`}</span>}
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <button onClick={() => setFullServiceQty(q => Math.max(1, q - 1))}
+                            className="w-10 h-10 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-xl transition-colors">−</button>
+                          <span className="w-12 text-center font-bold text-2xl">{fullServiceQty}</span>
+                          <button onClick={() => setFullServiceQty(q => Math.min(remaining === Infinity ? 999 : remaining, q + 1))}
+                            className="w-10 h-10 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-xl transition-colors">+</button>
+                          <span className="text-sm text-muted-foreground ml-2">× ₹{event.price}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Promo Code */}
+                  <div className="border-t border-border pt-6">
+                    <p className="text-sm font-semibold mb-3 flex items-center gap-2">
+                      <Tag className="h-4 w-4 text-primary" /> Promo Code
+                    </p>
+                    {appliedPromo ? (
+                      <div className="flex items-center justify-between bg-green-500/10 border border-green-500/30 rounded-lg px-4 py-3">
+                        <span className="font-mono font-bold text-green-600 text-sm">{appliedPromo.code} applied</span>
+                        <button onClick={() => { setAppliedPromo(null); setPromoCode(""); }} className="text-green-600"><X className="h-4 w-4" /></button>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Input placeholder="Enter promo code" value={promoCode}
+                          onChange={e => { setPromoCode(e.target.value); setPromoError(""); }} className="h-10" />
+                        <Button variant="outline" onClick={applyPromoCode} className="h-10 px-5">Apply</Button>
+                      </div>
+                    )}
+                    {promoError && <p className="text-xs text-red-500 mt-1.5">{promoError}</p>}
+                    <AvailablePromoCodes
+                      onApply={applyPromoByCode}
+                      appliedCode={appliedPromo?.code}
+                      eventId={event._id}
+                      merchantId={event.createdBy?._id || event.createdBy}
+                      context={event.eventType === "fullService" ? "fullServiceEvent" : "ticketedEvent"}
+                      itemCategory={event.category}
+                    />
+                  </div>
+
+                  {/* Price Summary */}
+                  <div className="border-t border-border pt-6">
+                    <div className="rounded-xl bg-primary/10 border border-primary/30 p-5">
+                      {event.eventType === "ticketed" && Object.entries(selectedTickets).filter(([, q]) => q > 0).map(([type, qty]) => {
+                        const tickets = getTicketList();
+                        const t = tickets.find((t: any) => t.type === type);
+                        return (
+                          <div key={type} className="flex justify-between text-sm text-muted-foreground mb-2">
+                            <span className="capitalize">{type} × {qty}</span>
+                            <span>₹{(t?.price || 0) * qty}</span>
+                          </div>
+                        );
+                      })}
+                      {event.eventType === "fullService" && (
+                        <div className="flex justify-between text-sm text-muted-foreground mb-2">
+                          <span>{fullServiceQty} × ₹{event.price}</span>
+                          <span>₹{event.price * fullServiceQty}</span>
+                        </div>
+                      )}
+                      {appliedPromo && (
+                        <div className="flex justify-between text-sm text-green-600 mb-2">
+                          <span>Discount</span>
+                          <span>-₹{(getTicketPrice() - getFinalPrice()).toFixed(0)}</span>
+                        </div>
+                      )}
+                      <div className="border-t border-primary/20 mt-3 pt-3 flex items-center justify-between">
+                        <span className="font-semibold">Total</span>
+                        <span className="font-display text-2xl font-bold text-gradient">₹{getFinalPrice().toFixed(0)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Button
+                    className="w-full h-12 text-base bg-gradient-primary text-primary-foreground hover:opacity-90"
+                    onClick={handleBookNow}
+                    disabled={
+                      event.eventType === "ticketed" &&
+                      !Object.values(selectedTickets).some(q => q > 0)
+                    }
+                  >
+                    <Check className="mr-2 h-5 w-5" />
+                    Confirm Booking — ₹{getFinalPrice().toFixed(0)}
+                  </Button>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Payment Modal */}
+      <Dialog open={showPaymentModal} onOpenChange={setShowPaymentModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Payment & Booking Details</DialogTitle>
+          </DialogHeader>
+          {event && (
+            <SimplePayment
+              amount={getFinalPrice()}
+              bookingData={{
+                eventName: event.title,
+                eventId: event._id,
+                date: new Date(event.datetime).toISOString().split("T")[0],
+                time: new Date(event.datetime).toTimeString().split(" ")[0].slice(0, 5),
+                selectedTickets: event.eventType === "fullService" ? undefined : selectedTickets,
+                selectedSession,
+                quantity: event.eventType === "fullService" ? fullServiceQty : undefined,
+                promoCode: appliedPromo,
+                originalAmount: getTicketPrice(),
+                discount: getTicketPrice() - getFinalPrice(),
+              }}
+              onSuccess={() => {
+                setShowPaymentModal(false);
+                clearPendingEventBooking();
+                toast.success("Booking confirmed!");
+                navigate("/customer-dashboard/bookings");
+              }}
+              onError={() => {}}
+              onClose={() => setShowPaymentModal(false)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Gallery Lightbox */}
+      {lightboxIndex !== null && event?.gallery?.length > 0 && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
+          onClick={() => setLightboxIndex(null)}
+        >
+          <button className="absolute top-4 right-4 text-white/70 hover:text-white" onClick={() => setLightboxIndex(null)}>
+            <X className="h-7 w-7" />
+          </button>
+          <button
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-3xl font-bold px-3"
+            onClick={e => { e.stopPropagation(); setLightboxIndex(i => (i! - 1 + event.gallery.length) % event.gallery.length); }}
+          >‹</button>
+          <img
+            src={imgSrc(event.gallery[lightboxIndex])}
+            alt={`Gallery ${lightboxIndex + 1}`}
+            className="max-h-[85vh] max-w-full object-contain rounded-lg shadow-2xl"
+            onClick={e => e.stopPropagation()}
+          />
+          <button
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-3xl font-bold px-3"
+            onClick={e => { e.stopPropagation(); setLightboxIndex(i => (i! + 1) % event.gallery.length); }}
+          >›</button>
+          <p className="absolute bottom-4 text-white/50 text-sm">{lightboxIndex + 1} / {event.gallery.length}</p>
+        </div>
+      )}
+    </CustomerLayout>
+  );
+};
+
+export default CustomerEventDetail;
+
+
+

@@ -1,0 +1,433 @@
+import { useState, useEffect, useMemo } from "react";
+import { motion } from "framer-motion";
+import { Search, Loader2, Briefcase, ArrowLeft, SlidersHorizontal, X, Mail } from "lucide-react";
+import CustomerLayout from "@/components/CustomerLayout";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { apiListServices, apiGetAllPromoCodes } from "@/lib/api";
+import { API_URL } from "@/lib/config";
+import { toast } from "sonner";
+import ContactMerchantModal from "@/components/ContactMerchantModal";
+import { Tag, Ticket, Copy } from "lucide-react";
+
+const SORT_OPTIONS = [
+  { value: "default", label: "Default" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+  { value: "name-asc", label: "Name: A–Z" },
+  { value: "name-desc", label: "Name: Z–A" },
+];
+
+const CustomerBrowseServices = () => {
+  const { isLoggedIn } = useAuth() as any;
+  const navigate = useNavigate();
+  const [services, setServices] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [contactService, setContactService] = useState<any>(null);
+
+  // Filters
+  const [showFilters, setShowFilters] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [sortBy, setSortBy] = useState("default");
+  const [priceMin, setPriceMin] = useState("");
+  const [priceMax, setPriceMax] = useState("");
+
+  // Promo Codes
+  const [promoCodes, setPromoCodes] = useState<any[]>([]);
+  const [promoLoading, setPromoLoading] = useState(true);
+
+  const fetchServices = async (showLoader = false) => {
+    if (showLoader) setLoading(true);
+    try {
+      const res = await apiListServices();
+      const active = (res.services || []).filter((s: any) => s.active !== false);
+      setServices(prev => JSON.stringify(prev) !== JSON.stringify(active) ? active : prev);
+    } catch {
+      if (showLoader) toast.error("Failed to load services");
+    } finally {
+      if (showLoader) setLoading(false);
+    }
+  };
+
+  // Load promo codes
+  useEffect(() => {
+    const loadPromoCodes = async () => {
+      try {
+        const res = await apiGetAllPromoCodes();
+        setPromoCodes((res.promoCodes || []).filter((p: any) => p.isActive));
+      } catch (error) {
+      } finally {
+        setPromoLoading(false);
+      }
+    };
+
+    loadPromoCodes();
+    const pollInterval = setInterval(loadPromoCodes, 10000);
+    return () => clearInterval(pollInterval);
+  }, []);
+
+  useEffect(() => {
+    fetchServices(true);
+    const interval = setInterval(() => fetchServices(false), 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const categories = useMemo(() => {
+    const cats = Array.from(new Set(services.map(s => s.category).filter(Boolean))) as string[];
+    return ["All", ...cats.sort()];
+  }, [services]);
+
+  const activeFilterCount = [
+    selectedCategory !== "All",
+    sortBy !== "default",
+    !!priceMin,
+    !!priceMax,
+  ].filter(Boolean).length;
+
+  const clearFilters = () => {
+    setSelectedCategory("All");
+    setSortBy("default");
+    setPriceMin("");
+    setPriceMax("");
+  };
+
+  const filtered = useMemo(() => {
+    let list = services.filter(s => {
+      const q = search.toLowerCase();
+      const matchSearch = !q ||
+        s.name?.toLowerCase().includes(q) ||
+        s.category?.toLowerCase().includes(q) ||
+        s.description?.toLowerCase().includes(q);
+      const matchCat = selectedCategory === "All" || s.category === selectedCategory;
+      const price = s.price || 0;
+      const matchMin = !priceMin || price >= Number(priceMin);
+      const matchMax = !priceMax || price <= Number(priceMax);
+      return matchSearch && matchCat && matchMin && matchMax;
+    });
+
+    switch (sortBy) {
+      case "price-asc": list = [...list].sort((a, b) => (a.price || 0) - (b.price || 0)); break;
+      case "price-desc": list = [...list].sort((a, b) => (b.price || 0) - (a.price || 0)); break;
+      case "name-asc": list = [...list].sort((a, b) => (a.name || "").localeCompare(b.name || "")); break;
+      case "name-desc": list = [...list].sort((a, b) => (b.name || "").localeCompare(a.name || "")); break;
+    }
+    return list;
+  }, [services, search, selectedCategory, sortBy, priceMin, priceMax]);
+
+  const imgSrc = (image: string) => image?.startsWith("http") ? image : image ? `${API_URL}${image}` : "";
+
+  const goToDetail = (svc: any) => {
+    const dashboardUrl = `/customer-dashboard/services/${svc._id}`;
+    if (!isLoggedIn) {
+      localStorage.setItem("authReturnTo", dashboardUrl);
+      toast.error("Please sign in to view service details");
+      navigate(`/login?redirect=${encodeURIComponent(dashboardUrl)}`);
+      return;
+    }
+    navigate(dashboardUrl);
+  };
+
+  return (
+    <CustomerLayout>
+      <section className="p-8">
+        <div className="container mx-auto px-4">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="flex items-center gap-3 mb-6">
+              <Link to="/customer-dashboard">
+                <Button variant="ghost" size="sm"><ArrowLeft className="h-4 w-4 mr-2" /> Back</Button>
+              </Link>
+            </div>
+            <div className="flex items-center gap-3 mb-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary text-primary-foreground">
+                <Briefcase className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="font-display text-3xl font-bold">Browse <span className="text-gradient">Services</span></h1>
+                <p className="text-muted-foreground text-sm">Explore and book available services</p>
+              </div>
+            </div>
+
+            {/* Search + Filter toggle */}
+            <div className="flex gap-3 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Search services by name or category..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className="pl-10 bg-card border-border"
+                />
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => setShowFilters(v => !v)}
+                className={`relative gap-2 ${showFilters ? "border-primary text-primary" : ""}`}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                Filters
+                {activeFilterCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </Button>
+            </div>
+
+            {/* Promo Codes Section */}
+            {!promoLoading && promoCodes.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-8"
+              >
+                <div className="flex items-center gap-2 mb-4">
+                  <Tag className="h-5 w-5 text-primary" />
+                  <h2 className="text-xl font-bold font-display">Exclusive <span className="text-gradient">Offers</span></h2>
+                </div>
+                <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+                  {promoCodes.map((promo) => (
+                    <div
+                      key={promo._id}
+                      className="shrink-0 w-72 p-4 rounded-xl border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent flex flex-col gap-2 group hover:border-primary/40 transition-all"
+                    >
+                      <div className="flex justify-between items-start">
+                        <span className="px-2 py-1 rounded bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
+                          {promo.code}
+                        </span>
+                        <div className="text-right">
+                          <p className="text-lg font-bold text-primary">
+                            {promo.discountType === 'percentage' ? `${promo.discountValue}% OFF` : `₹${promo.discountValue} OFF`}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="text-sm font-medium line-clamp-1">{promo.description || `Special discount for you!`}</p>
+                      <div className="mt-auto pt-2 flex items-center justify-between text-[10px] text-muted-foreground uppercase tracking-tight">
+                        <span className="flex items-center gap-1">
+                          <Ticket className="h-3 w-3" />
+                          Min. ₹{promo.minBookingAmount || 0}
+                        </span>
+                        {promo.expiryDate && (
+                          <span>Expires: {new Date(promo.expiryDate).toLocaleDateString()}</span>
+                        )}
+                      </div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="mt-2 w-full h-8 text-xs font-bold group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                        onClick={() => {
+                          navigator.clipboard.writeText(promo.code);
+                          toast.success("Code copied to clipboard!");
+                        }}
+                      >
+                        Copy Code
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {/* Category pills — always visible */}
+            {categories.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide">
+                {categories.map(cat => (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition-colors border ${
+                      selectedCategory === cat
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-secondary"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Filter panel */}
+            {showFilters && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-6 rounded-xl border border-border bg-card p-5 space-y-5"
+              >
+                <div className="flex items-center justify-between">
+                  <p className="font-semibold text-sm">Filters</p>
+                  {activeFilterCount > 0 && (
+                    <button onClick={clearFilters} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors">
+                      <X className="h-3 w-3" /> Clear all
+                    </button>
+                  )}
+                </div>
+
+                {/* Category */}
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground mb-2">Category</p>
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map(cat => (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`rounded-full px-3 py-1 text-xs font-medium transition-colors border ${
+                          selectedCategory === cat
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-secondary"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Price Range + Sort */}
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground mb-1">Min Price (₹)</p>
+                    <Input type="number" placeholder="0" value={priceMin} onChange={e => setPriceMin(e.target.value)} className="h-9 text-sm" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground mb-1">Max Price (₹)</p>
+                    <Input type="number" placeholder="Any" value={priceMax} onChange={e => setPriceMax(e.target.value)} className="h-9 text-sm" />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <p className="text-xs font-medium text-muted-foreground mb-1">Sort By</p>
+                    <select
+                      value={sortBy}
+                      onChange={e => setSortBy(e.target.value)}
+                      className="w-full h-9 rounded-md border border-border bg-secondary px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    >
+                      {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Active filter chips */}
+            {activeFilterCount > 0 && (
+              <div className="flex flex-wrap gap-2 mb-5">
+                {selectedCategory !== "All" && (
+                  <span className="flex items-center gap-1 rounded-full bg-primary/15 border border-primary/30 px-3 py-1 text-xs font-medium text-primary">
+                    {selectedCategory}
+                    <button onClick={() => setSelectedCategory("All")}><X className="h-3 w-3" /></button>
+                  </span>
+                )}
+                {(priceMin || priceMax) && (
+                  <span className="flex items-center gap-1 rounded-full bg-primary/15 border border-primary/30 px-3 py-1 text-xs font-medium text-primary">
+                    ₹{priceMin || "0"} – ₹{priceMax || "∞"}
+                    <button onClick={() => { setPriceMin(""); setPriceMax(""); }}><X className="h-3 w-3" /></button>
+                  </span>
+                )}
+                {sortBy !== "default" && (
+                  <span className="flex items-center gap-1 rounded-full bg-primary/15 border border-primary/30 px-3 py-1 text-xs font-medium text-primary">
+                    {SORT_OPTIONS.find(o => o.value === sortBy)?.label}
+                    <button onClick={() => setSortBy("default")}><X className="h-3 w-3" /></button>
+                  </span>
+                )}
+              </div>
+            )}
+          </motion.div>
+
+          {/* Results count */}
+          {!loading && (
+            <p className="text-xs text-muted-foreground mb-4">
+              {filtered.length} service{filtered.length !== 1 ? "s" : ""} found
+            </p>
+          )}
+
+          {loading ? (
+            <div className="flex items-center justify-center py-20 text-muted-foreground gap-2">
+              <Loader2 className="h-5 w-5 animate-spin" /> Loading services…
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="rounded-xl border border-border bg-card p-12 text-center text-muted-foreground">
+              <Briefcase className="mx-auto mb-4 h-12 w-12 opacity-30" />
+              <p className="font-medium text-lg">No services found</p>
+              <p className="text-sm mt-1">Try adjusting your search or filters</p>
+              {activeFilterCount > 0 && (
+                <Button variant="outline" size="sm" className="mt-4" onClick={clearFilters}>Clear Filters</Button>
+              )}
+            </div>
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filtered.map((svc, i) => (
+                <motion.div
+                  key={svc._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                  className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
+                >
+                  <div className="relative h-48 overflow-hidden bg-secondary">
+                    {imgSrc(svc.image) ? (
+                      <img src={imgSrc(svc.image)} alt={svc.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    ) : (
+                      <div className="flex h-full items-center justify-center"><Briefcase className="h-12 w-12 opacity-20" /></div>
+                    )}
+                    <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                      From ₹{svc.price}
+                    </span>
+                  </div>
+                  <div className="p-4 flex flex-col flex-1">
+                    <h3 className="font-display text-base font-semibold">{svc.name}</h3>
+                    {svc.createdBy?.name && (
+                      <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                        <span className="text-primary">👤</span> {svc.createdBy.name}
+                      </p>
+                    )}
+                    {svc.category && <p className="text-xs text-muted-foreground mt-1">{svc.category}</p>}
+                    {svc.description && <p className="text-xs text-muted-foreground mt-2">{svc.description}</p>}
+
+                    {/* Highlights */}
+                    {svc.highlights?.length > 0 && (
+                      <div className="mt-3">
+                        <p className="text-xs font-semibold text-foreground mb-1.5">✨ Highlights</p>
+                        <ul className="space-y-1">
+                          {svc.highlights.map((h: string, i: number) => (
+                            <li key={i} className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                              <span className="text-primary mt-0.5">•</span>{h}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <div className="mt-auto pt-4 flex gap-2">
+                      <Button variant="outline" className="flex-1" onClick={() => goToDetail(svc)}>View Details</Button>
+                      <Button className="flex-1 bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => goToDetail(svc)}>Book Now</Button>
+                    </div>
+                    {svc.createdBy && (
+                      <button
+                        onClick={() => setContactService(svc)}
+                        className="mt-2 w-full rounded-lg py-2 text-xs font-medium border border-border bg-card hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1.5"
+                      >
+                        <Mail className="h-3.5 w-3.5" /> Contact Organiser
+                      </button>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+      {contactService && (
+        <ContactMerchantModal
+          itemTitle={contactService.name}
+          serviceId={contactService._id}
+          onClose={() => setContactService(null)}
+        />
+      )}
+    </CustomerLayout>
+  );
+};
+
+export default CustomerBrowseServices;
+
+

@@ -1,0 +1,106 @@
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import { fileURLToPath } from "url";
+import { dirname, resolve } from "path";
+import { existsSync } from "fs";
+import authRoutes from "./routes/auth.js";
+import bookingRoutes from "./routes/bookings.js";
+import eventRoutes from "./routes/events.js";
+import serviceRoutes from "./routes/services.js";
+import categoryRoutes from "./routes/categories.js";
+import notificationRoutes from "./routes/notifications.js";
+import earningsRoutes from "./routes/earnings.js";
+import marketingRoutes from "./routes/marketing.js";
+import analyticsRoutes from "./routes/analytics.js";
+import favoriteRoutes from "./routes/favorites.js";
+import settingsRoutes from "./routes/settings.js";
+import contactRoutes from "./routes/contact.js";
+import { connectDB } from "./config/db.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+dotenv.config();
+if (!process.env.MONGO_URI) {
+  const rootEnv = resolve(__dirname, "../../.env");
+  dotenv.config({ path: rootEnv });
+}
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(cors({  
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, curl, etc.)
+    // and any origin on the local network or localhost
+    callback(null, true);
+  },
+  credentials: true,
+}));
+app.use(express.json());
+
+// Serve uploaded images as static files
+app.use("/uploads", express.static(resolve(__dirname, "../uploads")));
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok", uptime: process.uptime() });
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/bookings", bookingRoutes);
+app.use("/api/events", eventRoutes);
+app.use("/api/services", serviceRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/earnings", earningsRoutes);
+app.use("/api/marketing", marketingRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/favorites", favoriteRoutes);
+app.use("/api/settings", settingsRoutes);
+app.use("/api/contact", contactRoutes);
+
+// Serve frontend build if it exists (production / single-port mode)
+const frontendDist = resolve(__dirname, "../../frontend/dist");
+if (existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  // Catch-all: return index.html for any non-API route so React Router works on refresh
+  app.get("*", (_req, res) => {
+    res.sendFile(resolve(frontendDist, "index.html"));
+  });
+}
+
+async function start() {
+  try {
+    await connectDB();
+    
+    const server = app.listen(PORT, () => {
+      console.log(`API server running on http://localhost:${PORT}`);
+      if (existsSync(frontendDist)) {
+        console.log(`Frontend served at http://localhost:${PORT}`);
+      }
+    });
+    
+    server.on("error", (err) => {
+      if (err && err.code === "EADDRINUSE") {
+        console.error(`Port ${PORT} is already in use. Please close the application using this port and try again.`);
+        process.exit(1);
+      } else {
+        console.error("Server error:", err);
+      }
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+  }
+}
+
+start();
+
+// Global error handlers to prevent crashes
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught Exception:', error);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+});
