@@ -280,9 +280,27 @@ router.post("/", verifyToken, async (req, res) => {
         if (totalTicketsSold > 0) {
           await Event.findByIdAndUpdate(eventId, { $inc: { attendeesCount: totalTicketsSold } });
         }
+
+        // Block specific seats if provided
+        if (req.body.seatNumbers && Array.isArray(req.body.seatNumbers) && req.body.seatNumbers.length > 0) {
+          await Event.findByIdAndUpdate(
+            eventId,
+            { $addToSet: { bookedSeats: { $each: req.body.seatNumbers } } },
+            { new: true }
+          );
+        }
       } else if (event?.eventType === "fullService") {
         // fullService event - increment attendeesCount
         await Event.findByIdAndUpdate(eventId, { $inc: { attendeesCount: bookingQuantity } });
+        
+        // Block specific seats if provided
+        if (req.body.seatNumbers && Array.isArray(req.body.seatNumbers) && req.body.seatNumbers.length > 0) {
+          await Event.findByIdAndUpdate(
+            eventId,
+            { $addToSet: { bookedSeats: { $each: req.body.seatNumbers } } },
+            { new: true }
+          );
+        }
       }
     }
 

@@ -56,7 +56,9 @@ const eventSchema = new mongoose.Schema(
         available: { type: Number, default: 100 },
         sold: { type: Number, default: 0 }
       }
-    ]
+    ],
+    // Seating - track which specific seats are booked
+    bookedSeats: [{ type: String }] // e.g., ["G10", "G11", "H5"]
   },
   { timestamps: true }
 );
