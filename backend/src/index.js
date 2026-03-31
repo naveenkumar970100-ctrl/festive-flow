@@ -17,6 +17,7 @@ import favoriteRoutes from "./routes/favorites.js";
 import settingsRoutes from "./routes/settings.js";
 import contactRoutes from "./routes/contact.js";
 import recommendationRoutes from "./routes/recommendations.js";
+import translateRoutes from "./routes/translate.js";
 import { connectDB } from "./config/db.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -61,6 +62,7 @@ app.use("/api/favorites", favoriteRoutes);
 app.use("/api/settings", settingsRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/recommendations", recommendationRoutes);
+app.use("/api/translate", translateRoutes);
 
 // Serve frontend build if it exists (production / single-port mode)
 const frontendDist = resolve(__dirname, "../../frontend/dist");

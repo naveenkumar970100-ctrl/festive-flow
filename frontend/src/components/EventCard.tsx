@@ -28,7 +28,7 @@ const EventCard = ({ event, index = 0, onBookNow, onViewDetails, onImageClick, i
       <div className="group h-full flex flex-col">
         <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm hover-lift flex flex-col flex-1">
           {/* Image */}
-          <div className="relative h-48 overflow-hidden flex-shrink-0">
+          <div className="relative h-32 overflow-hidden flex-shrink-0">
             <img
               src={event.image}
               alt={event.title}
@@ -64,8 +64,8 @@ const EventCard = ({ event, index = 0, onBookNow, onViewDetails, onImageClick, i
           </div>
 
           {/* Content */}
-          <div className="p-4 flex flex-col flex-1">
-            <h3 className="font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+          <div className="p-3 flex flex-col flex-1">
+            <h3 className="font-display text-base font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
               {event.title}
             </h3>
             {event.createdBy?.name && (
@@ -73,7 +73,7 @@ const EventCard = ({ event, index = 0, onBookNow, onViewDetails, onImageClick, i
                 <span className="text-primary">👤</span> {event.createdBy.name}
               </p>
             )}
-            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{event.description}</p>
+            <p className="mt-1 text-sm text-muted-foreground line-clamp-1">{event.description}</p>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
               <span className="flex items-center gap-1 whitespace-nowrap">
                 <Calendar className="h-3 w-3" />{new Date(event.datetime).toLocaleDateString()}
@@ -216,7 +216,7 @@ const EventCard = ({ event, index = 0, onBookNow, onViewDetails, onImageClick, i
             {onViewDetails && (
               <button
                 onClick={() => onViewDetails(event)}
-                className="flex-1 rounded-lg py-2.5 text-sm font-semibold border border-border bg-card hover:bg-secondary transition-all text-foreground"
+                className="flex-1 rounded-lg py-2 text-xs font-semibold border border-border bg-card hover:bg-secondary transition-all text-foreground"
               >
                 View Details
               </button>
@@ -225,7 +225,7 @@ const EventCard = ({ event, index = 0, onBookNow, onViewDetails, onImageClick, i
               <button
                 onClick={() => onBookNow(event)}
                 disabled={event.live || allSoldOut}
-                className={`flex-1 rounded-lg py-2.5 text-sm font-semibold transition-all ${
+                className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-all ${
                   event.live || allSoldOut
                     ? "bg-muted text-muted-foreground cursor-not-allowed opacity-60"
                     : "bg-gradient-primary text-primary-foreground hover:opacity-90"

@@ -190,7 +190,7 @@ const EventAnalytics = () => {
                           <td className="py-3 px-4 font-medium">{event.title}</td>
                           <td className="py-3 px-4">
                             <span className="text-xs bg-blue-500/20 text-blue-600 px-2 py-1 rounded">
-                              {event.eventType === "ticketed" ? "Ticketed" : "Full Service"}
+                              {event.eventType === "ticketed" ? "Ticketed" : "Single Ticket"}
                             </span>
                           </td>
                           <td className="py-3 px-4">

@@ -534,7 +534,7 @@ const MerchantEvents = () => {
                       }`}
                     >
                       <div className="text-lg">🎉</div>
-                      Full Service Event
+                      Single Ticket Event
                     </button>
                     <button
                       type="button"

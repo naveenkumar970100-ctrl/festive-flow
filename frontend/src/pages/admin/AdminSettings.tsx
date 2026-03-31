@@ -62,7 +62,7 @@ const AdminSettings = () => {
                     value={platformName}
                     onChange={e => setPlatformNameState(e.target.value)}
                     className="bg-secondary border-border"
-                    placeholder="e.g. JoyEvents"
+                    placeholder="e.g. TilluEvents"
                   />
                 </div>
               </div>
@@ -126,7 +126,7 @@ const AdminSettings = () => {
             >
               {saved ? <><Check className="h-4 w-4" /> Saved</> : "Save Changes"}
             </Button>
-            <Button variant="outline" onClick={() => { setPlatformNameState("JoyEvents"); setSupportEmail("hello@joyevents.com"); }}>
+            <Button variant="outline" onClick={() => { setPlatformNameState("TilluEvents"); setSupportEmail("hello@TilluEvents.com"); }}>
               Reset Defaults
             </Button>
           </div>

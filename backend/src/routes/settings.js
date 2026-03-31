@@ -12,8 +12,8 @@ router.get("/platform", async (_req, res) => {
       Settings.findOne({ key: "supportEmail" }),
     ]);
     res.json({
-      platformName: nameDoc?.value || "JoyEvents",
-      supportEmail: emailDoc?.value || "hello@joyevents.com",
+      platformName: nameDoc?.value || "TilluEvents",
+      supportEmail: emailDoc?.value || "hello@TilluEvents.com",
     });
   } catch (e) {
     res.status(500).json({ message: "Failed to load settings" });

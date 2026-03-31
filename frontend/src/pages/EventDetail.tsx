@@ -440,6 +440,7 @@ const EventDetail = () => {
                           maxAttendees={event.maxAttendees}
                           attendeesCount={event.attendeesCount}
                           price={event.price}
+                          bookedSeats={event.bookedSeats || []}
                           onConfirm={(sel) => {
                             if (sel.selectedTickets) setSelectedTickets(sel.selectedTickets);
                             if (sel.quantity) setFullServiceQty(sel.quantity);
@@ -659,7 +660,13 @@ const EventDetail = () => {
               maxAttendees={event.maxAttendees}
               attendeesCount={event.attendeesCount}
               price={event.price}
-              onConfirm={handleSeatConfirm}
+              bookedSeats={event.bookedSeats || []}
+              onConfirm={(sel) => {
+                if (sel.selectedTickets) setSelectedTickets(sel.selectedTickets);
+                if (sel.quantity) setFullServiceQty(sel.quantity);
+                setShowSeatModal(false);
+                setShowPaymentModal(true);
+              }}
               onClose={() => setShowSeatModal(false)}
             />
           )}

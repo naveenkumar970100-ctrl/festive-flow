@@ -181,7 +181,7 @@ const Index = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden min-h-[70vh] flex items-center">
+      <section className="relative isolate overflow-hidden h-[65vh] flex items-center">
         <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&q=80" alt="Event celebration" className="absolute inset-0 h-full w-full object-cover" loading="eager" />
         <div className="absolute inset-0 bg-black/55" />
         <div className="absolute inset-0" style={{ background: "var(--gradient-glow)" }} />
@@ -659,7 +659,7 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-8 sm:mb-12">
             <h2 className="font-display text-2xl font-bold sm:text-3xl md:text-4xl">
-              How <span className="text-gradient">JoyEvents</span> Works
+              How <span className="text-gradient">TilluEvents</span> Works
             </h2>
             <p className="mt-2 text-sm sm:text-base text-muted-foreground">Three simple steps to your next great experience</p>
           </motion.div>
@@ -702,7 +702,7 @@ const Index = () => {
               Ready to Host Your Event?
             </h2>
             <p className="relative mt-4 text-primary-foreground/80 max-w-xl mx-auto">
-              Join hundreds of merchants who trust JoyEvents to manage and promote their events to thousands of attendees.
+              Join hundreds of merchants who trust TilluEvents to manage and promote their events to thousands of attendees.
             </p>
             <Link to="/register" className="relative mt-8 inline-block">
               <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">

@@ -341,7 +341,7 @@ const CustomerBrowseEvents = () => {
                             : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-secondary"
                         }`}
                       >
-                        {type === "All" ? "All Types" : type === "ticketed" ? "Ticketed" : "Full Service"}
+                        {type === "All" ? "All Types" : type === "ticketed" ? "Ticketed" : "Single Ticket"}
                       </button>
                     ))}
                   </div>
@@ -382,7 +382,7 @@ const CustomerBrowseEvents = () => {
                 )}
                 {selectedType !== "All" && (
                   <span className="flex items-center gap-1 rounded-full bg-primary/15 border border-primary/30 px-3 py-1 text-xs font-medium text-primary">
-                    {selectedType === "ticketed" ? "Ticketed" : "Full Service"}
+                    {selectedType === "ticketed" ? "Ticketed" : "Single Ticket"}
                     <button onClick={() => setSelectedType("All")}><X className="h-3 w-3" /></button>
                   </span>
                 )}

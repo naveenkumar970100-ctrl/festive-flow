@@ -10,7 +10,7 @@ import "./lib/i18n"; // initialize i18next
 initSession();
 
 // Set document.title synchronously from localStorage before first render
-document.title = localStorage.getItem("platformName") || "JoyEvents";
+document.title = localStorage.getItem("platformName") || "TilluEvents";
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null };
@@ -33,7 +33,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 
 // Fetch latest platform name BEFORE mounting React so first render shows correct name
 syncPlatformSettings().finally(() => {
-  document.title = localStorage.getItem("platformName") || "JoyEvents";
+  document.title = localStorage.getItem("platformName") || "TilluEvents";
   createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <App />

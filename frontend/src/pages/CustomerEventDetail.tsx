@@ -464,6 +464,7 @@ const CustomerEventDetail = () => {
                           maxAttendees={event.maxAttendees}
                           attendeesCount={event.attendeesCount}
                           price={event.price}
+                          bookedSeats={event.bookedSeats || []}
                           inline
                           onConfirm={(sel) => {
                             if (sel.selectedTickets) setSelectedTickets(sel.selectedTickets);

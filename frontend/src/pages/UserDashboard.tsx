@@ -159,7 +159,7 @@ const UserDashboard = () => {
                   {user?.name || 'Customer'}
                 </span>
               </div>
-              <p className="text-sm text-muted-foreground">Track your bookings and manage upcoming experiences.</p>
+              <p className="text-sm text-muted-foreground">{t("track_bookings")}</p>
             </div>
             
             {/* Search Section */}
@@ -173,7 +173,7 @@ const UserDashboard = () => {
                 <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="text"
-                  placeholder="Location (e.g., Mumbai)"
+                  placeholder={t("location_placeholder")}
                   value={locationQuery}
                   onChange={(e) => setLocationQuery(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(e); } }}
@@ -186,7 +186,7 @@ const UserDashboard = () => {
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="text"
-                  placeholder="Search events & services..."
+                  placeholder={t("search_events_services")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="border-border bg-secondary pl-10 w-full pr-20"
@@ -213,26 +213,26 @@ const UserDashboard = () => {
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-display text-2xl font-bold flex items-center gap-2">
                   <Search className="h-5 w-5 text-primary" /> 
-                  Search Results
+                  {t("search_results")}
                   <span className="text-muted-foreground text-lg font-normal">
-                    ({filteredEvents.length} Events, {filteredServices.length} Services)
+                    ({filteredEvents.length} {t("events_count")}, {filteredServices.length} {t("services_count")})
                   </span>
                 </h2>
                 <Button onClick={clearSearch} variant="outline" size="sm">
-                  Clear Search ✕
+                  {t("clear_search")} ✕
                 </Button>
               </div>
 
               {searchLoading ? (
                 <div className="rounded-xl border border-border bg-card p-12 text-center text-muted-foreground">
                   <Loader2 className="h-8 w-8 mx-auto mb-3 animate-spin" />
-                  <p>Searching events and services...</p>
+                  <p>{t("searching")}</p>
                 </div>
               ) : filteredEvents.length === 0 && filteredServices.length === 0 ? (
                 <div className="rounded-xl border border-border bg-card p-12 text-center text-muted-foreground">
                   <AlertCircle className="h-12 w-12 mx-auto mb-4 opacity-40" />
-                  <p className="text-lg font-semibold">No results found</p>
-                  <p className="text-sm mt-2">Try adjusting your search terms or location</p>
+                  <p className="text-lg font-semibold">{t("no_results")}</p>
+                  <p className="text-sm mt-2">{t("no_results_hint")}</p>
                 </div>
               ) : (
                 <>
@@ -240,7 +240,7 @@ const UserDashboard = () => {
                   {filteredEvents.length > 0 && (
                     <div className="mb-8">
                       <h3 className="font-display text-xl font-bold mb-4 flex items-center gap-2">
-                        <Ticket className="h-5 w-5 text-primary" /> Events ({filteredEvents.length})
+                        <Ticket className="h-5 w-5 text-primary" /> {t("events_count")} ({filteredEvents.length})
                       </h3>
                       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {filteredEvents.map((event, idx) => (
@@ -261,7 +261,7 @@ const UserDashboard = () => {
                   {filteredServices.length > 0 && (
                     <div>
                       <h3 className="font-display text-xl font-bold mb-4 flex items-center gap-2">
-                        <Clock className="h-5 w-5 text-primary" /> Services ({filteredServices.length})
+                        <Clock className="h-5 w-5 text-primary" /> {t("services_count")} ({filteredServices.length})
                       </h3>
                       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {filteredServices.map((service, idx) => (
@@ -299,10 +299,10 @@ const UserDashboard = () => {
                               {service.description && (
                                 <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{service.description}</p>
                               )}
-                              <p className="text-sm font-semibold text-primary mt-2">From ₹{service.price}</p>
+                              <p className="text-sm font-semibold text-primary mt-2">{t("from_price")} ₹{service.price}</p>
                               <Link to={`/customer-dashboard/services/${service._id}`}>
                                 <Button className="mt-3 w-full bg-gradient-primary text-primary-foreground hover:opacity-90">
-                                  Book Now
+                                  {t("book_now")}
                                 </Button>
                               </Link>
                             </div>
@@ -335,14 +335,14 @@ const UserDashboard = () => {
             {loading ? (
               <div className="rounded-xl border border-border bg-card p-6 text-center text-muted-foreground">
                 <Loader2 className="h-6 w-6 mx-auto mb-2 animate-spin" />
-                <p>Loading recent bookings...</p>
+              <p>{t("loading_bookings")}</p>
               </div>
             ) : bookings.length === 0 ? (
               <div className="rounded-xl border border-border bg-card p-8 text-center text-muted-foreground">
                 <AlertCircle className="h-10 w-10 mx-auto mb-3 opacity-40" />
-                <p>No bookings yet. Start exploring our events and services!</p>
+                <p>{t("no_bookings")}</p>
                 <Link to="/customer-dashboard/browse-events" className="mt-3 inline-block">
-                  <Button size="sm" variant="outline">Browse Events</Button>
+                  <Button size="sm" variant="outline">{t("browse_events")}</Button>
                 </Link>
               </div>
             ) : (
@@ -352,11 +352,11 @@ const UserDashboard = () => {
                   <thead>
                     <tr className="border-b border-border bg-secondary/50">
                       <th className="text-left px-3 py-3 font-medium text-muted-foreground">#</th>
-                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Service/Event</th>
-                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Price</th>
-                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Date</th>
-                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Status</th>
-                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">Actions</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">{t("service_event")}</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">{t("price")}</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">{t("date")}</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">{t("status")}</th>
+                      <th className="text-left px-3 py-3 font-medium text-muted-foreground">{t("actions")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -365,7 +365,7 @@ const UserDashboard = () => {
                         <td className="px-3 py-3 text-muted-foreground">{idx + 1}</td>
                         <td className="px-3 py-3 font-medium max-w-[140px]">
                           <div className="truncate">{b.event?.title || b.serviceName}</div>
-                          {b.event && <span className="block text-xs text-primary mt-0.5">🎫 Event</span>}
+                          {b.event && <span className="block text-xs text-primary mt-0.5">🎫 {t("event_label")}</span>}
                         </td>
                         <td className="px-3 py-3 font-semibold whitespace-nowrap">₹{b.price}</td>
                         <td className="px-3 py-3 text-muted-foreground whitespace-nowrap">
@@ -437,16 +437,8 @@ const UserDashboard = () => {
       background: #f8f9fa;
       border-radius: 8px;
     }
-    .detail-label {
-      font-weight: bold;
-      color: #667eea;
-      font-size: 14px;
-    }
-    .detail-value {
-      color: #333;
-      font-size: 14px;
-      font-weight: 500;
-    }
+    .detail-label { font-weight: bold; color: #667eea; font-size: 14px; }
+    .detail-value { color: #333; font-size: 14px; font-weight: 500; }
     .ticket-footer {
       background: #f8f9fa;
       padding: 20px 30px;
@@ -459,6 +451,7 @@ const UserDashboard = () => {
       font-weight: bold;
       color: #764ba2;
       letter-spacing: 2px;
+      margin-bottom: 20px;
     }
     .status-badge {
       display: inline-block;
@@ -471,15 +464,25 @@ const UserDashboard = () => {
       margin-top: 10px;
       text-transform: uppercase;
     }
-    .qr-placeholder {
+    .qr-section {
       margin-top: 20px;
-      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .qr-section img {
+      width: 160px;
+      height: 160px;
+      border: 3px solid #667eea;
+      border-radius: 12px;
+      padding: 6px;
       background: white;
-      border: 2px dashed #667eea;
-      border-radius: 8px;
-      text-align: center;
-      color: #999;
+    }
+    .qr-label {
       font-size: 12px;
+      color: #666;
+      text-align: center;
     }
   </style>
 </head>
@@ -487,51 +490,51 @@ const UserDashboard = () => {
   <div class="ticket">
     <div class="ticket-header">
       <h1>🎫 EVENT TICKET</h1>
-      <p>Festive Flow Nexus</p>
+      <p>TilluEvents</p>
     </div>
     ${eventImage ? `<img src="${eventImage}" alt="Event" class="event-image" onerror="this.style.display='none'">` : ''}
     <div class="ticket-body">
       <div class="event-name">${b.event?.title || b.serviceName}</div>
-      
       <div class="detail-row">
         <span class="detail-label">📅 Date</span>
         <span class="detail-value">${new Date(b.datetime).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
       </div>
-      
       <div class="detail-row">
         <span class="detail-label">🕐 Time</span>
         <span class="detail-value">${new Date(b.datetime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
       </div>
-      
       ${b.event?.location ? `
       <div class="detail-row">
         <span class="detail-label">📍 Location</span>
         <span class="detail-value">${b.event.location}</span>
-      </div>
-      ` : ''}
-      
+      </div>` : ''}
       <div class="detail-row">
         <span class="detail-label">💰 Price Paid</span>
         <span class="detail-value">₹${b.price}</span>
       </div>
-      
+      ${b.assignedTo?.name ? `
+      <div class="detail-row">
+        <span class="detail-label">👤 Merchant</span>
+        <span class="detail-value">${b.assignedTo.name}</span>
+      </div>` : ''}
       <div style="text-align: center; margin-top: 20px;">
         <span class="status-badge">✓ ${b.status.toUpperCase()}</span>
       </div>
-      
       ${b.event?.category ? `
       <div style="margin-top: 15px; padding: 10px; background: #eef2ff; border-radius: 8px; text-align: center;">
         <span style="color: #667eea; font-size: 12px; font-weight: bold;">🎭 ${b.event.category}</span>
-      </div>
-      ` : ''}
+      </div>` : ''}
     </div>
-    
     <div class="ticket-footer">
-      <div style="font-size: 12px; color: #666; margin-bottom: 10px;">Ticket ID</div>
+      <div style="font-size: 12px; color: #666; margin-bottom: 8px;">Ticket ID</div>
       <div class="ticket-id">${b.ticketId}</div>
-      <div class="qr-placeholder">
-        📱 Show this ticket at the event entrance<br>
-        Scan QR code will be available at venue
+      <div class="qr-section">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(b.ticketId + '|' + (b.event?.title || b.serviceName) + '|' + b.price)}"
+          alt="QR Code"
+          onerror="this.outerHTML='<div style=\'padding:20px;border:2px dashed #667eea;border-radius:8px;color:#999;font-size:12px;\'>QR Code (requires internet)</div>'"
+        />
+        <div class="qr-label">📱 Scan to verify ticket at entrance</div>
       </div>
       <div style="margin-top: 15px; font-size: 11px; color: #999;">
         This is a digitally generated ticket. No signature required.
@@ -557,7 +560,7 @@ const UserDashboard = () => {
                                   }
                                 }}
                               >
-                                📥 Ticket
+                                📥 {t("ticket")}
                               </Button>
                             )}
                             
@@ -571,7 +574,7 @@ const UserDashboard = () => {
                                   window.open(mapsUrl, '_blank');
                                 }}
                               >
-                                📍 Map
+                                📍 {t("map")}
                               </Button>
                             )}
                           </div>
@@ -603,21 +606,21 @@ const UserDashboard = () => {
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-2xl font-bold flex items-center gap-2">
                 <Video className="h-5 w-5 text-red-500" />
-                🔴 Live <span className="text-gradient">Events</span>
+                🔴 {t("live_events")}
               </h2>
               <Link to="/customer-dashboard/browse-events">
-                <Button size="sm" variant="outline">View All Events</Button>
+                <Button size="sm" variant="outline">{t("view_all_events")}</Button>
               </Link>
             </div>
 
             {liveLoading ? (
               <div className="flex items-center justify-center py-12 text-muted-foreground gap-2">
-                <Loader2 className="h-5 w-5 animate-spin" /> Loading live events...
+                <Loader2 className="h-5 w-5 animate-spin" /> {t("searching")}
               </div>
             ) : liveEvents.length === 0 ? (
               <div className="rounded-xl border border-border bg-card p-8 text-center text-muted-foreground">
                 <Video className="h-12 w-12 mx-auto mb-4 opacity-30" />
-                <p>No live events at the moment. Check back later!</p>
+                <p>{t("no_results")}</p>
               </div>
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
@@ -673,7 +676,7 @@ const UserDashboard = () => {
             ) : displayBookings.length === 0 ? (
               <div className="rounded-xl border border-border bg-card p-10 text-center text-muted-foreground">
                 <AlertCircle className="mx-auto mb-3 h-8 w-8 opacity-40" />
-                {tab === "all" ? "No bookings yet." : tab === "upcoming" ? "No upcoming bookings." : "No completed bookings."}
+                {tab === "all" ? t("no_bookings") : tab === "upcoming" ? t("no_bookings") : t("no_bookings")}
               </div>
             ) : (
               <div className="rounded-xl border border-border bg-card overflow-hidden">
@@ -682,14 +685,14 @@ const UserDashboard = () => {
                   <thead>
                     <tr className="border-b border-border bg-secondary/50">
                       <th className="text-left px-4 py-3 font-medium text-muted-foreground">#</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Service/Event</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Price</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Date & Time</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Location</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Booked On</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Assigned Merchant</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Actions</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">{t("service_event")}</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">{t("price")}</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">{t("date")} & {t("time")}</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">{t("location")}</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">{t("date")}</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">{t("assigned")}</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">{t("status")}</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">{t("actions")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -699,7 +702,7 @@ const UserDashboard = () => {
                         <td className="px-4 py-3 font-medium">
                           {b.event?.title || b.serviceName}
                           {b.event && (
-                            <span className="block text-xs text-primary mt-1">🎫 Event Booking</span>
+                            <span className="block text-xs text-primary mt-1">🎫 {t("event_label")}</span>
                           )}
                         </td>
                         <td className="px-4 py-3">₹{b.price}</td>
@@ -781,12 +784,7 @@ const UserDashboard = () => {
     }
     .ticket-header h1 { font-size: 28px; margin-bottom: 10px; }
     .ticket-header p { font-size: 14px; opacity: 0.9; }
-    .event-image {
-      width: 100%;
-      height: 250px;
-      object-fit: cover;
-      background: #f0f0f0;
-    }
+    .event-image { width: 100%; height: 250px; object-fit: cover; background: #f0f0f0; }
     .ticket-body { padding: 30px; }
     .event-name {
       font-size: 24px;
@@ -804,16 +802,8 @@ const UserDashboard = () => {
       background: #f8f9fa;
       border-radius: 8px;
     }
-    .detail-label {
-      font-weight: bold;
-      color: #667eea;
-      font-size: 14px;
-    }
-    .detail-value {
-      color: #333;
-      font-size: 14px;
-      font-weight: 500;
-    }
+    .detail-label { font-weight: bold; color: #667eea; font-size: 14px; }
+    .detail-value { color: #333; font-size: 14px; font-weight: 500; }
     .ticket-footer {
       background: #f8f9fa;
       padding: 20px 30px;
@@ -826,6 +816,7 @@ const UserDashboard = () => {
       font-weight: bold;
       color: #764ba2;
       letter-spacing: 2px;
+      margin-bottom: 20px;
     }
     .status-badge {
       display: inline-block;
@@ -838,72 +829,72 @@ const UserDashboard = () => {
       margin-top: 10px;
       text-transform: uppercase;
     }
-    .qr-placeholder {
+    .qr-section {
       margin-top: 20px;
-      padding: 20px;
-      background: white;
-      border: 2px dashed #667eea;
-      border-radius: 8px;
-      text-align: center;
-      color: #999;
-      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
+    .qr-section img {
+      width: 160px;
+      height: 160px;
+      border: 3px solid #667eea;
+      border-radius: 12px;
+      padding: 6px;
+      background: white;
+    }
+    .qr-label { font-size: 12px; color: #666; text-align: center; }
   </style>
 </head>
 <body>
   <div class="ticket">
     <div class="ticket-header">
       <h1>🎫 EVENT TICKET</h1>
-      <p>Festive Flow Nexus</p>
+      <p>TilluEvents</p>
     </div>
     ${eventImage ? `<img src="${eventImage}" alt="Event" class="event-image" onerror="this.style.display='none'">` : ''}
     <div class="ticket-body">
       <div class="event-name">${b.event?.title || b.serviceName}</div>
-      
       <div class="detail-row">
         <span class="detail-label">📅 Date</span>
         <span class="detail-value">${new Date(b.datetime).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
       </div>
-      
       <div class="detail-row">
         <span class="detail-label">🕐 Time</span>
         <span class="detail-value">${new Date(b.datetime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
       </div>
-      
       ${b.event?.location ? `
       <div class="detail-row">
         <span class="detail-label">📍 Location</span>
         <span class="detail-value">${b.event.location}</span>
-      </div>
-      ` : ''}
-      
+      </div>` : ''}
       <div class="detail-row">
         <span class="detail-label">💰 Price Paid</span>
-        <span class="detail-value">₹{b.price}</span>
+        <span class="detail-value">₹${b.price}</span>
       </div>
-      
       <div class="detail-row">
         <span class="detail-label">👤 Merchant</span>
         <span class="detail-value">${b.assignedTo?.name || 'TBA'}</span>
       </div>
-      
       <div style="text-align: center; margin-top: 20px;">
         <span class="status-badge">✓ ${b.status.toUpperCase()}</span>
       </div>
-      
       ${b.event?.category ? `
       <div style="margin-top: 15px; padding: 10px; background: #eef2ff; border-radius: 8px; text-align: center;">
         <span style="color: #667eea; font-size: 12px; font-weight: bold;">🎭 ${b.event.category}</span>
-      </div>
-      ` : ''}
+      </div>` : ''}
     </div>
-    
     <div class="ticket-footer">
-      <div style="font-size: 12px; color: #666; margin-bottom: 10px;">Ticket ID</div>
+      <div style="font-size: 12px; color: #666; margin-bottom: 8px;">Ticket ID</div>
       <div class="ticket-id">${b.ticketId}</div>
-      <div class="qr-placeholder">
-        📱 Show this ticket at the event entrance<br>
-        Scan QR code will be available at venue
+      <div class="qr-section">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(b.ticketId + '|' + (b.event?.title || b.serviceName) + '|' + b.price)}"
+          alt="QR Code"
+          onerror="this.outerHTML='<div style=\'padding:20px;border:2px dashed #667eea;border-radius:8px;color:#999;font-size:12px;\'>QR Code (requires internet)</div>'"
+        />
+        <div class="qr-label">📱 Scan to verify ticket at entrance</div>
       </div>
       <div style="margin-top: 15px; font-size: 11px; color: #999;">
         This is a digitally generated ticket. No signature required.
@@ -930,7 +921,7 @@ const UserDashboard = () => {
                                   }
                                 }}
                               >
-                                📥 Download Ticket
+                                📥 {t("ticket")}
                               </Button>
                             )}
 
@@ -944,7 +935,7 @@ const UserDashboard = () => {
                                   window.open(mapsUrl, '_blank');
                                 }}
                               >
-                                📍 View Location
+                                📍 {t("map")}
                               </Button>
                             )}
                           </div>

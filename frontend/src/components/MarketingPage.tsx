@@ -42,7 +42,7 @@ const MarketingPage = ({
     <Layout>
       <section className="pb-12 sm:pb-16">
         <div className="relative isolate overflow-hidden">
-          <img src={image} alt={imageAlt} className="h-[45vh] sm:h-[58vh] w-full object-cover" loading="lazy" />
+          <img src={image} alt={imageAlt} className="h-[65vh] w-full object-cover" loading="lazy" />
           <div className="absolute inset-0 bg-black/55" />
           <div className="absolute inset-0 flex items-end">
             <div className="container mx-auto px-4 pb-8 sm:pb-12">

@@ -1,4 +1,4 @@
-import { Router } from "express";
+                                                                                                      import { Router } from "express";
 import Booking from "../models/Booking.js";
 import User from "../models/User.js";
 import Notification from "../models/Notification.js";
@@ -283,9 +283,14 @@ router.post("/", verifyToken, async (req, res) => {
 
         // Block specific seats if provided
         if (req.body.seatNumbers && Array.isArray(req.body.seatNumbers) && req.body.seatNumbers.length > 0) {
+          // Extract just the seat number part (e.g., "J10" from "gold-J10")
+          const cleanedSeats = req.body.seatNumbers.map(seat => {
+            const parts = seat.split("-");
+            return parts.length > 1 ? parts.slice(1).join("-") : seat;
+          });
           await Event.findByIdAndUpdate(
             eventId,
-            { $addToSet: { bookedSeats: { $each: req.body.seatNumbers } } },
+            { $addToSet: { bookedSeats: { $each: cleanedSeats } } },
             { new: true }
           );
         }
@@ -295,9 +300,14 @@ router.post("/", verifyToken, async (req, res) => {
         
         // Block specific seats if provided
         if (req.body.seatNumbers && Array.isArray(req.body.seatNumbers) && req.body.seatNumbers.length > 0) {
+          // Extract just the seat number part (e.g., "J10" from "seat-J10")
+          const cleanedSeats = req.body.seatNumbers.map(seat => {
+            const parts = seat.split("-");
+            return parts.length > 1 ? parts.slice(1).join("-") : seat;
+          });
           await Event.findByIdAndUpdate(
             eventId,
-            { $addToSet: { bookedSeats: { $each: req.body.seatNumbers } } },
+            { $addToSet: { bookedSeats: { $each: cleanedSeats } } },
             { new: true }
           );
         }

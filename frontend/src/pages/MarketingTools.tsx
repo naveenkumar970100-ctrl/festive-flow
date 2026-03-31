@@ -525,7 +525,7 @@ const MarketingTools = () => {
                   <SelectContent>
                     <SelectItem value="all">All (Events + Services)</SelectItem>
                     <SelectItem value="ticketedEvents">Ticketed Events</SelectItem>
-                    <SelectItem value="fullServiceEvents">Full-Service Events</SelectItem>
+                    <SelectItem value="fullServiceEvents">Single Ticket Events</SelectItem>
                     <SelectItem value="services">Services</SelectItem>
                   </SelectContent>
                 </Select>

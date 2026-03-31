@@ -16,6 +16,7 @@ interface SeatSelectionProps {
   maxAttendees?: number;
   attendeesCount?: number;
   price?: number;
+  bookedSeats?: string[]; // Add this to track specific booked seats
   onConfirm: (selection: { selectedTickets?: Record<string, number>; quantity?: number; seatNumbers?: string[] }) => void;
   onClose: () => void;
   inline?: boolean;
@@ -49,20 +50,24 @@ const TIER_COLORS: Record<string, { bg: string; border: string; text: string; se
 const TIER_EMOJI: Record<string, string> = { diamond: "💎", gold: "🥇", silver: "🥈" };
 
 // Generate seat labels: A1, A2 … B1 …
-function generateSeats(available: number, sold: number, prefix: string) {
+function generateSeats(available: number, sold: number, prefix: string, bookedSeats: string[] = []) {
   const total = available;
   const seats: { id: string; isSold: boolean }[] = [];
   const cols = 10;
   for (let i = 0; i < total; i++) {
     const row = String.fromCharCode(65 + Math.floor(i / cols));
     const col = (i % cols) + 1;
-    seats.push({ id: `${prefix}-${row}${col}`, isSold: i < sold });
+    const seatNumber = `${row}${col}`;
+    const seatId = `${prefix}-${seatNumber}`;
+    // Check if this specific seat is in the bookedSeats array (check both with and without prefix)
+    const isBooked = bookedSeats.includes(seatNumber) || bookedSeats.includes(seatId);
+    seats.push({ id: seatId, isSold: isBooked });
   }
   return seats;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
-const SeatSelection = ({ eventType, tickets = [], maxAttendees = 0, attendeesCount = 0, price = 0, onConfirm, onClose, inline = false }: SeatSelectionProps) => {
+const SeatSelection = ({ eventType, tickets = [], maxAttendees = 0, attendeesCount = 0, price = 0, bookedSeats = [], onConfirm, onClose, inline = false }: SeatSelectionProps) => {
 
   // ── Ticketed state ──────────────────────────────────────────────────────────
   const [selectedSeats, setSelectedSeats] = useState<Record<string, string[]>>({});
@@ -81,16 +86,16 @@ const SeatSelection = ({ eventType, tickets = [], maxAttendees = 0, attendeesCou
   const seatMaps = useMemo(() => {
     const map: Record<string, { id: string; isSold: boolean }[]> = {};
     sortedTickets.forEach(t => {
-      map[t.type] = generateSeats(t.available, t.sold, t.type);
+      map[t.type] = generateSeats(t.available, t.sold, t.type, bookedSeats);
     });
     return map;
-  }, [sortedTickets]);
+  }, [sortedTickets, bookedSeats]);
 
   // ── FullService seat map ────────────────────────────────────────────────────
   const fsSeats = useMemo(() => {
     const total = maxAttendees > 0 ? maxAttendees : 100;
-    return generateSeats(total, attendeesCount, "seat");
-  }, [maxAttendees, attendeesCount]);
+    return generateSeats(total, attendeesCount, "seat", bookedSeats);
+  }, [maxAttendees, attendeesCount, bookedSeats]);
 
   // ── Toggle seat (ticketed) ──────────────────────────────────────────────────
   const toggleSeat = (tier: string, seatId: string) => {

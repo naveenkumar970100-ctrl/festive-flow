@@ -22,7 +22,7 @@ if (!isConfigured) {
 }
 
 // Upload image to Cloudinary
-export const uploadToCloudinary = async (filePath, folder = 'festiveflow') => {
+export const uploadToCloudinary = async (filePath, folder = 'tilluevents') => {
   try {
     // Check if configured
     if (!isConfigured) {
