@@ -280,7 +280,7 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
         </div>
 
         <button
-          className="flex items-center justify-center w-10 h-10 rounded-lg text-foreground hover:bg-secondary transition-colors xl:hidden"
+          className={`flex items-center justify-center w-10 h-10 rounded-lg text-foreground hover:bg-secondary transition-colors xl:hidden ${hideDashboardLinks ? "hidden" : ""}`}
           onClick={() => { setMobileOpen(!mobileOpen); if (mobileOpen) setExpandedMobileMenu(null); }}
           aria-label="Toggle menu"
         >
@@ -430,7 +430,7 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
     </motion.nav>
 
     {/* Mobile drawer — rendered via portal to avoid stacking context issues */}
-    {createPortal(
+    {!hideDashboardLinks && createPortal(
       <AnimatePresence>
         {mobileOpen && (
           <>

@@ -12,7 +12,8 @@ import { toast } from "sonner";
 const imgSrc = (image: string) => !image ? "" : image.startsWith("http") ? image : `${API_URL}${image}`;
 
 const EMPTY_FORM = {
-  name: "", description: "", price: "", category: "General", highlights: "", active: "true"
+  name: "", description: "", price: "", category: "General", highlights: "", active: "true",
+  allowGuests: false, maxGuests: "100"
 };
 
 const MerchantServices = () => {
@@ -28,7 +29,7 @@ const MerchantServices = () => {
   const [imagePreview, setImagePreview] = useState<string>("");
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
   const [galleryPreviews, setGalleryPreviews] = useState<string[]>([]);
-  const [addOns, setAddOns] = useState<{ name: string; price: string }[]>([]);
+  const [addOns, setAddOns] = useState<{ name: string; price: string; maxQuantity: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -50,8 +51,7 @@ const MerchantServices = () => {
     setImagePreview("");
     setGalleryFiles([]);
     setGalleryPreviews([]);
-    setAddOns([]);
-    setShowForm(true);
+    setAddOns([]);    setShowForm(true);
   };
 
   const openEdit = (svc: any) => {
@@ -63,12 +63,14 @@ const MerchantServices = () => {
       category: svc.category || "General",
       highlights: (svc.highlights || []).join(", "),
       active: svc.active !== false ? "true" : "false",
+      allowGuests: svc.allowGuests || false,
+      maxGuests: String(svc.maxGuests || 100),
     });
     setImageFile(null);
     setImagePreview(imgSrc(svc.image));
     setGalleryFiles([]);
     setGalleryPreviews([]);
-    setAddOns((svc.addOns || []).map((a: any) => ({ name: a.name, price: String(a.price) })));
+    setAddOns((svc.addOns || []).map((a: any) => ({ name: a.name, price: String(a.price), maxQuantity: String(a.maxQuantity || 1) })));
     setShowForm(true);
   };
 
@@ -113,7 +115,9 @@ const MerchantServices = () => {
       fd.append("highlights", JSON.stringify(highlightsArr));
       // Add-ons
       const validAddOns = addOns.filter(a => a.name.trim() && a.price);
-      fd.append("addOns", JSON.stringify(validAddOns.map(a => ({ name: a.name.trim(), price: Number(a.price) }))));
+      fd.append("addOns", JSON.stringify(validAddOns.map(a => ({ name: a.name.trim(), price: Number(a.price), maxQuantity: Number(a.maxQuantity) || 1 }))));
+      fd.append("allowGuests", String((form as any).allowGuests || false));
+      fd.append("maxGuests", String((form as any).maxGuests || 100));
       if (imageFile) fd.append("image", imageFile);
       // Add gallery images
       galleryFiles.forEach((file) => {
@@ -208,7 +212,7 @@ const MerchantServices = () => {
                     <label className="text-xs font-medium text-muted-foreground">Add-ons (optional)</label>
                     <button
                       type="button"
-                      onClick={() => setAddOns(prev => [...prev, { name: "", price: "" }])}
+                      onClick={() => setAddOns(prev => [...prev, { name: "", price: "", maxQuantity: "1" }])}
                       className="flex items-center gap-1 text-xs text-primary hover:underline"
                     >
                       <Plus className="h-3 w-3" /> Add option
@@ -229,9 +233,19 @@ const MerchantServices = () => {
                         <Input
                           placeholder="Price (₹)"
                           type="number"
+                          min="0"
                           value={addon.price}
                           onChange={(e) => setAddOns(prev => prev.map((a, i) => i === idx ? { ...a, price: e.target.value } : a))}
-                          className="w-28"
+                          className="w-24"
+                        />
+                        <Input
+                          placeholder="Guests"
+                          type="number"
+                          min="1"
+                          value={addon.maxQuantity}
+                          onChange={(e) => setAddOns(prev => prev.map((a, i) => i === idx ? { ...a, maxQuantity: e.target.value } : a))}
+                          className="w-20"
+                          title="Max guest count for this add-on"
                         />
                         <button
                           type="button"
@@ -242,6 +256,38 @@ const MerchantServices = () => {
                         </button>
                       </div>
                     ))}
+                    {addOns.length > 0 && (
+                      <p className="text-xs text-muted-foreground">Guests = max number of guests the customer can select for that add-on</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Guest Option */}
+                <div className="md:col-span-2">
+                  <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-secondary/30">
+                    <input
+                      type="checkbox"
+                      id="allowGuests"
+                      checked={(form as any).allowGuests || false}
+                      onChange={(e) => setForm({ ...form, allowGuests: e.target.checked } as any)}
+                      className="w-4 h-4 accent-primary"
+                    />
+                    <div className="flex-1">
+                      <label htmlFor="allowGuests" className="text-sm font-medium cursor-pointer">Allow Guest Count</label>
+                      <p className="text-xs text-muted-foreground">Customer can specify number of guests attending</p>
+                    </div>
+                    {(form as any).allowGuests && (
+                      <div className="flex items-center gap-2">
+                        <label className="text-xs text-muted-foreground whitespace-nowrap">Max guests:</label>
+                        <Input
+                          type="number"
+                          min="1"
+                          value={(form as any).maxGuests || "100"}
+                          onChange={(e) => setForm({ ...form, maxGuests: e.target.value } as any)}
+                          className="w-20 h-8 text-sm"
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
 

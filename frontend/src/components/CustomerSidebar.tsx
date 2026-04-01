@@ -1,26 +1,33 @@
-import { Link, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { LayoutDashboard, Ticket, History, Calendar, Settings, User, CalendarDays, Briefcase, Heart, MessageSquare, Menu, X, Sparkles, Globe } from "lucide-react";
+import { LayoutDashboard, Ticket, History, Calendar, Settings, User, CalendarDays, Briefcase, Heart, MessageSquare, X, Sparkles, Globe, Menu, LogOut } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { clearSession } from "@/lib/session";
+
+interface CustomerSidebarProps {
+  open: boolean;
+  onClose: () => void;
+  onToggle: () => void;
+}
 
 const NavLinks = ({ onClose }: { onClose?: () => void }) => {
   const location = useLocation();
   const { t } = useTranslation();
 
   const customerLinks = [
-    { to: "/customer-dashboard/profile",          label: t("my_profile"),        icon: User },
-    { to: "/customer-dashboard",                  label: t("overview"),           icon: LayoutDashboard, exact: true },
-    { to: "/customer-dashboard/browse-events",    label: t("browse_events"),      icon: CalendarDays },
-    { to: "/customer-dashboard/browse-services",  label: t("browse_services"),    icon: Briefcase },
-    { to: "/customer-dashboard/bookings",         label: t("my_bookings"),        icon: Ticket },
-    { to: "/customer-dashboard/history",          label: t("history"),            icon: History },
-    { to: "/customer-dashboard/upcoming",         label: t("upcoming"),           icon: Calendar },
-    { to: "/customer-dashboard/favorites",        label: t("favorites"),          icon: Heart },
-    { to: "/customer-dashboard/ai-recommendations", label: t("ai_picks"),         icon: Sparkles, highlight: true },
-    { to: "/customer-dashboard/language",         label: t("language"),           icon: Globe },
-    { to: "/customer-dashboard/messages",         label: t("messages"),           icon: MessageSquare },
-    { to: "/customer-dashboard/settings",         label: t("settings"),           icon: Settings },
+    { to: "/customer-dashboard",                    label: t("overview"),          icon: LayoutDashboard, exact: true },
+    { to: "/customer-dashboard/browse-events",      label: t("browse_events"),     icon: CalendarDays },
+    { to: "/customer-dashboard/browse-services",    label: t("browse_services"),   icon: Briefcase },
+    { to: "/customer-dashboard/bookings",           label: t("my_bookings"),       icon: Ticket },
+    { to: "/customer-dashboard/history",            label: t("history"),           icon: History },
+    { to: "/customer-dashboard/upcoming",           label: t("upcoming"),          icon: Calendar },
+    { to: "/customer-dashboard/favorites",          label: t("favorites"),         icon: Heart },
+    { to: "/customer-dashboard/ai-recommendations", label: t("ai_picks"),          icon: Sparkles, highlight: true },
+    { to: "/customer-dashboard/language",           label: t("language"),          icon: Globe },
+    { to: "/customer-dashboard/messages",           label: t("messages"),          icon: MessageSquare },
+    { to: "/customer-dashboard/settings",           label: t("settings"),          icon: Settings },
+    { to: "/customer-dashboard/profile",            label: t("my_profile"),        icon: User },
   ];
 
   return (
@@ -56,56 +63,67 @@ const NavLinks = ({ onClose }: { onClose?: () => void }) => {
   );
 };
 
-const CustomerSidebar = () => {
-  const [open, setOpen] = useState(false);
+const CustomerSidebar = ({ open, onClose, onToggle }: CustomerSidebarProps) => {
   const { t } = useTranslation();
+  const { setIsLoggedIn, setToken, setUser } = useAuth() as any;
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    setIsLoggedIn(false); setToken(null); setUser(null);
+    localStorage.removeItem("token"); localStorage.removeItem("role");
+    clearSession(); onClose(); navigate("/login");
+  };
 
   return (
     <>
-      {/* Desktop sidebar */}
-      <aside className="hidden lg:flex w-64 shrink-0 border-r border-border bg-secondary/30 flex-col h-[calc(100vh-4rem)] sticky top-16">
-        <div className="flex-1 overflow-y-auto">
-          <NavLinks />
-        </div>
-      </aside>
-
-      {/* Mobile hamburger button */}
+      {/* Hamburger toggle button — always visible top-left */}
       <button
-        onClick={() => setOpen(true)}
-        className="lg:hidden fixed bottom-5 left-5 z-40 flex items-center justify-center w-12 h-12 rounded-full bg-gradient-primary text-primary-foreground shadow-lg shadow-primary/30"
-        aria-label="Open menu"
+        onClick={onToggle}
+        className="fixed top-[4.25rem] left-3 z-50 flex items-center justify-center w-9 h-9 rounded-lg bg-secondary border border-border hover:bg-secondary/80 transition-colors shadow-sm"
+        aria-label="Toggle menu"
       >
-        <Menu className="h-5 w-5" />
+        {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
       </button>
 
-      {/* Mobile overlay */}
+      {/* Backdrop */}
       <AnimatePresence>
         {open && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
-            onClick={() => setOpen(false)}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
+            onClick={onClose}
           />
         )}
       </AnimatePresence>
 
-      {/* Mobile drawer */}
-      <motion.aside
-        initial={{ x: "-100%" }}
-        animate={{ x: open ? 0 : "-100%" }}
-        transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="fixed top-0 left-0 bottom-0 w-72 bg-card border-r border-border z-50 lg:hidden flex flex-col shadow-2xl"
-      >
-        <div className="flex items-center justify-between px-4 py-4 border-b border-border">
-          <span className="font-display text-base font-bold text-gradient">{t("my_profile")}</span>
-          <button onClick={() => setOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary transition-colors">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto">
-          <NavLinks onClose={() => setOpen(false)} />
-        </div>
-      </motion.aside>
+      {/* Sidebar drawer */}
+      <AnimatePresence>
+        {open && (
+          <motion.aside
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ type: "spring", damping: 28, stiffness: 220 }}
+            className="fixed top-16 left-0 bottom-0 w-64 bg-card border-r border-border z-50 flex flex-col shadow-2xl"
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+              <span className="font-display text-sm font-bold text-gradient">{t("dashboard")}</span>
+              <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-secondary transition-colors">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              <NavLinks onClose={onClose} />
+            </div>
+            <div className="border-t border-border p-3">
+              <button onClick={handleLogout}
+                className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-500 hover:bg-red-500/10 transition-colors">
+                <LogOut className="h-4 w-4 shrink-0" /> {t("logout")}
+              </button>
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
     </>
   );
 };

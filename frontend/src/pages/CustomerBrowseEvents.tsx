@@ -4,7 +4,7 @@ import { Search, Loader2, CalendarDays, ArrowLeft, SlidersHorizontal, X, Mail } 
 import CustomerLayout from "@/components/CustomerLayout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiListEvents, apiGetFavorites, apiAddFavorite, apiRemoveFavorite, apiGetAllPromoCodes } from "@/lib/api";
 import { API_URL } from "@/lib/config";
@@ -34,7 +34,8 @@ const CustomerBrowseEvents = () => {
 
   // Filters
   const [showFilters, setShowFilters] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchParams] = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "All");
   const [selectedType, setSelectedType] = useState("All");
   const [sortBy, setSortBy] = useState("default");
   const [priceMin, setPriceMin] = useState("");

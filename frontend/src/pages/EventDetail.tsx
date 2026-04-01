@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Layout from "@/components/Layout";
 import SimplePayment from "@/components/SimplePayment";
-import SeatSelection from "@/components/SeatSelection";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
@@ -414,43 +413,94 @@ const EventDetail = () => {
                   </div>
                 )}
 
-                {/* ── SEAT SELECTION — only for logged-in customers ────── */}
+                {/* ── TICKET SELECTION — only for logged-in customers ────── */}
                 {isLoggedIn && role === "customer" ? (
                   <>
-                    <div className="rounded-xl border border-primary/30 bg-primary/5 overflow-hidden">
-                      <div className="px-4 py-3 border-b border-primary/20 flex items-center gap-2">
-                        <Ticket className="h-4 w-4 text-primary" />
-                        <span className="font-semibold text-sm">Select Your Seats</span>
-                        {(event.eventType === "ticketed"
-                          ? Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0) > 0
-                          : fullServiceQty > 0) && (
-                          <span className="ml-auto text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                            {event.eventType === "ticketed"
-                              ? `${Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0)} selected`
-                              : `${fullServiceQty} selected`}
-                          </span>
-                        )}
+                    {/* Session selector for day/night events */}
+                    {event.eventType === "ticketed" && event.hasMultipleSessions &&
+                      event.sessions?.day?.enabled && event.sessions?.night?.enabled && (
+                      <div>
+                        <p className="text-sm font-semibold mb-2">Select Session</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          {(["day", "night"] as const).map(sess => {
+                            const soldOut = event.sessions?.[sess]?.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
+                            return (
+                              <button key={sess} disabled={soldOut}
+                                onClick={() => { setSelectedSession(sess); setSelectedTickets({}); }}
+                                className={`p-3 rounded-xl border-2 text-sm font-medium transition-all ${
+                                  selectedSession === sess ? "border-primary bg-primary/10 text-primary"
+                                  : soldOut ? "border-red-500/30 bg-red-500/5 text-red-500 opacity-60 cursor-not-allowed"
+                                  : "border-border bg-card hover:border-primary/50"}`}>
+                                <div className="text-lg mb-1">{sess === "day" ? "☀️" : "🌙"}</div>
+                                <div className="capitalize">{sess} Session</div>
+                                <div className="text-xs text-muted-foreground mt-1">{event.sessions?.[sess]?.time}</div>
+                                {soldOut && <div className="text-xs font-bold mt-1 text-red-500">SOLD OUT</div>}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                      <div className="p-3 max-h-[420px] overflow-y-auto">
-                        <SeatSelection
-                          eventType={event.eventType}
-                          tickets={event.hasMultipleSessions && selectedSession
+                    )}
+
+                    {/* Ticket quantity selectors */}
+                    {event.eventType === "ticketed" ? (
+                      <div className="space-y-2">
+                        <p className="text-sm font-semibold flex items-center gap-2"><Ticket className="h-4 w-4 text-primary" /> Select Tickets</p>
+                        {(() => {
+                          const tickets = event.hasMultipleSessions && selectedSession
                             ? event.sessions?.[selectedSession]?.tickets
-                            : event.tickets}
-                          maxAttendees={event.maxAttendees}
-                          attendeesCount={event.attendeesCount}
-                          price={event.price}
-                          bookedSeats={event.bookedSeats || []}
-                          onConfirm={(sel) => {
-                            if (sel.selectedTickets) setSelectedTickets(sel.selectedTickets);
-                            if (sel.quantity) setFullServiceQty(sel.quantity);
-                            setShowPaymentModal(true);
-                          }}
-                          onClose={() => {}}
-                          inline
-                        />
+                            : event.tickets;
+                          if (!tickets?.length) return <p className="text-xs text-muted-foreground">No tickets available</p>;
+                          const tierStyle: Record<string, { emoji: string; bg: string; border: string; label: string; price: string; badge: string }> = {
+                            diamond: { emoji: "💎", bg: "bg-cyan-500/10", border: "border-cyan-500/40", label: "text-cyan-300 font-bold", price: "text-cyan-400", badge: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30" },
+                            gold:    { emoji: "🥇", bg: "bg-yellow-500/10", border: "border-yellow-500/40", label: "text-yellow-300 font-bold", price: "text-yellow-400", badge: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" },
+                            silver:  { emoji: "🥈", bg: "bg-slate-400/10", border: "border-slate-400/40", label: "text-slate-300 font-bold", price: "text-slate-300", badge: "bg-slate-400/20 text-slate-300 border-slate-400/30" },
+                          };
+                          return tickets.map((t: any) => {
+                            const remaining = (t.available || 0) - (t.sold || 0);
+                            const qty = selectedTickets[t.type] || 0;
+                            const s = tierStyle[t.type] || { emoji: "🎫", bg: "bg-primary/10", border: "border-primary/30", label: "text-primary font-bold", price: "text-primary", badge: "bg-primary/20 text-primary border-primary/30" };
+                            return (
+                              <div key={t.type} className={`flex items-center justify-between p-3 rounded-xl border-2 ${s.border} ${s.bg} transition-all ${qty > 0 ? "ring-1 ring-offset-1 ring-offset-background " + s.border : ""}`}>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xl">{s.emoji}</span>
+                                  <div>
+                                    <span className={`text-sm capitalize ${s.label}`}>{t.type}</span>
+                                    <div className="flex items-center gap-2 mt-0.5">
+                                      <span className={`text-sm font-bold ${s.price}`}>₹{t.price}</span>
+                                      {remaining <= 0
+                                        ? <span className="text-xs text-red-400 font-semibold">Sold Out</span>
+                                        : <span className={`text-xs px-1.5 py-0.5 rounded-full border ${s.badge}`}>{remaining} left</span>}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button disabled={qty === 0} onClick={() => setSelectedTickets(p => ({ ...p, [t.type]: Math.max(0, (p[t.type] || 0) - 1) }))}
+                                    className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/80 font-bold disabled:opacity-40 transition-colors">−</button>
+                                  <span className={`w-6 text-center font-bold text-sm ${qty > 0 ? s.price : ""}`}>{qty}</span>
+                                  <button disabled={remaining <= 0 || qty >= remaining} onClick={() => setSelectedTickets(p => ({ ...p, [t.type]: (p[t.type] || 0) + 1 }))}
+                                    className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/80 font-bold disabled:opacity-40 transition-colors">+</button>
+                                </div>
+                              </div>
+                            );
+                          });
+                        })()}
                       </div>
-                    </div>
+                    ) : (
+                      <div className="p-3 rounded-lg bg-secondary/50 border border-border">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-sm font-medium flex items-center gap-1">
+                            <Users className="h-4 w-4 text-primary" /> Number of Tickets
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 mt-2">
+                          <button onClick={() => setFullServiceQty(q => Math.max(1, q - 1))} className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">−</button>
+                          <span className="w-10 text-center font-semibold text-lg">{fullServiceQty}</span>
+                          <button onClick={() => setFullServiceQty(q => q + 1)} className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">+</button>
+                          <span className="text-xs text-muted-foreground ml-1">× ₹{event.price} each</span>
+                        </div>
+                      </div>
+                    )}
 
                     {/* ── Promo code ─────────────────────────────────────── */}
                     <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
@@ -529,10 +579,10 @@ const EventDetail = () => {
                             : event.tickets?.every((t: any) => ((t.available || 0) - (t.sold || 0)) <= 0);
                           if (soldOut) return "Sold Out";
                           const total = Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0);
-                          return total === 0 ? "Select Seats to Continue" : `Confirm Booking — ₹${getFinalPrice().toFixed(0)}`;
+                          return total === 0 ? "Select Tickets to Continue" : `Confirm Booking — ₹${getFinalPrice().toFixed(0)}`;
                         }
                         if (maxAttendees > 0 && attendeesCount >= maxAttendees) return "Full";
-                        return fullServiceQty === 0 ? "Select Seats to Continue" : `Confirm Booking — ₹${getFinalPrice().toFixed(0)}`;
+                        return fullServiceQty === 0 ? "Select Tickets to Continue" : `Confirm Booking — ₹${getFinalPrice().toFixed(0)}`;
                       })()}
                     </Button>
                   </>
@@ -647,31 +697,6 @@ const EventDetail = () => {
           </div>
         </motion.div>
       )}
-
-      {/* Seat Selection Modal */}
-      <Dialog open={showSeatModal} onOpenChange={setShowSeatModal}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          {event && (
-            <SeatSelection
-              eventType={event.eventType}
-              tickets={event.hasMultipleSessions && selectedSession
-                ? event.sessions?.[selectedSession]?.tickets
-                : event.tickets}
-              maxAttendees={event.maxAttendees}
-              attendeesCount={event.attendeesCount}
-              price={event.price}
-              bookedSeats={event.bookedSeats || []}
-              onConfirm={(sel) => {
-                if (sel.selectedTickets) setSelectedTickets(sel.selectedTickets);
-                if (sel.quantity) setFullServiceQty(sel.quantity);
-                setShowSeatModal(false);
-                setShowPaymentModal(true);
-              }}
-              onClose={() => setShowSeatModal(false)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
 
       {/* Ticket Selection Modal */}
       <Dialog open={showTicketModal} onOpenChange={setShowTicketModal}>

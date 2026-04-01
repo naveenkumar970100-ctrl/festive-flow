@@ -75,9 +75,11 @@ const bookingSchema = new mongoose.Schema(
     },
     // Add-ons selected by customer
     addOns: [{
-      name:  { type: String },
-      price: { type: Number }
+      name:     { type: String },
+      price:    { type: Number },
+      quantity: { type: Number, default: 1 }
     }],
+    guestCount: { type: Number, default: 0 },
     // Seat numbers selected by customer (e.g. ["diamond-A1", "gold-B3", "seat-C2"])
     selectedSeatNumbers: [{ type: String }]
   },

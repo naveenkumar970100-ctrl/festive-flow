@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Calendar, DollarSign, Ticket, Clock, CheckCircle2, AlertCircle, Loader2, BarChart3, Video, Search, MapPin } from "lucide-react";
+import { Calendar, DollarSign, Ticket, Clock, CheckCircle2, AlertCircle, Loader2, BarChart3, Video, Search, MapPin, CalendarDays, Briefcase, ArrowRight, Star, FileText, CreditCard } from "lucide-react";
 import CustomerLayout from "@/components/CustomerLayout";
 import StatCard from "@/components/StatCard";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "react-i18next";
-import { apiMyBookings, apiListEvents, apiListServices } from "@/lib/api";
+import { apiMyBookings, apiListEvents, apiListServices, apiSubmitRating, apiListCategories } from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import EventCard from "@/components/EventCard";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import SimplePayment from "@/components/SimplePayment";
 
 const STATUS_BADGE: Record<string, string> = {
   pending: "bg-yellow-500/15 text-yellow-400 border border-yellow-500/30",
@@ -38,6 +41,123 @@ const UserDashboard = () => {
   const [filteredEvents, setFilteredEvents] = useState<any[]>([]);
   const [filteredServices, setFilteredServices] = useState<any[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
+
+  // Category state
+  const [eventCategories, setEventCategories] = useState<string[]>([]);
+  const [serviceCategories, setServiceCategories] = useState<string[]>([]);
+
+  // Payment modal state
+  const [showPaymentModal, setShowPaymentModal] = useState(false);  const [paymentBooking, setPaymentBooking] = useState<any>(null);
+
+  // Rating modal state
+  const [ratingModal, setRatingModal] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState<any>(null);
+  const [ratingScore, setRatingScore] = useState(5);
+  const [ratingComment, setRatingComment] = useState("");
+  const [submittingRating, setSubmittingRating] = useState(false);
+
+  const openPaymentModal = (b: any) => { setPaymentBooking(b); setShowPaymentModal(true); };
+
+  const openRatingModal = (b: any) => {
+    setSelectedBooking(b);
+    setRatingScore(b.rating?.score || 5);
+    setRatingComment(b.rating?.comment || "");
+    setRatingModal(true);
+  };
+
+  const handleSubmitRating = async () => {
+    if (!selectedBooking) return;
+    setSubmittingRating(true);
+    try {
+      await apiSubmitRating(selectedBooking._id, ratingScore, ratingComment, token);
+      toast.success("Rating submitted!");
+      setBookings(bookings.map(b => b._id === selectedBooking._id
+        ? { ...b, rating: { score: ratingScore, comment: ratingComment } } : b));
+      setRatingModal(false);
+      setSelectedBooking(null);
+    } catch (e: any) {
+      toast.error(e.message || "Failed to submit rating");
+    } finally {
+      setSubmittingRating(false);
+    }
+  };
+
+  const downloadInvoice = (b: any) => {
+    const invoiceNo = `INV-${b._id?.slice(-8).toUpperCase()}`;
+    const serviceName = b.event?.title || b.serviceName || "Service";
+    const isEvent = !!b.event;
+    const customerName = user?.name || "Customer";
+    const customerEmail = user?.email || "";
+    const merchantName = b.assignedTo?.name || "TilluEvents Team";
+    const merchantEmail = b.assignedTo?.email || "";
+    const bookingDate = new Date(b.datetime).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+    const bookingTime = new Date(b.datetime).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    const issuedDate = new Date(b.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+    const paymentMethod = b.paymentMethod === "upi" ? `UPI${b.upiId ? ` (${b.upiId})` : ""}` : `Card${b.cardLast4 ? ` ····${b.cardLast4}` : ""}`;
+    const location = b.event?.location || b.customerLocation?.address || "—";
+    const discount = b.promoCode?.discountAmount || 0;
+    const total = b.price;
+    const rating = b.rating?.score ? `${b.rating.score}/5 ⭐${b.rating.comment ? ` — "${b.rating.comment}"` : ""}` : "";
+
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice ${invoiceNo}</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:Arial,sans-serif;background:#f4f6f9;padding:30px;color:#333;}
+.page{max-width:760px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.12);}
+.header{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:36px 40px;display:flex;justify-content:space-between;align-items:flex-start;}
+.brand{font-size:28px;font-weight:800;}.brand span{font-size:13px;font-weight:400;opacity:.8;display:block;margin-top:4px;}
+.inv-meta{text-align:right;}.inv-meta h2{font-size:22px;font-weight:700;}.inv-meta p{font-size:12px;opacity:.85;margin-top:3px;}
+.body{padding:36px 40px;}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid #f0f0f0;}
+.party h4{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;margin-bottom:8px;}
+.party .name{font-weight:700;font-size:15px;color:#111;margin-bottom:3px;}.party p{font-size:13px;color:#6b7280;}
+.info-grid{background:#f9fafb;border-radius:8px;padding:16px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.info-item label{font-size:10px;color:#9ca3af;display:block;margin-bottom:3px;text-transform:uppercase;}
+.info-item span{font-size:13px;font-weight:600;color:#111;}
+.totals{margin-left:auto;width:280px;margin-top:16px;}
+.totals-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;color:#374151;border-bottom:1px solid #f5f5f5;}
+.totals-row.discount{color:#10b981;}.totals-row.total{border-top:2px solid #7c3aed;border-bottom:none;margin-top:8px;padding-top:12px;font-weight:800;font-size:17px;color:#7c3aed;}
+.payment-box{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:16px 20px;margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.payment-box .label{font-size:10px;color:#9ca3af;text-transform:uppercase;margin-bottom:4px;}.payment-box .value{font-size:13px;font-weight:600;color:#111;}
+.rating-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 16px;margin-top:16px;font-size:13px;color:#92400e;}
+.footer{background:#f9fafb;border-top:1px solid #f0f0f0;padding:20px 40px;text-align:center;font-size:11px;color:#9ca3af;line-height:1.9;}
+</style></head><body><div class="page">
+<div class="header"><div class="brand">🎉 TilluEvents<span>Premium Event Services Platform</span></div>
+<div class="inv-meta"><h2>INVOICE</h2><p>${invoiceNo}</p><p>Issued: ${issuedDate}</p></div></div>
+<div class="body">
+<div class="parties">
+  <div class="party"><h4>Billed To</h4><div class="name">${customerName}</div>${customerEmail ? `<p>${customerEmail}</p>` : ""}</div>
+  <div class="party"><h4>Service Provider</h4><div class="name">${merchantName}</div>${merchantEmail ? `<p>${merchantEmail}</p>` : ""}<p>TilluEvents Platform</p></div>
+</div>
+<div class="info-grid">
+  <div class="info-item"><label>Date</label><span>${bookingDate}</span></div>
+  <div class="info-item"><label>Time</label><span>${bookingTime}</span></div>
+  <div class="info-item"><label>Type</label><span>${isEvent ? "Event" : "Service"}</span></div>
+  <div class="info-item"><label>Location</label><span>${location}</span></div>
+  <div class="info-item"><label>Payment</label><span>${paymentMethod}</span></div>
+  <div class="info-item"><label>Booking ID</label><span style="font-family:monospace;font-size:11px;">${b._id?.slice(-10).toUpperCase()}</span></div>
+</div>
+<div class="totals">
+  <div class="totals-row"><span>${serviceName}</span><span>₹${(total + discount).toFixed(2)}</span></div>
+  ${discount > 0 ? `<div class="totals-row discount"><span>Discount${b.promoCode?.code ? ` (${b.promoCode.code})` : ""}</span><span>−₹${discount.toFixed(2)}</span></div>` : ""}
+  <div class="totals-row total"><span>Total Paid</span><span>₹${total.toFixed(2)}</span></div>
+</div>
+<div class="payment-box">
+  <div><div class="label">Reference</div><div class="value">${b.paymentId || "—"}</div></div>
+  <div><div class="label">Status</div><div class="value" style="color:#10b981;">✓ Paid</div></div>
+  <div><div class="label">Amount</div><div class="value" style="color:#7c3aed;font-size:16px;font-weight:800;">₹${total.toFixed(2)}</div></div>
+</div>
+${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
+</div>
+<div class="footer">Thank you for choosing TilluEvents! · This is a computer-generated invoice.<br>support@tilluevents.com · www.tilluevents.com</div>
+</div></body></html>`;
+
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `invoice-${invoiceNo}.html`;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+    toast.success("Invoice downloaded!");
+  };
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,6 +259,42 @@ const UserDashboard = () => {
       .finally(() => setServicesLoading(false));
   }, []);
 
+  // Load categories — from DB + derive from actual events/services
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const [evCats, svCats, eventsRes, servicesRes] = await Promise.all([
+          apiListCategories("event").catch(() => ({ categories: [] })),
+          apiListCategories("service").catch(() => ({ categories: [] })),
+          apiListEvents().catch(() => ({ events: [] })),
+          apiListServices().catch(() => ({ services: [] })),
+        ]);
+
+        // Merge DB categories + categories from actual events
+        const dbEventCats = (evCats.categories || []).map((c: any) => c.name || c);
+        const eventCatsFromData = (eventsRes.events || [])
+          .map((e: any) => e.category).filter(Boolean);
+        const allEventCats = [...new Set([...dbEventCats, ...eventCatsFromData])].sort();
+
+        // Merge DB categories + categories from actual services
+        const dbServiceCats = (svCats.categories || []).map((c: any) => c.name || c);
+        const serviceCatsFromData = (servicesRes.services || [])
+          .map((s: any) => s.category).filter(Boolean);
+        const allServiceCats = [...new Set([...dbServiceCats, ...serviceCatsFromData])].sort();
+
+        setEventCategories(allEventCats);
+        setServiceCategories(allServiceCats);
+      } catch {
+        // silent
+      }
+    };
+
+    loadCategories();
+    // Re-fetch every 30s so new categories appear automatically
+    const interval = setInterval(loadCategories, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
   // Derived stats
   const completedBookings = bookings.filter((b) => b.status === "completed");
   const upcomingBookings = bookings.filter((b) => ["pending", "assigned", "confirmed"].includes(b.status));
@@ -149,27 +305,27 @@ const UserDashboard = () => {
 
   return (
     <CustomerLayout>
-      <section className="p-4 sm:p-6 lg:p-8">
-        <div className="container mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <section className="px-3 py-3 sm:p-6 lg:p-8">
+        <div className="w-full">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
             <div>
-              <div className="mb-1">
-                <span className="text-muted-foreground text-base sm:text-lg">{t("welcome_back")},</span>
-                <span className="font-display text-xl sm:text-2xl font-bold text-gradient ml-2">
+              <div className="mb-0.5 flex items-center gap-1.5">
+                <span className="text-muted-foreground text-sm sm:text-base">{t("welcome_back")},</span>
+                <span className="font-display text-base sm:text-xl font-bold text-gradient">
                   {user?.name || 'Customer'}
                 </span>
               </div>
-              <p className="text-sm text-muted-foreground">{t("track_bookings")}</p>
+              <p className="text-xs text-muted-foreground hidden sm:block">{t("track_bookings")}</p>
             </div>
             
             {/* Search Section */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 md:flex-shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2 md:flex-shrink-0"
             >
               {/* Location Search */}
-              <div className="relative sm:w-[200px]">
+              <div className="relative hidden sm:block sm:w-[160px]">
                 <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="text"
@@ -182,20 +338,20 @@ const UserDashboard = () => {
               </div>
               
               {/* Main Search */}
-              <form onSubmit={handleSearch} className="relative sm:w-[300px]">
+              <form onSubmit={handleSearch} className="relative flex-1 sm:w-[260px]">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="text"
                   placeholder={t("search_events_services")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="border-border bg-secondary pl-10 w-full pr-20"
+                  className="border-border bg-secondary pl-9 w-full pr-16 h-9 text-sm"
                 />
                 <Button 
                   type="submit" 
                   size="sm" 
                   variant="ghost" 
-                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 px-3 hover:bg-primary hover:text-primary-foreground"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 px-2 text-xs hover:bg-primary hover:text-primary-foreground"
                 >
                   {t("search")}
                 </Button>
@@ -316,19 +472,76 @@ const UserDashboard = () => {
             </motion.div>
           )}
 
+          {/* Category Sections */}
+          <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-5">
+            {/* Event Categories */}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-display text-sm sm:text-base font-bold flex items-center gap-1.5">
+                  <CalendarDays className="h-3.5 w-3.5 text-primary" /> Event Categories
+                </h3>
+                <Link to="/customer-dashboard/browse-events">
+                  <Button size="sm" variant="ghost" className="text-xs gap-1 text-primary h-7 px-2">
+                    View All <ArrowRight className="h-3 w-3" />
+                  </Button>
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {eventCategories.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No event categories yet.</p>
+                ) : (
+                  eventCategories.map(cat => (
+                    <Link key={cat} to={`/customer-dashboard/browse-events?category=${encodeURIComponent(cat)}`}>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/20 transition-colors cursor-pointer">
+                        🎫 {cat}
+                      </span>
+                    </Link>
+                  ))
+                )}
+              </div>
+            </motion.div>
+
+            {/* Service Categories */}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-display text-sm sm:text-base font-bold flex items-center gap-1.5">
+                  <Briefcase className="h-3.5 w-3.5 text-orange-500" /> Service Categories
+                </h3>
+                <Link to="/customer-dashboard/browse-services">
+                  <Button size="sm" variant="ghost" className="text-xs gap-1 text-orange-500 h-7 px-2">
+                    View All <ArrowRight className="h-3 w-3" />
+                  </Button>
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {serviceCategories.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No service categories yet.</p>
+                ) : (
+                  serviceCategories.map(cat => (
+                    <Link key={cat} to={`/customer-dashboard/browse-services?category=${encodeURIComponent(cat)}`}>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 text-xs font-medium text-orange-500 hover:bg-orange-500/20 transition-colors cursor-pointer">
+                        🛠️ {cat}
+                      </span>
+                    </Link>
+                  ))
+                )}
+              </div>
+            </motion.div>
+          </div>
+
           {/* Recent Bookings Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="mt-8"
+            className="mt-4 sm:mt-8"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-xl font-bold flex items-center gap-2">
-                <Ticket className="h-5 w-5 text-primary" /> {t("recent_bookings")}
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-display text-sm sm:text-xl font-bold flex items-center gap-1.5">
+                <Ticket className="h-4 w-4 text-primary" /> {t("recent_bookings")}
               </h2>
               <Link to="/my-requests">
-                <Button size="sm" variant="outline">{t("view_all")}</Button>
+                <Button size="sm" variant="outline" className="h-7 text-xs px-2">{t("view_all")}</Button>
               </Link>
             </div>
 
@@ -347,7 +560,26 @@ const UserDashboard = () => {
               </div>
             ) : (
               <div className="rounded-xl border border-border bg-card overflow-hidden">
-                <div className="overflow-x-auto">
+                {/* Mobile card list */}
+                <div className="sm:hidden divide-y divide-border">
+                  {bookings.slice(0, 5).map((b) => (
+                    <div key={b._id} className="p-3 flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold truncate">{b.event?.title || b.serviceName}</p>
+                        {b.event && <span className="text-[10px] text-primary">🎫 Event</span>}
+                        <p className="text-[10px] text-muted-foreground mt-0.5">{new Date(b.datetime).toLocaleDateString()}</p>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <span className="text-xs font-bold">₹{b.price}</span>
+                        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold capitalize ${STATUS_BADGE[b.status] || "bg-secondary text-muted-foreground"}`}>
+                          {b.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {/* Desktop table */}
+                <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-sm min-w-[500px]">
                   <thead>
                     <tr className="border-b border-border bg-secondary/50">
@@ -577,19 +809,46 @@ const UserDashboard = () => {
                                 📍 {t("map")}
                               </Button>
                             )}
+
+                            {/* Pay Now - service bookings awaiting payment */}
+                            {(b.status === "awaiting_payment" || b.status === "awaiting_final_payment") && !b.event && (
+                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white font-bold gap-1" onClick={() => openPaymentModal(b)}>
+                                <CreditCard className="h-3.5 w-3.5" />
+                                {b.status === "awaiting_final_payment" ? `Pay ₹${b.remainingAmount}` : b.paymentType === "advance" ? `Pay ₹${b.advanceAmount}` : "Pay Now"}
+                              </Button>
+                            )}
+
+                            {/* Rate - completed bookings */}
+                            {b.status === "completed" && (
+                              <Button size="sm" variant={b.rating?.score ? "default" : "outline"}
+                                className={`gap-1 ${b.rating?.score ? "bg-gradient-primary text-primary-foreground" : ""}`}
+                                onClick={() => openRatingModal(b)}>
+                                <Star className="h-3.5 w-3.5" />
+                                {b.rating?.score ? `${b.rating.score}/5` : "Rate"}
+                              </Button>
+                            )}
+
+                            {/* Invoice - completed bookings */}
+                            {b.status === "completed" && (
+                              <Button size="sm" variant="outline"
+                                className="gap-1 border-purple-500/40 text-purple-400 hover:bg-purple-500/10"
+                                onClick={() => downloadInvoice(b)}>
+                                <FileText className="h-3.5 w-3.5" /> Invoice
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                </div>
+                </div>{/* end hidden sm:block */}
               </div>
             )}
           </motion.div>
 
           {/* Stats */}
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 sm:mt-8 grid grid-cols-2 gap-2 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard title={t("total_bookings")} value={loading ? "…" : bookings.length} icon={<Ticket className="h-5 w-5" />} index={0} />
             <StatCard title={t("upcoming")} value={loading ? "…" : upcomingBookings.length} icon={<Calendar className="h-5 w-5" />} index={1} />
             <StatCard title={t("completed")} value={loading ? "…" : completedBookings.length} icon={<CheckCircle2 className="h-5 w-5" />} index={2} />
@@ -1013,6 +1272,78 @@ const UserDashboard = () => {
 
         </div>
       </section>
+
+      {/* Payment Modal */}
+      {showPaymentModal && paymentBooking && (
+        <Dialog open={showPaymentModal} onOpenChange={setShowPaymentModal}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Complete Payment</DialogTitle>
+            </DialogHeader>
+            <SimplePayment
+              amount={paymentBooking.status === "awaiting_final_payment" ? paymentBooking.remainingAmount : (paymentBooking.paymentType === "advance" ? paymentBooking.advanceAmount : paymentBooking.price)}
+              bookingId={paymentBooking._id}
+              bookingData={{
+                serviceName: paymentBooking.serviceName || paymentBooking.event?.title,
+                date: new Date(paymentBooking.datetime).toISOString().split("T")[0],
+                time: new Date(paymentBooking.datetime).toTimeString().slice(0, 5),
+                paymentType: paymentBooking.status === "awaiting_final_payment" ? "remaining" : paymentBooking.paymentType || "full",
+              }}
+              onSuccess={() => {
+                setShowPaymentModal(false);
+                setPaymentBooking(null);
+                const loadBookings = async () => {
+                  const res = await apiMyBookings(token);
+                  setBookings(res.bookings || []);
+                };
+                loadBookings();
+                toast.success("Payment successful!");
+              }}
+              onError={() => {}}
+              onClose={() => setShowPaymentModal(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Rating Modal */}
+      <Dialog open={ratingModal} onOpenChange={setRatingModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Star className="h-5 w-5 text-yellow-500" /> Rate Your Experience
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <p className="text-sm text-muted-foreground">{selectedBooking?.event?.title || selectedBooking?.serviceName}</p>
+            <div>
+              <p className="text-sm font-medium mb-2">Rating</p>
+              <div className="flex gap-2">
+                {[1,2,3,4,5].map(s => (
+                  <button key={s} onClick={() => setRatingScore(s)}
+                    className={`text-2xl transition-transform hover:scale-110 ${s <= ratingScore ? "opacity-100" : "opacity-30"}`}>
+                    ⭐
+                  </button>
+                ))}
+                <span className="ml-2 text-sm text-muted-foreground self-center">{ratingScore}/5</span>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-medium mb-2">Comment (optional)</p>
+              <Textarea placeholder="Share your experience..." value={ratingComment}
+                onChange={e => setRatingComment(e.target.value)} rows={3} />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setRatingModal(false)}>Cancel</Button>
+              <Button onClick={handleSubmitRating} disabled={submittingRating}
+                className="bg-gradient-primary text-primary-foreground">
+                {submittingRating ? "Submitting..." : "Submit Rating"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
     </CustomerLayout>
   );
 };

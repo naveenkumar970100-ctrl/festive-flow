@@ -94,7 +94,7 @@ const AdminOverview = () => {
 
   return (
     <AdminLayout>
-      <section className="p-8">
+      <section className="p-4 sm:p-6 lg:p-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-2">
             <span className="text-muted-foreground text-lg">Welcome back,</span>

@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import SimplePayment from "@/components/SimplePayment";
-import SeatSelection from "@/components/SeatSelection";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiGetEventById, apiCheckFavorite, apiAddFavorite, apiRemoveFavorite, apiValidatePromoCode } from "@/lib/api";
 import { API_URL } from "@/lib/config";
@@ -435,45 +434,65 @@ const CustomerEventDetail = () => {
                     </div>
                   )}
 
-                  {/* Seat Selection */}
+                  {/* Ticket Selection */}
                   {(event.eventType === "fullService" ||
                     !event.hasMultipleSessions ||
                     selectedSession ||
                     (event.sessions?.day?.enabled && !event.sessions?.night?.enabled) ||
                     (!event.sessions?.day?.enabled && event.sessions?.night?.enabled)) && (
-                    <div className="rounded-xl border border-primary/30 bg-primary/5 overflow-hidden">
-                      <div className="px-4 py-3 border-b border-primary/20 flex items-center gap-2">
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold flex items-center gap-2">
                         <Ticket className="h-4 w-4 text-primary" />
-                        <span className="font-semibold text-sm">Select Your Seats</span>
-                        {(event.eventType === "ticketed"
-                          ? Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0) > 0
-                          : fullServiceQty > 0) && (
-                          <span className="ml-auto text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                            {event.eventType === "ticketed"
-                              ? `${Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0)} selected`
-                              : `${fullServiceQty} selected`}
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-3">
-                        <SeatSelection
-                          eventType={event.eventType}
-                          tickets={event.hasMultipleSessions && selectedSession
+                        {event.eventType === "ticketed" ? "Select Tickets" : "Number of Tickets"}
+                      </p>
+                      {event.eventType === "ticketed" ? (
+                        (() => {
+                          const tickets = event.hasMultipleSessions && selectedSession
                             ? event.sessions?.[selectedSession]?.tickets
-                            : event.tickets}
-                          maxAttendees={event.maxAttendees}
-                          attendeesCount={event.attendeesCount}
-                          price={event.price}
-                          bookedSeats={event.bookedSeats || []}
-                          inline
-                          onConfirm={(sel) => {
-                            if (sel.selectedTickets) setSelectedTickets(sel.selectedTickets);
-                            if (sel.quantity !== undefined) setFullServiceQty(sel.quantity || 1);
-                            if (sel.seatNumbers) setSelectedSeatNumbers(sel.seatNumbers);
-                          }}
-                          onClose={() => {}}
-                        />
-                      </div>
+                            : event.tickets;
+                          if (!tickets?.length) return <p className="text-xs text-muted-foreground">No tickets available</p>;
+                          const tierStyle: Record<string, { emoji: string; bg: string; border: string; label: string; price: string; badge: string }> = {
+                            diamond: { emoji: "💎", bg: "bg-cyan-500/10", border: "border-cyan-500/40", label: "text-cyan-300 font-bold", price: "text-cyan-400", badge: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30" },
+                            gold:    { emoji: "🥇", bg: "bg-yellow-500/10", border: "border-yellow-500/40", label: "text-yellow-300 font-bold", price: "text-yellow-400", badge: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30" },
+                            silver:  { emoji: "🥈", bg: "bg-slate-400/10", border: "border-slate-400/40", label: "text-slate-300 font-bold", price: "text-slate-300", badge: "bg-slate-400/20 text-slate-300 border-slate-400/30" },
+                          };
+                          return tickets.map((t: any) => {
+                            const remaining = (t.available || 0) - (t.sold || 0);
+                            const qty = selectedTickets[t.type] || 0;
+                            const s = tierStyle[t.type] || { emoji: "🎫", bg: "bg-primary/10", border: "border-primary/30", label: "text-primary font-bold", price: "text-primary", badge: "bg-primary/20 text-primary border-primary/30" };
+                            return (
+                              <div key={t.type} className={`flex items-center justify-between p-3 rounded-xl border-2 ${s.border} ${s.bg} transition-all ${qty > 0 ? "ring-1 ring-offset-1 ring-offset-background " + s.border : ""}`}>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xl">{s.emoji}</span>
+                                  <div>
+                                    <span className={`text-sm capitalize ${s.label}`}>{t.type}</span>
+                                    <div className="flex items-center gap-2 mt-0.5">
+                                      <span className={`text-sm font-bold ${s.price}`}>₹{t.price}</span>
+                                      {remaining <= 0
+                                        ? <span className="text-xs text-red-400 font-semibold">Sold Out</span>
+                                        : <span className={`text-xs px-1.5 py-0.5 rounded-full border ${s.badge}`}>{remaining} left</span>}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button disabled={qty === 0} onClick={() => setSelectedTickets(p => ({ ...p, [t.type]: Math.max(0, (p[t.type] || 0) - 1) }))}
+                                    className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/80 font-bold disabled:opacity-40 transition-colors">−</button>
+                                  <span className={`w-6 text-center font-bold text-sm ${qty > 0 ? s.price : ""}`}>{qty}</span>
+                                  <button disabled={remaining <= 0 || qty >= remaining} onClick={() => setSelectedTickets(p => ({ ...p, [t.type]: (p[t.type] || 0) + 1 }))}
+                                    className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/80 font-bold disabled:opacity-40 transition-colors">+</button>
+                                </div>
+                              </div>
+                            );
+                          });
+                        })()
+                      ) : (
+                        <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-secondary/30">
+                          <button onClick={() => setFullServiceQty(q => Math.max(1, q - 1))} className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">−</button>
+                          <span className="w-10 text-center font-semibold text-lg">{fullServiceQty}</span>
+                          <button onClick={() => setFullServiceQty(q => q + 1)} className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">+</button>
+                          <span className="text-xs text-muted-foreground ml-1">× ₹{event.price} each</span>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -557,7 +576,7 @@ const CustomerEventDetail = () => {
                     <Check className="mr-2 h-5 w-5" />
                     {(event.eventType === "ticketed" && Object.values(selectedTickets).reduce((s: number, q: any) => s + q, 0) === 0) ||
                      (event.eventType === "fullService" && fullServiceQty === 0)
-                      ? "Select Seats to Continue"
+                      ? "Select Tickets to Continue"
                       : `Confirm Booking — ₹${getFinalPrice().toFixed(0)}`}
                   </Button>
                 </div>

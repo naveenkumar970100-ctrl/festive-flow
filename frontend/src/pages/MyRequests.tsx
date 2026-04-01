@@ -136,7 +136,21 @@ const MyRequests = () => {
     // Calculate subtotal from ticket lines + addons
     const addOnTotal = addOns.reduce((s, a) => s + Number(a.price), 0);
     const discount = b.promoCode?.discountAmount || 0;
-    const total = b.price;
+
+    // Calculate actual amount paid (handle advance payment scenarios)
+    let total = b.price;
+    let paidNote = "";
+    if (b.paymentType === "advance") {
+      if (b.isRemainingPaid) {
+        total = b.price; // fully paid
+        paidNote = `Full payment (Advance ₹${b.advanceAmount} + Remaining ₹${b.remainingAmount})`;
+      } else if (b.isAdvancePaid) {
+        total = b.advanceAmount || b.price; // only advance paid
+        paidNote = `Advance payment only (Remaining ₹${b.remainingAmount} due)`;
+      } else {
+        total = b.price;
+      }
+    }
 
     // For base-only (non-ticketed), derive base price
     const basePrice = total + discount - addOnTotal;
@@ -265,6 +279,7 @@ const MyRequests = () => {
       <div><div class="label">Payment Status</div><div class="value" style="color:#10b981;">✓ Paid</div></div>
       <div><div class="label">Amount Paid</div><div class="value" style="color:#7c3aed;font-size:16px;font-weight:800;">₹${total.toFixed(2)}</div></div>
     </div>
+    ${paidNote ? `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 16px;margin-top:12px;font-size:12px;color:#92400e;">ℹ️ ${paidNote}</div>` : ""}
 
     ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
   </div>
@@ -372,57 +387,19 @@ const MyRequests = () => {
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex gap-2 flex-wrap">
-                            {/* Rating Button - For completed bookings */}
-                            {b.status === "completed" && (
-                              <Button
-                                size="sm"
-                                variant={b.rating?.score ? "default" : "outline"}
-                                onClick={() => openRatingModal(b)}
-                                className={b.rating?.score ? "bg-gradient-primary text-primary-foreground" : ""}
-                              >
-                                {b.rating?.score ? (
-                                  <>⭐ {b.rating.score}/5</>
-                                ) : (
-                                  <>⭐ Rate</>
-                                )}
-                              </Button>
-                            )}
-
-                            {/* Invoice Download - For completed bookings (events & services) */}
-                            {b.status === "completed" && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => downloadInvoice(b)}
-                                className="gap-1 border-purple-500/40 text-purple-400 hover:bg-purple-500/10"
-                              >
-                                <FileText className="h-3.5 w-3.5" /> Invoice
-                              </Button>
-                            )}
-
-                            {/* Pay Button - For approved bookings awaiting payment (Full or Advance) */}
+                          <div className="flex gap-1.5 flex-wrap items-center">
+                            {/* Pay Now */}
                             {b.status === "awaiting_payment" && (
-                              <Button
-                                size="sm"
-                                variant="default"
-                                className="bg-green-600 hover:bg-green-700 text-white font-bold"
-                                onClick={() => openPaymentModal(b)}
-                              >
-                                <CreditCard className="h-4 w-4 mr-2" /> 
-                                {b.paymentType === "advance" ? `Pay Advance (₹${b.advanceAmount})` : "Pay Now"}
+                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white font-bold gap-1" onClick={() => openPaymentModal(b)}>
+                                <CreditCard className="h-3.5 w-3.5" />
+                                {b.paymentType === "advance" ? `Pay ₹${b.advanceAmount}` : "Pay Now"}
                               </Button>
                             )}
 
-                            {/* Pay Remaining Button - For completed services awaiting final payment */}
+                            {/* Pay Remaining */}
                             {b.status === "awaiting_final_payment" && (
-                              <Button
-                                size="sm"
-                                variant="default"
-                                className="bg-purple-600 hover:bg-purple-700 text-white font-bold"
-                                onClick={() => openPaymentModal(b)}
-                              >
-                                <CreditCard className="h-4 w-4 mr-2" /> Pay Remaining (₹{b.remainingAmount})
+                              <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white font-bold gap-1" onClick={() => openPaymentModal(b)}>
+                                <CreditCard className="h-3.5 w-3.5" /> Pay ₹{b.remainingAmount}
                               </Button>
                             )}
 
@@ -718,7 +695,28 @@ const MyRequests = () => {
                                   }
                                 }}
                               >
-                                📥 Download Ticket
+                                🎫 Ticket
+                              </Button>
+                            )}
+
+                            {/* Invoice — events: confirmed/paid/completed | services: completed only */}
+                            {((b.event && (b.status === "confirmed" || b.status === "paid" || b.status === "completed")) ||
+                              (!b.event && b.status === "completed")) && (
+                              <Button size="sm" variant="outline"
+                                className="gap-1 border-purple-500/40 text-purple-400 hover:bg-purple-500/10"
+                                onClick={() => downloadInvoice(b)}>
+                                <FileText className="h-3.5 w-3.5" /> Invoice
+                              </Button>
+                            )}
+
+                            {/* Rate — events: confirmed/paid/completed | services: completed only */}
+                            {((b.event && (b.status === "confirmed" || b.status === "paid" || b.status === "completed")) ||
+                              (!b.event && b.status === "completed")) && (
+                              <Button size="sm"
+                                variant={b.rating?.score ? "default" : "outline"}
+                                className={`gap-1 ${b.rating?.score ? "bg-gradient-primary text-primary-foreground" : "border-yellow-500/40 text-yellow-500 hover:bg-yellow-500/10"}`}
+                                onClick={() => openRatingModal(b)}>
+                                ⭐ {b.rating?.score ? `${b.rating.score}/5` : "Rate"}
                               </Button>
                             )}
 

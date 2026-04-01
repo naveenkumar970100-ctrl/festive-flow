@@ -381,7 +381,26 @@ const MerchantEvents = () => {
                   )}
 
                   <div className="mt-2 flex items-center justify-between">
-                    <span className="text-sm font-semibold text-primary">₹{ev.price}</span>
+                    <span className="text-sm font-semibold text-primary">
+                      {ev.eventType === "ticketed"
+                        ? (() => {
+                            const allPrices: number[] = [];
+                            if (ev.hasMultipleSessions && ev.sessions) {
+                              ["day", "night"].forEach((s) => {
+                                if (ev.sessions[s]?.enabled && ev.sessions[s]?.tickets) {
+                                  ev.sessions[s].tickets.forEach((t: any) => { if (t.price > 0) allPrices.push(t.price); });
+                                }
+                              });
+                            } else {
+                              (ev.tickets || []).forEach((t: any) => { if (t.price > 0) allPrices.push(t.price); });
+                            }
+                            if (allPrices.length === 0) return "Free";
+                            const min = Math.min(...allPrices);
+                            const max = Math.max(...allPrices);
+                            return min === max ? `₹${min}` : `₹${min} – ₹${max}`;
+                          })()
+                        : `₹${ev.price}`}
+                    </span>
                     <span className={`rounded-full px-2 py-1 text-xs font-semibold capitalize ${ev.status === "upcoming" ? "bg-blue-500/15 text-blue-400" :
                       ev.status === "ongoing" ? "bg-green-500/15 text-green-400" :
                         "bg-gray-500/15 text-gray-400"

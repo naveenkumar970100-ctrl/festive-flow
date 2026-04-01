@@ -250,8 +250,8 @@ const MerchantDashboard = () => {
 
   return (
     <MerchantLayout>
-      <section className="p-8">
-        <div className="container mx-auto px-4">
+      <section className="p-4 sm:p-6 lg:p-8">
+        <div className="w-full">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
               <div className="mb-2">

@@ -25,7 +25,8 @@ const CustomerServiceDetail = () => {
   // Booking form state
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
+  const [selectedAddOns, setSelectedAddOns] = useState<Record<string, number>>({});
+  const [guestCount, setGuestCount] = useState(1);
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerLocation, setCustomerLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
@@ -49,7 +50,7 @@ const CustomerServiceDetail = () => {
         if (pending && pending.serviceId === id) {
           setDate(pending.date || "");
           setTime(pending.time || "");
-          setSelectedAddOns(pending.selectedAddOns || []);
+          setSelectedAddOns(pending.selectedAddOns || {});
           setCustomerAddress(pending.customerAddress || "");
           setCustomerLocation(pending.customerLocation || null);
           setPromoCode(pending.promoCode || "");
@@ -79,8 +80,7 @@ const CustomerServiceDetail = () => {
   const getFinalPrice = () => {
     if (!service) return 0;
     const addOnTotal = (service.addOns || [])
-      .filter((a: any) => selectedAddOns.includes(a.name))
-      .reduce((sum: number, a: any) => sum + Number(a.price), 0);
+      .reduce((sum: number, a: any) => sum + (Number(a.price) * (selectedAddOns[a.name] || 0)), 0);
     const base = service.price + addOnTotal;
     if (!appliedPromo) return base;
     const discount = appliedPromo.discountType === "percentage"
@@ -105,8 +105,7 @@ const CustomerServiceDetail = () => {
       
       if (!service) return;
       const addOnTotal = (service.addOns || [])
-        .filter((a: any) => selectedAddOns.includes(a.name))
-        .reduce((sum: number, a: any) => sum + Number(a.price), 0);
+        .reduce((sum: number, a: any) => sum + (Number(a.price) * (selectedAddOns[a.name] || 0)), 0);
       const basePrice = service.price + addOnTotal;
 
       const data = await apiValidatePromoCode(code.toUpperCase(), basePrice, undefined, service?._id, token || undefined);
@@ -150,8 +149,9 @@ const CustomerServiceDetail = () => {
           date,
           time,
           addOns: (service.addOns || [])
-            .filter((a: any) => selectedAddOns.includes(a.name))
-            .map((a: any) => ({ name: a.name, price: a.price })),
+            .filter((a: any) => (selectedAddOns[a.name] || 0) > 0)
+            .map((a: any) => ({ name: a.name, price: a.price, quantity: selectedAddOns[a.name] || 1 })),
+          guestCount,
           promoCode: appliedPromo,
           customerLocation: { address: customerAddress, latitude: customerLocation.lat, longitude: customerLocation.lng }
         })
@@ -345,29 +345,50 @@ const CustomerServiceDetail = () => {
                   <div className="border-t border-border pt-6">
                     <p className="text-sm font-semibold mb-3">Optional Add-ons</p>
                     <div className="space-y-2">
-                      {service.addOns.map((addon: any) => (
-                        <label
-                          key={addon.name}
-                          className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors ${
-                            selectedAddOns.includes(addon.name)
-                              ? "border-primary bg-primary/10"
-                              : "border-border bg-card hover:bg-secondary"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <input
-                              type="checkbox"
-                              checked={selectedAddOns.includes(addon.name)}
-                              onChange={e => setSelectedAddOns(prev =>
-                                e.target.checked ? [...prev, addon.name] : prev.filter(n => n !== addon.name)
-                              )}
-                              className="rounded accent-primary"
-                            />
-                            <span className="text-sm font-medium">{addon.name}</span>
+                      {service.addOns.map((addon: any) => {
+                        const qty = selectedAddOns[addon.name] || 0;
+                        const maxQty = addon.maxQuantity || 1;
+                        return (
+                          <div key={addon.name}
+                            className={`flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 transition-all ${
+                              qty > 0 ? "border-primary bg-primary/10" : "border-border bg-card"
+                            }`}>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium">{addon.name}</p>
+                              <p className="text-xs text-primary font-semibold">+₹{addon.price} {maxQty > 1 ? `per guest (max ${maxQty})` : "per guest"}</p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button disabled={qty === 0}
+                                onClick={() => setSelectedAddOns(p => { const n = {...p}; if (n[addon.name] > 1) n[addon.name]--; else delete n[addon.name]; return n; })}
+                                className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/80 font-bold disabled:opacity-40 transition-colors text-sm">−</button>
+                              <div className="text-center w-16">
+                                <span className={`font-bold text-sm ${qty > 0 ? "text-primary" : "text-muted-foreground"}`}>{qty}</span>
+                                <p className="text-[10px] text-muted-foreground leading-none">guests</p>
+                              </div>
+                              <button disabled={qty >= maxQty}
+                                onClick={() => setSelectedAddOns(p => ({ ...p, [addon.name]: (p[addon.name] || 0) + 1 }))}
+                                className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/80 font-bold disabled:opacity-40 transition-colors text-sm">+</button>
+                            </div>
                           </div>
-                          <span className="text-sm font-semibold text-primary">+₹{addon.price}</span>
-                        </label>
-                      ))}
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Guest Count */}
+                {service.allowGuests && (
+                  <div className="border-t border-border pt-6">
+                    <p className="text-sm font-semibold mb-3 flex items-center gap-2">
+                      👥 Number of Guests
+                    </p>
+                    <div className="flex items-center gap-3 p-3 rounded-xl border border-border bg-secondary/30">
+                      <button onClick={() => setGuestCount(g => Math.max(1, g - 1))}
+                        className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">−</button>
+                      <span className="w-12 text-center font-bold text-lg">{guestCount}</span>
+                      <button onClick={() => setGuestCount(g => Math.min(service.maxGuests || 100, g + 1))}
+                        className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">+</button>
+                      <span className="text-xs text-muted-foreground ml-1">guests (max {service.maxGuests || 100})</span>
                     </div>
                   </div>
                 )}
@@ -439,12 +460,14 @@ const CustomerServiceDetail = () => {
                       <span className="text-sm text-muted-foreground">Base price</span>
                       <span className="text-sm font-medium">₹{service.price}</span>
                     </div>
-                    {selectedAddOns.length > 0 && (
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-muted-foreground">Add-ons</span>
-                        <span className="text-sm font-medium">
-                          +₹{(service.addOns || []).filter((a: any) => selectedAddOns.includes(a.name)).reduce((s: number, a: any) => s + Number(a.price), 0)}
-                        </span>
+                    {Object.keys(selectedAddOns).length > 0 && (
+                      <div className="space-y-1 mb-2">
+                        {(service.addOns || []).filter((a: any) => (selectedAddOns[a.name] || 0) > 0).map((a: any) => (
+                          <div key={a.name} className="flex items-center justify-between">
+                            <span className="text-xs text-muted-foreground">{a.name} × {selectedAddOns[a.name]} guests</span>
+                            <span className="text-xs font-medium">+₹{Number(a.price) * selectedAddOns[a.name]}</span>
+                          </div>
+                        ))}
                       </div>
                     )}
                     {appliedPromo && (
@@ -485,8 +508,8 @@ const CustomerServiceDetail = () => {
                 serviceId: service._id,
                 date, time,
                 addOns: (service.addOns || [])
-                  .filter((a: any) => selectedAddOns.includes(a.name))
-                  .map((a: any) => ({ name: a.name, price: a.price })),
+                  .filter((a: any) => (selectedAddOns[a.name] || 0) > 0)
+                  .map((a: any) => ({ name: a.name, price: a.price, quantity: selectedAddOns[a.name] || 1 })),
                 promoCode: appliedPromo,
                 customerLocation: customerLocation
                   ? { address: customerAddress, lat: customerLocation.lat, lng: customerLocation.lng }

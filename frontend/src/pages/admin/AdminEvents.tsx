@@ -62,16 +62,16 @@ const AdminEvents = () => {
             No events available.
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch">
             {events.map((ev) => (
               <motion.div
                 key={ev._id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="group rounded-xl border border-border bg-card overflow-hidden hover-lift"
+                className="group rounded-xl border border-border bg-card overflow-hidden hover-lift flex flex-col h-full"
               >
-                {/* Image */}
-                <div className="relative h-48 overflow-hidden bg-secondary">
+                {/* Image - fixed height */}
+                <div className="relative h-44 flex-shrink-0 overflow-hidden bg-secondary">
                   {imgSrc(ev.image) ? (
                     <img src={imgSrc(ev.image)} alt={ev.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   ) : (
@@ -90,42 +90,79 @@ const AdminEvents = () => {
                   </div>
                 </div>
 
-                {/* Info */}
-                <div className="p-4 flex flex-col gap-1 flex-1">
-                  <h3 className="font-display font-semibold text-lg">{ev.title}</h3>
-                  
-                  {/* Available Tickets - Show above location */}
-                  {ev.eventType === "ticketed" && ev.tickets && ev.tickets.length > 0 && (
-                    <div className="mt-2 space-y-1 border-b border-border pb-2">
-                      <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                        <Ticket className="h-3 w-3" /> Available Tickets:
-                      </p>
-                      {ev.tickets.map((ticket: any) => {
-                        const remaining = (ticket.available || 0) - (ticket.sold || 0);
-                        const isSoldOut = remaining <= 0;
-                        return (
-                          <div key={ticket.type} className="flex items-center justify-between text-xs">
-                            <span className="capitalize text-muted-foreground">{ticket.type}:</span>
-                            <span className={isSoldOut ? "text-red-500 font-semibold" : "text-green-500 font-semibold"}>
-                              {isSoldOut ? "Sold Out" : `${remaining} left`}
-                            </span>
+                {/* Info - flex-grow so all cards stretch to same height */}
+                <div className="p-4 flex flex-col flex-1">
+                  <h3 className="font-display font-semibold text-base leading-tight">{ev.title}</h3>
+
+                  {/* Available Tickets - fixed height scrollable area */}
+                  {ev.eventType === "ticketed" && (
+                    (() => {
+                      const allTickets = ev.hasMultipleSessions
+                        ? [
+                            ...(ev.sessions?.day?.tickets || []),
+                            ...(ev.sessions?.night?.tickets || []),
+                          ]
+                        : (ev.tickets || []);
+
+                      if (allTickets.length === 0) return null;
+
+                      return (
+                        <div className="mt-2 border-b border-border pb-2">
+                          <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1 mb-1">
+                            <Ticket className="h-3 w-3" /> Available Tickets:
+                          </p>
+                          <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                            {allTickets.map((ticket: any, idx: number) => {
+                              const remaining = (ticket.available || 0) - (ticket.sold || 0);
+                              const isSoldOut = remaining <= 0;
+                              return (
+                                <div key={`${ticket.type}-${idx}`} className="flex items-center justify-between text-xs">
+                                  <span className="capitalize text-muted-foreground">{ticket.type}:</span>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-primary font-semibold">₹{ticket.price}</span>
+                                    <span className={isSoldOut ? "text-red-500 font-semibold" : "text-green-500 font-semibold"}>
+                                      {isSoldOut ? "Sold Out" : `${remaining} left`}
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
-                        );
-                      })}
-                    </div>
+                        </div>
+                      );
+                    })()
                   )}
-                  
-                  <p className="text-xs text-muted-foreground">{ev.location}</p>
-                  <p className="text-xs text-muted-foreground">{new Date(ev.datetime).toLocaleString()}</p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <span className="text-sm font-semibold text-primary">₹{ev.price}</span>
-                    <span className={`rounded-full px-2 py-1 text-xs font-semibold capitalize ${
-                      ev.status === "upcoming" ? "bg-blue-500/15 text-blue-400" :
-                      ev.status === "ongoing" ? "bg-green-500/15 text-green-400" :
-                      "bg-gray-500/15 text-gray-400"
-                    }`}>
-                      {ev.status}
-                    </span>
+
+                  {/* Spacer pushes footer to bottom */}
+                  <div className="flex-1 flex flex-col justify-end mt-2 gap-0.5">
+                    <p className="text-xs text-muted-foreground truncate">{ev.location}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(ev.datetime).toLocaleString()}</p>
+                    <div className="mt-2 flex items-center justify-between">
+                      <span className="text-sm font-semibold text-primary">
+                        {ev.eventType === "ticketed"
+                          ? (() => {
+                              const allTickets = ev.hasMultipleSessions
+                                ? [
+                                    ...(ev.sessions?.day?.tickets || []),
+                                    ...(ev.sessions?.night?.tickets || []),
+                                  ]
+                                : (ev.tickets || []);
+                              const prices = allTickets.map((t: any) => t.price).filter((p: number) => p > 0);
+                              if (prices.length === 0) return "Free";
+                              const min = Math.min(...prices);
+                              const max = Math.max(...prices);
+                              return min === max ? `₹${min}` : `₹${min} – ₹${max}`;
+                            })()
+                          : `₹${ev.price}`}
+                      </span>
+                      <span className={`rounded-full px-2 py-1 text-xs font-semibold capitalize ${
+                        ev.status === "upcoming" ? "bg-blue-500/15 text-blue-400" :
+                        ev.status === "ongoing" ? "bg-green-500/15 text-green-400" :
+                        "bg-gray-500/15 text-gray-400"
+                      }`}>
+                        {ev.status}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </motion.div>

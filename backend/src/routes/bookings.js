@@ -210,6 +210,7 @@ router.post("/", verifyToken, async (req, res) => {
       } : {},
       // Add-ons selected by customer
       addOns: Array.isArray(req.body.addOns) ? req.body.addOns : [],
+      guestCount: Number(req.body.guestCount) || 0,
       // Seat numbers selected by customer
       selectedSeatNumbers: Array.isArray(req.body.seatNumbers) ? req.body.seatNumbers : []
     });
