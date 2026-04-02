@@ -315,6 +315,46 @@ router.post("/", verifyToken, async (req, res) => {
       }
     }
 
+    // Create Transaction record for event bookings (payment is immediate)
+    if (!isService && merchantToNotify && Number(price) > 0) {
+      try {
+        const Transaction = (await import("../models/Transaction.js")).default;
+        const Settings = (await import("../models/Settings.js")).default;
+
+        // Get commission rate from settings (default 10%)
+        const commissionSetting = await Settings.findOne({ key: "commissionRate" });
+        const commissionRate = commissionSetting ? Number(commissionSetting.value) : 10;
+        const commissionAmount = Math.round((Number(price) * commissionRate) / 100);
+        const merchantEarning = Number(price) - commissionAmount;
+
+        // Merchant earning transaction
+        await Transaction.create({
+          merchant: merchantToNotify._id,
+          booking: booking._id,
+          type: "earning",
+          amount: merchantEarning,
+          description: `Event booking payment: ${eventName || serviceName} (after ${commissionRate}% commission)`,
+          status: "completed",
+          relatedId: payId,
+          metadata: { bookingId: booking._id, eventName: eventName || serviceName, grossAmount: Number(price), commissionRate, commissionAmount }
+        });
+
+        // Commission deduction transaction
+        await Transaction.create({
+          merchant: merchantToNotify._id,
+          booking: booking._id,
+          type: "commission_deduction",
+          amount: commissionAmount,
+          description: `Platform commission (${commissionRate}%) for: ${eventName || serviceName}`,
+          status: "completed",
+          relatedId: payId,
+          metadata: { bookingId: booking._id, commissionRate, grossAmount: Number(price) }
+        });
+      } catch (txErr) {
+        console.error("Failed to create transaction records:", txErr.message);
+      }
+    }
+
     // Determine notification message based on whether it's an event or service
     const customerMessage = isService 
       ? `Your booking request for ${serviceName || eventName} has been submitted for merchant approval.`
@@ -1176,9 +1216,9 @@ router.patch("/:id/rate", verifyToken, async (req, res) => {
       return res.status(403).json({ error: "Not authorized to rate this booking" });
     }
     
-    // Check if booking is completed
-    if (booking.status !== "completed") {
-      return res.status(400).json({ error: "Can only rate completed bookings" });
+    // Check if booking is confirmed, paid, or completed
+    if (!["confirmed", "paid", "completed"].includes(booking.status)) {
+      return res.status(400).json({ error: "Can only rate confirmed or completed bookings" });
     }
     
     // Update booking with rating
@@ -1199,6 +1239,38 @@ router.patch("/:id/rate", verifyToken, async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ error: "Failed to submit rating" });
+  }
+});
+
+// Public: get all reviews (rated bookings) for events and services
+router.get("/reviews/public", async (req, res) => {
+  try {
+    const bookings = await Booking.find({
+      "rating.score": { $gte: 1 }
+    })
+      .populate("customer", "name")
+      .populate("event", "title category image")
+      .populate("service", "name category image")
+      .sort({ "rating.ratedAt": -1 })
+      .limit(100);
+
+    const reviews = bookings
+      .filter(b => b.rating && b.rating.score >= 1)
+      .map(b => ({
+        _id: b._id,
+        score: b.rating?.score,
+        comment: b.rating?.comment,
+        ratedAt: b.rating?.ratedAt,
+        customerName: b.customer?.name || "Customer",
+        type: b.event ? "event" : "service",
+        title: b.event?.title || b.serviceName || b.service?.name || "—",
+        category: b.event?.category || b.service?.category || "",
+        image: b.event?.image || b.service?.image || "",
+      }));
+
+    res.json({ reviews });
+  } catch (e) {
+    res.status(500).json({ error: e.message || "Failed to fetch reviews" });
   }
 });
 

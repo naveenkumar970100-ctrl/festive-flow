@@ -130,6 +130,12 @@ export async function apiSubmitRating(bookingId: string, score: number, comment:
   return res.json();
 }
 
+export async function apiGetPublicReviews() {
+  const res = await fetch(`${API_URL}/api/bookings/reviews/public`);
+  if (!res.ok) throw new Error("Failed to fetch reviews");
+  return res.json();
+}
+
 export async function apiAssignedBookings(token: string) {
   const res = await fetch(`${API_URL}/api/bookings/assigned`, {
     headers: { Authorization: `Bearer ${token}` }

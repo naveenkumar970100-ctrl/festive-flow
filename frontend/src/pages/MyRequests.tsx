@@ -388,29 +388,22 @@ const MyRequests = () => {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex gap-1.5 flex-wrap items-center">
-                            {/* Pay Now */}
-                            {b.status === "awaiting_payment" && (
-                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white font-bold gap-1" onClick={() => openPaymentModal(b)}>
-                                <CreditCard className="h-3.5 w-3.5" />
-                                {b.paymentType === "advance" ? `Pay ₹${b.advanceAmount}` : "Pay Now"}
+                            {/* 1. Invoice */}
+                            {((b.event && (b.status === "confirmed" || b.status === "paid" || b.status === "completed")) ||
+                              (!b.event && b.status === "completed")) && (
+                              <Button size="sm" variant="outline"
+                                className="gap-1 border-purple-500/40 text-purple-400 hover:bg-purple-500/10"
+                                onClick={() => downloadInvoice(b)}>
+                                <FileText className="h-3.5 w-3.5" /> Invoice
                               </Button>
                             )}
 
-                            {/* Pay Remaining */}
-                            {b.status === "awaiting_final_payment" && (
-                              <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white font-bold gap-1" onClick={() => openPaymentModal(b)}>
-                                <CreditCard className="h-3.5 w-3.5" /> Pay ₹{b.remainingAmount}
-                              </Button>
-                            )}
-
-                            {/* Download Ticket Button - Only for confirmed/approved bookings for Events */}
+                            {/* 2. Ticket */}
                             {(b.status === "paid" || b.status === "confirmed" || b.status === "completed") && b.ticketId && b.event && (
-                              <Button
-                                size="sm"
-                                variant="outline"
+                              <Button size="sm" variant="outline"
+                                className="gap-1 border-primary/40 text-primary hover:bg-primary/10"
                                 onClick={async () => {
                                   try {
-                                    // Generate HTML ticket with event image
                                    const eventImage = b.event?.image ?
                                       (b.event.image.startsWith('http') ? b.event.image: `${API_URL}${b.event.image}`) :
                                       '';
@@ -699,17 +692,7 @@ const MyRequests = () => {
                               </Button>
                             )}
 
-                            {/* Invoice — events: confirmed/paid/completed | services: completed only */}
-                            {((b.event && (b.status === "confirmed" || b.status === "paid" || b.status === "completed")) ||
-                              (!b.event && b.status === "completed")) && (
-                              <Button size="sm" variant="outline"
-                                className="gap-1 border-purple-500/40 text-purple-400 hover:bg-purple-500/10"
-                                onClick={() => downloadInvoice(b)}>
-                                <FileText className="h-3.5 w-3.5" /> Invoice
-                              </Button>
-                            )}
-
-                            {/* Rate — events: confirmed/paid/completed | services: completed only */}
+                            {/* 3. Rate — events: confirmed/paid/completed | services: completed only */}
                             {((b.event && (b.status === "confirmed" || b.status === "paid" || b.status === "completed")) ||
                               (!b.event && b.status === "completed")) && (
                               <Button size="sm"
@@ -720,17 +703,26 @@ const MyRequests = () => {
                               </Button>
                             )}
 
-                            {/* View Location Button - For event bookings */}
+                            {/* 4. Map */}
                             {b.event?.location && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                 const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.event.location)}`;
-                                  window.open(mapsUrl, '_blank');
-                                }}
-                              >
-                                📍 View Location
+                              <Button size="sm" variant="ghost"
+                                onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.event.location)}`, '_blank')}>
+                                📍 Map
+                              </Button>
+                            )}
+
+                            {/* 5. Pay Now */}
+                            {b.status === "awaiting_payment" && (
+                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white font-bold gap-1" onClick={() => openPaymentModal(b)}>
+                                <CreditCard className="h-3.5 w-3.5" />
+                                {b.paymentType === "advance" ? `Pay ₹${b.advanceAmount}` : "Pay Now"}
+                              </Button>
+                            )}
+
+                            {/* 6. Pay Remaining */}
+                            {b.status === "awaiting_final_payment" && (
+                              <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white font-bold gap-1" onClick={() => openPaymentModal(b)}>
+                                <CreditCard className="h-3.5 w-3.5" /> Pay ₹{b.remainingAmount}
                               </Button>
                             )}
                           </div>

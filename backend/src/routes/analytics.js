@@ -32,8 +32,11 @@ router.get("/events", verifyToken, async (req, res) => {
     // Get all bookings for these events
     const bookings = await Booking.find({
       event: { $in: eventIds },
-      status: "completed",
-      paymentStatus: "paid"
+      $or: [
+        { status: "completed", paymentStatus: "paid" },
+        { status: "confirmed", paymentStatus: "paid" },
+        { status: "paid", paymentStatus: "paid" }
+      ]
     }).lean();
 
 

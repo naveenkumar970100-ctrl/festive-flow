@@ -26,7 +26,6 @@ const CustomerServiceDetail = () => {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [selectedAddOns, setSelectedAddOns] = useState<Record<string, number>>({});
-  const [guestCount, setGuestCount] = useState(1);
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerLocation, setCustomerLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
@@ -151,7 +150,6 @@ const CustomerServiceDetail = () => {
           addOns: (service.addOns || [])
             .filter((a: any) => (selectedAddOns[a.name] || 0) > 0)
             .map((a: any) => ({ name: a.name, price: a.price, quantity: selectedAddOns[a.name] || 1 })),
-          guestCount,
           promoCode: appliedPromo,
           customerLocation: { address: customerAddress, latitude: customerLocation.lat, longitude: customerLocation.lng }
         })
@@ -346,8 +344,31 @@ const CustomerServiceDetail = () => {
                     <p className="text-sm font-semibold mb-3">Optional Add-ons</p>
                     <div className="space-y-2">
                       {service.addOns.map((addon: any) => {
-                        const qty = selectedAddOns[addon.name] || 0;
+                        const minQty = addon.minQuantity || 1;
                         const maxQty = addon.maxQuantity || 1;
+                        const label = addon.guestLabel || "guests";
+                        const qty = selectedAddOns[addon.name] || 0;
+
+                        // No guest count — simple toggle (checkbox style)
+                        if (!addon.showGuestCount) {
+                          return (
+                            <div key={addon.name}
+                              onClick={() => setSelectedAddOns(p => { const n = {...p}; if (n[addon.name]) delete n[addon.name]; else n[addon.name] = 1; return n; })}
+                              className={`flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 cursor-pointer transition-all ${
+                                qty > 0 ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary"
+                              }`}>
+                              <div className="flex items-center gap-3">
+                                <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 ${qty > 0 ? "border-primary bg-primary" : "border-muted-foreground"}`}>
+                                  {qty > 0 && <span className="text-white text-[10px] font-bold">✓</span>}
+                                </div>
+                                <span className="text-sm font-medium">{addon.name}</span>
+                              </div>
+                              <span className="text-sm font-semibold text-primary">+₹{addon.price}</span>
+                            </div>
+                          );
+                        }
+
+                        // Guest count enabled — show stepper
                         return (
                           <div key={addon.name}
                             className={`flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 transition-all ${
@@ -355,40 +376,23 @@ const CustomerServiceDetail = () => {
                             }`}>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium">{addon.name}</p>
-                              <p className="text-xs text-primary font-semibold">+₹{addon.price} {maxQty > 1 ? `per guest (max ${maxQty})` : "per guest"}</p>
+                              <p className="text-xs text-primary font-semibold">₹{addon.price} per {label}</p>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <button disabled={qty === 0}
-                                onClick={() => setSelectedAddOns(p => { const n = {...p}; if (n[addon.name] > 1) n[addon.name]--; else delete n[addon.name]; return n; })}
+                              <button disabled={qty <= 0}
+                                onClick={() => setSelectedAddOns(p => { const n = {...p}; if ((n[addon.name] || 0) > 1) n[addon.name]--; else delete n[addon.name]; return n; })}
                                 className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/80 font-bold disabled:opacity-40 transition-colors text-sm">−</button>
                               <div className="text-center w-16">
-                                <span className={`font-bold text-sm ${qty > 0 ? "text-primary" : "text-muted-foreground"}`}>{qty}</span>
-                                <p className="text-[10px] text-muted-foreground leading-none">guests</p>
+                                <span className={`font-bold text-sm ${qty > 0 ? "text-primary" : "text-muted-foreground"}`}>{qty || 0}</span>
+                                <p className="text-[10px] text-muted-foreground leading-none">{label}</p>
                               </div>
-                              <button disabled={qty >= maxQty}
+                              <button
                                 onClick={() => setSelectedAddOns(p => ({ ...p, [addon.name]: (p[addon.name] || 0) + 1 }))}
-                                className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/80 font-bold disabled:opacity-40 transition-colors text-sm">+</button>
+                                className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/80 font-bold transition-colors text-sm">+</button>
                             </div>
                           </div>
                         );
                       })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Guest Count */}
-                {service.allowGuests && (
-                  <div className="border-t border-border pt-6">
-                    <p className="text-sm font-semibold mb-3 flex items-center gap-2">
-                      👥 Number of Guests
-                    </p>
-                    <div className="flex items-center gap-3 p-3 rounded-xl border border-border bg-secondary/30">
-                      <button onClick={() => setGuestCount(g => Math.max(1, g - 1))}
-                        className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">−</button>
-                      <span className="w-12 text-center font-bold text-lg">{guestCount}</span>
-                      <button onClick={() => setGuestCount(g => Math.min(service.maxGuests || 100, g + 1))}
-                        className="w-9 h-9 rounded-lg bg-secondary hover:bg-secondary/80 font-bold text-lg transition-colors">+</button>
-                      <span className="text-xs text-muted-foreground ml-1">guests (max {service.maxGuests || 100})</span>
                     </div>
                   </div>
                 )}
@@ -464,7 +468,7 @@ const CustomerServiceDetail = () => {
                       <div className="space-y-1 mb-2">
                         {(service.addOns || []).filter((a: any) => (selectedAddOns[a.name] || 0) > 0).map((a: any) => (
                           <div key={a.name} className="flex items-center justify-between">
-                            <span className="text-xs text-muted-foreground">{a.name} × {selectedAddOns[a.name]} guests</span>
+                            <span className="text-xs text-muted-foreground">{a.name} × {selectedAddOns[a.name]} {a.guestLabel || "guests"}</span>
                             <span className="text-xs font-medium">+₹{Number(a.price) * selectedAddOns[a.name]}</span>
                           </div>
                         ))}

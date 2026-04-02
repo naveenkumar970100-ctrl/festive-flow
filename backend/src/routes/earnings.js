@@ -14,11 +14,14 @@ router.get("/dashboard", verifyToken, async (req, res) => {
   try {
     const merchantId = req.user._id;
 
-    // Get all completed bookings for this merchant
+    // Get all paid bookings for this merchant (completed services + confirmed/paid events)
     const completedBookings = await Booking.find({
       assignedTo: merchantId,
-      status: "completed",
-      paymentStatus: "paid"
+      $or: [
+        { status: "completed", paymentStatus: "paid" },
+        { status: "confirmed", paymentStatus: "paid", event: { $ne: null } },
+        { status: "paid", paymentStatus: "paid" }
+      ]
     });
 
 
@@ -86,8 +89,11 @@ router.post("/withdrawal-request", verifyToken, async (req, res) => {
     // Get merchant's available balance
     const completedBookings = await Booking.find({
       assignedTo: merchantId,
-      status: "completed",
-      paymentStatus: "paid"
+      $or: [
+        { status: "completed", paymentStatus: "paid" },
+        { status: "confirmed", paymentStatus: "paid", event: { $ne: null } },
+        { status: "paid", paymentStatus: "paid" }
+      ]
     });
 
     const totalEarnings = completedBookings.reduce((sum, b) => sum + (b.price * (1 - COMMISSION_RATE)), 0);

@@ -85,7 +85,7 @@ const AdminOverview = () => {
   const totalUsers = allUsers.filter((u) => u.role === "user").length;
   const totalMerchants = merchants.length;
   const totalRevenue = allBookings
-    .filter((b) => b.status === "completed")
+    .filter((b) => b.status === "completed" || (b.status === "confirmed" && b.paymentStatus === "paid") || b.status === "paid")
     .reduce((s: number, b: any) => s + (b.price || 0), 0);
 
   const filteredHistory = historyTab === "all"
@@ -120,7 +120,7 @@ const AdminOverview = () => {
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard title="Pending Bookings"   value={loading ? "…" : bookings.filter((b:any) => b.status === "pending").length}      icon={<Clock className="h-5 w-5" />}        index={4} />
           <StatCard title="Assigned Bookings"  value={loading ? "…" : allBookings.filter((b:any) => b.status === "assigned").length}  icon={<Briefcase className="h-5 w-5" />}    index={5} />
-          <StatCard title="Completed Bookings" value={loading ? "…" : allBookings.filter((b:any) => b.status === "completed").length} icon={<CheckCircle className="h-5 w-5" />}  index={6} />
+          <StatCard title="Completed Bookings" value={loading ? "…" : allBookings.filter((b:any) => b.status === "completed" || (b.status === "confirmed" && b.paymentStatus === "paid") || b.status === "paid").length} icon={<CheckCircle className="h-5 w-5" />}  index={6} />
           <StatCard title="Cancelled Bookings" value={loading ? "…" : allBookings.filter((b:any) => b.status === "cancelled").length} icon={<X className="h-5 w-5" />}            index={7} />
         </div>
 
@@ -415,7 +415,7 @@ const AdminOverview = () => {
           <div className="rounded-xl border border-border bg-card p-6">
             <p className="text-sm text-muted-foreground">Total Revenue</p>
             <p className="font-display text-3xl font-bold mt-1">{loading ? "…" : `₹${totalRevenue.toLocaleString()}`}</p>
-            <p className="text-xs text-muted-foreground mt-1">From completed bookings</p>
+            <p className="text-xs text-muted-foreground mt-1">From confirmed & completed bookings</p>
           </div>
         </motion.div>
 

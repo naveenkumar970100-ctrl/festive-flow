@@ -1,13 +1,13 @@
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Sparkles, TrendingUp, Users, X, Briefcase, Loader2, Video, ChevronLeft, ChevronRight, Ticket, Copy } from "lucide-react";
+import { ArrowRight, Sparkles, TrendingUp, Users, X, Briefcase, Loader2, Video, ChevronLeft, ChevronRight, Ticket, Copy, Star, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Layout from "@/components/Layout";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { apiListServices, apiListEvents, apiListCategories, apiGetPromoCodes, apiGetAllPromoCodes } from "@/lib/api";
+import { apiListServices, apiListEvents, apiListCategories, apiGetPromoCodes, apiGetAllPromoCodes, apiGetPublicReviews } from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import EventCard from "@/components/EventCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,6 +28,7 @@ const Index = () => {
   const [selectedEventForGallery, setSelectedEventForGallery] = useState<any>(null);
 
   const [activeCategory, setActiveCategory] = useState("All");
+  const [reviews, setReviews] = useState<any[]>([]);
   const [dbCategories, setDbCategories] = useState<any[]>([]);
   const [promoCodes, setPromoCodes] = useState<any[]>([]);
   const [promoLoading, setPromoLoading] = useState(true);
@@ -67,6 +68,12 @@ const Index = () => {
       .then((res) => setServices((res.services || []).filter((s: any) => s.active !== false)))
       .catch(() => {/* silent */})
       .finally(() => setSvcLoading(false));
+  }, []);
+
+  useEffect(() => {
+    apiGetPublicReviews()
+      .then(d => setReviews((d.reviews || []).slice(0, 6)))
+      .catch(() => {});
   }, []);
 
   // Load live events
@@ -687,6 +694,93 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* Customer Reviews Section */}
+      {reviews.length > 0 && (
+        <section className="py-12 sm:py-20">
+          <div className="container mx-auto px-4">
+            <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+              className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-yellow-500/30 bg-yellow-500/10 px-3 py-1 text-xs font-medium text-yellow-500 mb-3">
+                  <Star className="h-3.5 w-3.5 fill-yellow-500" /> Verified Reviews
+                </span>
+                <h2 className="font-display text-2xl font-bold sm:text-3xl md:text-4xl">
+                  What Our <span className="text-gradient">Customers</span> Say
+                </h2>
+                <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-xl">
+                  Real experiences from verified bookings — helping you choose with confidence.
+                </p>
+              </div>
+              <Link to="/reviews">
+                <Button variant="outline" className="shrink-0 gap-2">
+                  View All Reviews <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </motion.div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {reviews.map((review, i) => (
+                <motion.div key={review._id}
+                  initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }} transition={{ delay: i * 0.07 }}
+                  className="rounded-2xl border border-border bg-card p-5 flex flex-col gap-3 hover:border-primary/30 transition-colors">
+                  {/* Stars */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex gap-0.5">
+                      {[1,2,3,4,5].map(s => (
+                        <Star key={s} className={`h-4 w-4 ${s <= review.score ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/20"}`} />
+                      ))}
+                    </div>
+                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                      review.type === "event" ? "bg-primary/10 text-primary" : "bg-orange-500/10 text-orange-500"
+                    }`}>
+                      {review.type === "event" ? "🎫 Event" : "🛠️ Service"}
+                    </span>
+                  </div>
+
+                  {/* Comment */}
+                  <div className="flex-1 relative">
+                    <Quote className="absolute -top-1 -left-1 h-5 w-5 text-primary/15" />
+                    <p className="text-sm text-muted-foreground leading-relaxed pl-4 line-clamp-3 italic">
+                      {review.comment ? `"${review.comment}"` : "Great experience overall!"}
+                    </p>
+                  </div>
+
+                  {/* Title */}
+                  <p className="text-xs font-semibold text-foreground truncate">{review.title}</p>
+
+                  {/* Footer */}
+                  <div className="flex items-center gap-2 pt-2 border-t border-border">
+                    <div className="w-7 h-7 rounded-full bg-gradient-primary flex items-center justify-center text-xs font-bold text-white shrink-0">
+                      {review.customerName?.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium truncate">{review.customerName}</p>
+                      {review.ratedAt && (
+                        <p className="text-[10px] text-muted-foreground">
+                          {new Date(review.ratedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* View All button — only show if more than 6 reviews exist */}
+            {reviews.length >= 6 && (
+              <div className="mt-8 text-center">
+                <Link to="/reviews">
+                  <Button size="lg" className="bg-gradient-primary text-primary-foreground hover:opacity-90 gap-2">
+                    View All Reviews <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <section className="py-20">

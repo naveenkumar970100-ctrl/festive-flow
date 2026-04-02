@@ -216,7 +216,7 @@ const EarningsDashboard = () => {
           className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"
         >
           <div className="rounded-xl border border-border bg-card p-6">
-            <p className="text-sm text-muted-foreground mb-2">Completed Bookings</p>
+            <p className="text-sm text-muted-foreground mb-2">Paid Bookings</p>
             <p className="text-3xl font-bold text-primary">{earnings?.completedBookings || 0}</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-6">

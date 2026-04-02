@@ -610,8 +610,18 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                           </span>
                         </td>
                         <td className="px-3 py-3">
-                          <div className="flex gap-1.5 flex-wrap">
-                            {/* Download Ticket for confirmed event bookings */}
+                          <div className="flex gap-1.5 flex-wrap items-center">
+                            {/* 1. Invoice */}
+                            {((b.event && (b.status === "confirmed" || b.status === "paid" || b.status === "completed")) ||
+                              (!b.event && b.status === "completed")) && (
+                              <Button size="sm" variant="outline"
+                                className="gap-1 border-purple-500/40 text-purple-400 hover:bg-purple-500/10"
+                                onClick={() => downloadInvoice(b)}>
+                                <FileText className="h-3.5 w-3.5" /> Invoice
+                              </Button>
+                            )}
+
+                            {/* 2. Ticket — event bookings */}
                             {(b.status === "confirmed" || b.status === "completed") && b.ticketId && b.event && (
                               <Button
                                 size="sm"
@@ -795,31 +805,10 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                                 📥 {t("ticket")}
                               </Button>
                             )}
-                            
-                            {/* View Location for events */}
-                            {b.event?.location && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.event.location)}`;
-                                  window.open(mapsUrl, '_blank');
-                                }}
-                              >
-                                📍 {t("map")}
-                              </Button>
-                            )}
 
-                            {/* Pay Now - service bookings awaiting payment */}
-                            {(b.status === "awaiting_payment" || b.status === "awaiting_final_payment") && !b.event && (
-                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white font-bold gap-1" onClick={() => openPaymentModal(b)}>
-                                <CreditCard className="h-3.5 w-3.5" />
-                                {b.status === "awaiting_final_payment" ? `Pay ₹${b.remainingAmount}` : b.paymentType === "advance" ? `Pay ₹${b.advanceAmount}` : "Pay Now"}
-                              </Button>
-                            )}
-
-                            {/* Rate - completed bookings */}
-                            {b.status === "completed" && (
+                            {/* 3. Rate */}
+                            {((b.event && (b.status === "confirmed" || b.status === "paid" || b.status === "completed")) ||
+                              (!b.event && b.status === "completed")) && (
                               <Button size="sm" variant={b.rating?.score ? "default" : "outline"}
                                 className={`gap-1 ${b.rating?.score ? "bg-gradient-primary text-primary-foreground" : ""}`}
                                 onClick={() => openRatingModal(b)}>
@@ -828,12 +817,19 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                               </Button>
                             )}
 
-                            {/* Invoice - completed bookings */}
-                            {b.status === "completed" && (
-                              <Button size="sm" variant="outline"
-                                className="gap-1 border-purple-500/40 text-purple-400 hover:bg-purple-500/10"
-                                onClick={() => downloadInvoice(b)}>
-                                <FileText className="h-3.5 w-3.5" /> Invoice
+                            {/* 4. Map */}
+                            {b.event?.location && (
+                              <Button size="sm" variant="ghost"
+                                onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.event.location)}`, '_blank')}>
+                                📍 {t("map")}
+                              </Button>
+                            )}
+
+                            {/* 5. Pay Now */}
+                            {(b.status === "awaiting_payment" || b.status === "awaiting_final_payment") && !b.event && (
+                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white font-bold gap-1" onClick={() => openPaymentModal(b)}>
+                                <CreditCard className="h-3.5 w-3.5" />
+                                {b.status === "awaiting_final_payment" ? `Pay ₹${b.remainingAmount}` : b.paymentType === "advance" ? `Pay ₹${b.advanceAmount}` : "Pay Now"}
                               </Button>
                             )}
                           </div>
@@ -955,7 +951,7 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                     </tr>
                   </thead>
                   <tbody>
-                    {displayBookings.map((b, idx) => (
+                    {displayBookings.slice(0, 5).map((b, idx) => (
                       <tr key={b._id} className="border-b border-border last:border-0 hover:bg-secondary/20 transition-colors">
                         <td className="px-4 py-3 text-muted-foreground">{idx + 1}</td>
                         <td className="px-4 py-3 font-medium">
@@ -1204,6 +1200,15 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                   </tbody>
                 </table>
                 </div>
+              </div>
+            )}
+            {displayBookings.length > 5 && (
+              <div className="mt-3 text-center">
+                <Link to="/my-requests">
+                  <Button variant="outline" size="sm" className="gap-2">
+                    View All {displayBookings.length} Bookings <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                </Link>
               </div>
             )}
           </motion.div>

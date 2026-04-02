@@ -29,7 +29,7 @@ const MerchantServices = () => {
   const [imagePreview, setImagePreview] = useState<string>("");
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
   const [galleryPreviews, setGalleryPreviews] = useState<string[]>([]);
-  const [addOns, setAddOns] = useState<{ name: string; price: string; maxQuantity: string }[]>([]);
+  const [addOns, setAddOns] = useState<{ name: string; price: string; maxQuantity: string; minQuantity: string; guestLabel: string; showGuestCount: boolean }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -70,7 +70,7 @@ const MerchantServices = () => {
     setImagePreview(imgSrc(svc.image));
     setGalleryFiles([]);
     setGalleryPreviews([]);
-    setAddOns((svc.addOns || []).map((a: any) => ({ name: a.name, price: String(a.price), maxQuantity: String(a.maxQuantity || 1) })));
+    setAddOns((svc.addOns || []).map((a: any) => ({ name: a.name, price: String(a.price), maxQuantity: String(a.maxQuantity || 1), minQuantity: String(a.minQuantity || 1), guestLabel: a.guestLabel || "guests", showGuestCount: a.showGuestCount || false })));
     setShowForm(true);
   };
 
@@ -115,7 +115,7 @@ const MerchantServices = () => {
       fd.append("highlights", JSON.stringify(highlightsArr));
       // Add-ons
       const validAddOns = addOns.filter(a => a.name.trim() && a.price);
-      fd.append("addOns", JSON.stringify(validAddOns.map(a => ({ name: a.name.trim(), price: Number(a.price), maxQuantity: Number(a.maxQuantity) || 1 }))));
+      fd.append("addOns", JSON.stringify(validAddOns.map(a => ({ name: a.name.trim(), price: Number(a.price), maxQuantity: Number(a.maxQuantity) || 1, minQuantity: Number(a.minQuantity) || 1, guestLabel: a.guestLabel || "guests", showGuestCount: a.showGuestCount || false }))));
       fd.append("allowGuests", String((form as any).allowGuests || false));
       fd.append("maxGuests", String((form as any).maxGuests || 100));
       if (imageFile) fd.append("image", imageFile);
@@ -212,7 +212,7 @@ const MerchantServices = () => {
                     <label className="text-xs font-medium text-muted-foreground">Add-ons (optional)</label>
                     <button
                       type="button"
-                      onClick={() => setAddOns(prev => [...prev, { name: "", price: "", maxQuantity: "1" }])}
+                      onClick={() => setAddOns(prev => [...prev, { name: "", price: "", maxQuantity: "10", minQuantity: "1", guestLabel: "guests", showGuestCount: false }])}
                       className="flex items-center gap-1 text-xs text-primary hover:underline"
                     >
                       <Plus className="h-3 w-3" /> Add option
@@ -221,72 +221,61 @@ const MerchantServices = () => {
                   {addOns.length === 0 && (
                     <p className="text-xs text-muted-foreground italic">No add-ons yet. Click "Add option" to add photography, decoration, catering, etc.</p>
                   )}
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     {addOns.map((addon, idx) => (
-                      <div key={idx} className="flex gap-2 items-center">
-                        <Input
-                          placeholder="Add-on name (e.g. Photography)"
-                          value={addon.name}
-                          onChange={(e) => setAddOns(prev => prev.map((a, i) => i === idx ? { ...a, name: e.target.value } : a))}
-                          className="flex-1"
-                        />
-                        <Input
-                          placeholder="Price (₹)"
-                          type="number"
-                          min="0"
-                          value={addon.price}
-                          onChange={(e) => setAddOns(prev => prev.map((a, i) => i === idx ? { ...a, price: e.target.value } : a))}
-                          className="w-24"
-                        />
-                        <Input
-                          placeholder="Guests"
-                          type="number"
-                          min="1"
-                          value={addon.maxQuantity}
-                          onChange={(e) => setAddOns(prev => prev.map((a, i) => i === idx ? { ...a, maxQuantity: e.target.value } : a))}
-                          className="w-20"
-                          title="Max guest count for this add-on"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setAddOns(prev => prev.filter((_, i) => i !== idx))}
-                          className="text-muted-foreground hover:text-red-400 transition-colors"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
+                      <div key={idx} className="rounded-xl border border-border bg-secondary/20 p-3 space-y-2">
+                        {/* Row 1: Name + Price + Delete */}
+                        <div className="flex gap-2 items-center">
+                          <Input
+                            placeholder="Add-on name (e.g. Catering)"
+                            value={addon.name}
+                            onChange={(e) => setAddOns(prev => prev.map((a, i) => i === idx ? { ...a, name: e.target.value } : a))}
+                            className="flex-1"
+                          />
+                          <Input
+                            placeholder="Price (₹)"
+                            type="number"
+                            min="0"
+                            value={addon.price}
+                            onChange={(e) => setAddOns(prev => prev.map((a, i) => i === idx ? { ...a, price: e.target.value } : a))}
+                            className="w-24"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setAddOns(prev => prev.filter((_, i) => i !== idx))}
+                            className="text-muted-foreground hover:text-red-400 transition-colors shrink-0"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        {/* Row 2: Guest Count toggle */}
+                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={addon.showGuestCount}
+                            onChange={(e) => setAddOns(prev => prev.map((a, i) => i === idx ? { ...a, showGuestCount: e.target.checked } : a))}
+                            className="w-4 h-4 accent-primary"
+                          />
+                          <span className="text-xs font-medium text-muted-foreground">Enable Guest Count for this add-on</span>
+                        </label>
+
+                        {/* Guest customization — only when enabled */}
+                        {addon.showGuestCount && (
+                          <div className="pt-1">
+                            <label className="text-[10px] text-muted-foreground mb-1 block">Guest Label (e.g. guests, plates, persons)</label>
+                            <Input
+                              placeholder="guests, plates…"
+                              value={addon.guestLabel}
+                              onChange={(e) => setAddOns(prev => prev.map((a, i) => i === idx ? { ...a, guestLabel: e.target.value } : a))}
+                              className="h-8 text-xs"
+                            />
+                          </div>
+                        )}
                       </div>
                     ))}
                     {addOns.length > 0 && (
-                      <p className="text-xs text-muted-foreground">Guests = max number of guests the customer can select for that add-on</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Guest Option */}
-                <div className="md:col-span-2">
-                  <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-secondary/30">
-                    <input
-                      type="checkbox"
-                      id="allowGuests"
-                      checked={(form as any).allowGuests || false}
-                      onChange={(e) => setForm({ ...form, allowGuests: e.target.checked } as any)}
-                      className="w-4 h-4 accent-primary"
-                    />
-                    <div className="flex-1">
-                      <label htmlFor="allowGuests" className="text-sm font-medium cursor-pointer">Allow Guest Count</label>
-                      <p className="text-xs text-muted-foreground">Customer can specify number of guests attending</p>
-                    </div>
-                    {(form as any).allowGuests && (
-                      <div className="flex items-center gap-2">
-                        <label className="text-xs text-muted-foreground whitespace-nowrap">Max guests:</label>
-                        <Input
-                          type="number"
-                          min="1"
-                          value={(form as any).maxGuests || "100"}
-                          onChange={(e) => setForm({ ...form, maxGuests: e.target.value } as any)}
-                          className="w-20 h-8 text-sm"
-                        />
-                      </div>
+                      <p className="text-xs text-muted-foreground">Enable Guest Count to let customers specify quantity (e.g. number of plates, persons)</p>
                     )}
                   </div>
                 </div>

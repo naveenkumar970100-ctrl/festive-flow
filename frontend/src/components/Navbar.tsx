@@ -103,6 +103,7 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
     { to: "/portfolio", label: "Our Portfolio" },
     { to: "/about", label: "About Us" },
     { to: "/contact", label: "Contact Us" },
+    { to: "/reviews", label: "Reviews" },
     { to: "/blog", label: "Blog" },
     ...(isLoggedIn ? [{ to: dashboardPath, label: "Dashboard" }] : []),
   ];
@@ -110,7 +111,7 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
   // Filter out dashboard links when in admin/merchant dashboards
   if (hideDashboardLinks) {
     navLinks = navLinks.filter(link => 
-      !["Home", "Events", "Our Services", "Our Portfolio", "About Us", "Contact Us", "Blog", "Dashboard"].includes(link.label)
+      !["Home", "Events", "Our Services", "Our Portfolio", "About Us", "Contact Us", "Reviews", "Blog", "Dashboard"].includes(link.label)
     );
   }
 

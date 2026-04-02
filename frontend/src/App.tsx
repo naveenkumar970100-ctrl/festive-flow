@@ -47,7 +47,7 @@ import CustomerBrowseEvents from "./pages/CustomerBrowseEvents";
 import CustomerBrowseServices from "./pages/CustomerBrowseServices";
 import CustomerEventDetail from "./pages/CustomerEventDetail";
 import CustomerServiceDetail from "./pages/CustomerServiceDetail";
-import NotFound from "./pages/NotFound";
+import AdminLanguage from "./pages/admin/AdminLanguage";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import MyRequests from "./pages/MyRequests";
 import MerchantBookings from "./pages/MerchantBookings";
@@ -56,6 +56,7 @@ import EarningsDashboard from "./pages/EarningsDashboard";
 import MarketingTools from "./pages/MarketingTools";
 import EventAnalytics from "./pages/EventAnalytics";
 import Blog from "./pages/Blog";
+import Reviews from "./pages/Reviews";
 import BookingHistory from "./pages/BookingHistory";
 import UpcomingBookings from "./pages/UpcomingBookings";
 import Favorites from "./pages/Favorites";
@@ -65,9 +66,9 @@ import QRCodeGenerator from "./pages/QRCodeGenerator";
 import AIRecommendations from "./pages/AIRecommendations";
 import MerchantRecommendations from "./pages/MerchantRecommendations";
 import AdminRecommendations from "./pages/admin/AdminRecommendations";
+import NotFound from "./pages/NotFound";
 import LanguageSettings from "./pages/LanguageSettings";
 import MerchantLanguage from "./pages/MerchantLanguage";
-import AdminLanguage from "./pages/admin/AdminLanguage";
 
 const queryClient = new QueryClient();
 
@@ -82,6 +83,7 @@ const AppRoutes = () => {
               <Route path="/portfolio" element={<Portfolio />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/blog" element={<Blog />} />
+              <Route path="/reviews" element={<Reviews />} />
               <Route path="/events" element={<Events />} />
               <Route path="/events/:id" element={<EventDetail />} />
               <Route path="/services/:id" element={<ServiceDetail />} />
