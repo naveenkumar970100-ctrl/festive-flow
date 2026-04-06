@@ -42,7 +42,7 @@ const AdminEvents = () => {
 
   return (
     <AdminLayout>
-      <section className="p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="font-display text-3xl font-bold">

@@ -26,7 +26,7 @@ const AdminPayments = () => {
       const res = await apiListBookings(undefined, token);
       // Filter only paid bookings for payment management
       const paidBookings = (res.bookings || []).filter((b: any) => 
-        b.paymentStatus && b.paymentStatus !== "pending"
+        b.paymentStatus === "paid" || b.paymentStatus === "partially_paid"
       );
       setBookings(paidBookings);
     } catch (error: any) {
@@ -71,8 +71,11 @@ const AdminPayments = () => {
   };
 
   const totalRevenue = bookings
-    .filter(b => b.paymentStatus === "paid")
-    .reduce((sum, b) => sum + (b.price || 0), 0);
+    .filter(b => b.paymentStatus === "paid" || b.paymentStatus === "partially_paid")
+    .reduce((sum, b) => {
+      const paidAmt = (b.paymentStatus === "partially_paid" && b.isAdvancePaid) ? (b.advanceAmount || 0) : (b.price || 0);
+      return sum + paidAmt;
+    }, 0);
 
   const totalRefunded = bookings
     .filter(b => b.paymentStatus === "refunded")
@@ -80,7 +83,7 @@ const AdminPayments = () => {
 
   return (
     <AdminLayout>
-      <section className="p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-6">
             <h1 className="font-display text-3xl font-bold">

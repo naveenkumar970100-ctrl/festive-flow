@@ -30,7 +30,7 @@ const AdminDashboard = () => {
   return (
     <Layout>
       <section className="py-12">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary text-primary-foreground">
@@ -112,4 +112,5 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
+
 

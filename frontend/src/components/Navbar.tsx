@@ -148,7 +148,7 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
       animate={{ y: 0 }}
       className="fixed left-0 right-0 top-0 z-50 w-full glass"
     >
-      <div className="flex items-center justify-between px-4 py-3 w-full">
+      <div className="flex items-center justify-between px-6 lg:px-10 py-3 w-full">
         {logoElement}
 
         <div className="hidden items-center gap-5 xl:flex">

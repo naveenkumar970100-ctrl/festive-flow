@@ -45,8 +45,8 @@ const Favorites = () => {
   return (
     role === "customer" ? (
     <CustomerLayout>
-      <section className="py-10">
-        <div className="container mx-auto px-4">
+      <section className="py-6 sm:py-8 lg:py-10">
+        <div className="container mx-auto">
           <div className="flex items-center gap-3 mb-8">
             <Heart className="h-7 w-7 text-primary fill-primary" />
             <h1 className="font-display text-3xl font-bold">My <span className="text-gradient">Favorites</span></h1>
@@ -127,8 +127,8 @@ const Favorites = () => {
     </CustomerLayout>
     ) : (
     <Layout>
-      <section className="py-10">
-        <div className="container mx-auto px-4">
+      <section className="py-6 sm:py-8 lg:py-10">
+        <div className="container mx-auto">
           <p className="text-muted-foreground">Please log in as a customer to view favorites.</p>
         </div>
       </section>
@@ -138,6 +138,7 @@ const Favorites = () => {
 };
 
 export default Favorites;
+
 
 
 

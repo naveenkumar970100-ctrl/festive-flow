@@ -126,7 +126,19 @@ const MerchantDashboard = () => {
   const activeBookings = bookings.filter((b) => ["assigned", "pending", "pending_approval", "approved", "awaiting_payment", "paid", "processing", "confirmed", "accepted"].includes(b.status));
   const completedBookings = bookings.filter((b) => b.status === "completed");
   const cancelledBookings = bookings.filter((b) => ["cancelled", "rejected"].includes(b.status));
-  const totalRevenue = completedBookings.reduce((s: number, b: any) => s + (b.price || 0), 0);
+  // Revenue: include paid + confirmed + completed bookings (any booking where payment was received)
+  const revenueBookings = bookings.filter((b) =>
+    b.status === "completed" ||
+    (b.paymentStatus === "paid" && ["paid", "confirmed", "accepted", "processing"].includes(b.status)) ||
+    (b.paymentStatus === "partially_paid" && ["paid", "confirmed", "accepted", "processing"].includes(b.status))
+  );
+  const totalRevenue = revenueBookings.reduce((s: number, b: any) => {
+    // For advance payments, count only what's been paid so far
+    if (b.paymentStatus === "partially_paid" && b.isAdvancePaid) {
+      return s + (b.advanceAmount || 0);
+    }
+    return s + (b.price || 0);
+  }, 0);
   const uniqueCustomers = new Set(bookings.map((b) => b.customer?._id)).size;
 
   const displayBookings = tab === "active" ? activeBookings : tab === "completed" ? completedBookings : cancelledBookings;
@@ -250,7 +262,7 @@ const MerchantDashboard = () => {
 
   return (
     <MerchantLayout>
-      <section className="p-4 sm:p-6 lg:p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <div className="w-full">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
@@ -1059,30 +1071,40 @@ const MerchantDashboard = () => {
               <div className="rounded-xl border border-border bg-card p-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                    <p className="text-sm text-muted-foreground mb-2">Total Completed Bookings</p>
-                    <p className="text-3xl font-bold text-blue-600">{completedBookings.length}</p>
+                    <p className="text-sm text-muted-foreground mb-2">Paid Bookings</p>
+                    <p className="text-3xl font-bold text-blue-600">{revenueBookings.length}</p>
                   </div>
                   <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
                     <p className="text-sm text-muted-foreground mb-2">Total Revenue (95%)</p>
-                    <p className="text-3xl font-bold text-green-600">₹{totalRevenue.toLocaleString()}</p>
+                    <p className="text-3xl font-bold text-green-600">₹{Math.round(totalRevenue * 0.95).toLocaleString()}</p>
                   </div>
                   <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
                     <p className="text-sm text-muted-foreground mb-2">Pending Payout</p>
                     <p className="text-3xl font-bold text-purple-600">
-                      {completedBookings.filter(b => !b.payoutProcessed).length > 0 ? "₹" + completedBookings.filter(b => !b.payoutProcessed).reduce((sum, b) => sum + (b.price * 0.95), 0).toLocaleString() : "₹0"}
+                      {revenueBookings.filter(b => !b.payoutProcessed).length > 0
+                        ? "₹" + Math.round(revenueBookings.filter(b => !b.payoutProcessed).reduce((sum, b) => {
+                            const amt = (b.paymentStatus === "partially_paid" && b.isAdvancePaid) ? (b.advanceAmount || 0) : (b.price || 0);
+                            return sum + (amt * 0.95);
+                          }, 0)).toLocaleString()
+                        : "₹0"}
                     </p>
                   </div>
                 </div>
 
-                {completedBookings.length > 0 && (
+                {revenueBookings.length > 0 && (
                   <div className="mt-6 pt-6 border-t border-border">
                     <h3 className="font-semibold mb-4">Payout Breakdown</h3>
                     <div className="space-y-3">
-                      {completedBookings.map((booking) => (
+                      {revenueBookings.map((booking) => {
+                        const paidAmt = (booking.paymentStatus === "partially_paid" && booking.isAdvancePaid) ? (booking.advanceAmount || 0) : (booking.price || 0);
+                        return (
                         <div key={booking._id} className="flex items-center justify-between p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors">
                           <div className="flex-1">
                             <p className="font-medium text-sm">{booking.serviceName || booking.event?.title}</p>
-                            <p className="text-xs text-muted-foreground">₹{booking.price} (95% = ₹{(booking.price * 0.95).toLocaleString()})</p>
+                            <p className="text-xs text-muted-foreground">
+                              ₹{paidAmt} paid → 95% = ₹{Math.round(paidAmt * 0.95).toLocaleString()}
+                              {booking.paymentStatus === "partially_paid" && <span className="ml-1 text-orange-400">(advance)</span>}
+                            </p>
                           </div>
                           <div className="flex items-center gap-2">
                             {booking.payoutProcessed ? (
@@ -1095,16 +1117,17 @@ const MerchantDashboard = () => {
                             )}
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
 
-                {completedBookings.length === 0 && (
+                {revenueBookings.length === 0 && (
                   <div className="mt-6 text-center py-8 text-muted-foreground">
                     <AlertCircle className="mx-auto mb-3 h-8 w-8 opacity-40" />
-                    <p className="font-medium mb-2">No completed bookings yet</p>
-                    <p className="text-sm">Payouts will appear here once you complete bookings</p>
+                    <p className="font-medium mb-2">No paid bookings yet</p>
+                    <p className="text-sm">Revenue will appear here once customers make payments</p>
                   </div>
                 )}
               </div>
@@ -1117,6 +1140,7 @@ const MerchantDashboard = () => {
 }
 
 export default MerchantDashboard;
+
 
 
 

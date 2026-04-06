@@ -213,7 +213,7 @@ const Events = () => {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
         <div className="absolute inset-0 flex items-center">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto">
             <motion.div
               initial={{ opacity: 0, x: -40 }}
               animate={{ opacity: 1, x: 0 }}
@@ -243,7 +243,7 @@ const Events = () => {
       </section>
 
       <section className="py-12">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
 
           {/* Search & Filter */}
           <motion.div
@@ -298,13 +298,13 @@ const Events = () => {
               No events found matching your criteria.
             </div>
           ) : (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 items-stretch">
+            <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((event, idx) => (
                 <motion.div
                   key={event._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.1 }}
+                  transition={{ delay: idx * 0.07 }}
                 >
                   <EventCard event={event} index={idx} onBookNow={handleBookNow} onViewDetails={(e) => navigate(`/events/${e._id}`)} onImageClick={(imageIdx) => handleImageClick(event, imageIdx)} isFavorited={!!favMap[event._id]} onToggleFavorite={role === "customer" ? handleToggleFavorite : undefined} />
                 </motion.div>
@@ -317,7 +317,7 @@ const Events = () => {
       {/* Promo Codes Section */}
       {!promoLoading && promoCodes.length > 0 && (
         <section className="py-12 bg-secondary/30">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto">
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
@@ -466,4 +466,5 @@ const Events = () => {
 };
 
 export default Events;
+
 

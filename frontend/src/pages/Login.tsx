@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Layout from "@/components/Layout";
 import { toast } from "sonner";
-import { Mail, Lock, ArrowRight } from "lucide-react";
+import { Mail, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { dashboardPaths, roleLabels } from "@/lib/auth";
 import { apiLogin } from "@/lib/api";
 import { Link } from "react-router-dom";
@@ -22,6 +22,7 @@ const Login = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   // If already logged in, check if we should redirect to dashboard or wait for authReturnTo
   useEffect(() => {
@@ -85,7 +86,7 @@ const Login = () => {
 
   return (
     <Layout>
-      <section className="flex min-h-[80vh] items-center justify-center py-12">
+      <section className="flex min-h-[80vh] items-center justify-center py-12 px-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -108,7 +109,15 @@ const Login = () => {
               <Label className="text-sm text-muted-foreground">Password</Label>
               <div className="relative mt-1">
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input type="password" placeholder="••••••••" className="border-border bg-secondary pl-10" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input type={showPassword ? "text" : "password"} placeholder="••••••••" className="border-border bg-secondary pl-10 pr-10" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(v => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
             </div>
 
@@ -143,3 +152,4 @@ const Login = () => {
 };
 
 export default Login;
+

@@ -133,8 +133,8 @@ const CustomerBrowseServices = () => {
 
   return (
     <CustomerLayout>
-      <section className="p-8">
-        <div className="container mx-auto px-4">
+      <section className="py-6 sm:py-8 lg:py-10">
+        <div className="container mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center gap-3 mb-6">
               <Link to="/customer-dashboard">
@@ -356,7 +356,7 @@ const CustomerBrowseServices = () => {
               )}
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((svc, i) => (
                 <motion.div
                   key={svc._id}
@@ -365,52 +365,56 @@ const CustomerBrowseServices = () => {
                   transition={{ delay: i * 0.04 }}
                   className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
                 >
-                  <div className="relative h-48 overflow-hidden bg-secondary">
+                  {/* Image */}
+                  <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
                     {imgSrc(svc.image) ? (
                       <img src={imgSrc(svc.image)} alt={svc.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
                       <div className="flex h-full items-center justify-center"><Briefcase className="h-12 w-12 opacity-20" /></div>
                     )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                     <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
                       From ₹{svc.price}
                     </span>
                   </div>
-                  <div className="p-4 flex flex-col flex-1">
-                    <h3 className="font-display text-base font-semibold">{svc.name}</h3>
-                    {svc.createdBy?.name && (
-                      <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                        <span className="text-primary">👤</span> {svc.createdBy.name}
-                      </p>
-                    )}
-                    {svc.category && <p className="text-xs text-muted-foreground mt-1">{svc.category}</p>}
-                    {svc.description && <p className="text-xs text-muted-foreground mt-2">{svc.description}</p>}
 
-                    {/* Highlights */}
+                  {/* Content */}
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="font-display text-lg font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+                      {svc.name}
+                    </h3>
                     {svc.highlights?.length > 0 && (
-                      <div className="mt-3">
-                        <p className="text-xs font-semibold text-foreground mb-1.5">✨ Highlights</p>
-                        <ul className="space-y-1">
-                          {svc.highlights.map((h: string, i: number) => (
-                            <li key={i} className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                              <span className="text-primary mt-0.5">•</span>{h}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                      <ul className="mt-3 space-y-1">
+                        {svc.highlights.slice(0, 2).map((h: string, hi: number) => (
+                          <li key={hi} className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                            {h}
+                          </li>
+                        ))}
+                        {svc.highlights.length > 2 && (
+                          <li className="text-xs text-primary font-medium pl-3">+{svc.highlights.length - 2} more</li>
+                        )}
+                      </ul>
                     )}
 
-                    <div className="mt-auto pt-4 flex gap-2">
-                      <Button variant="outline" className="flex-1" onClick={() => goToDetail(svc)}>View Details</Button>
-                      <Button className="flex-1 bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => goToDetail(svc)}>Book Now</Button>
+                    <div className="flex-1" />
+
+                    <div className="mt-5 flex flex-col gap-2">
+                      <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary/10" onClick={() => goToDetail(svc)}>
+                        View Details
+                      </Button>
+                      <Button className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => goToDetail(svc)}>
+                        Book Now
+                      </Button>
+                      {svc.createdBy && (
+                        <button
+                          onClick={() => setContactService(svc)}
+                          className="w-full rounded-lg py-1.5 text-xs font-medium border border-border hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1.5"
+                        >
+                          <Mail className="h-3.5 w-3.5" /> Contact Organiser
+                        </button>
+                      )}
                     </div>
-                    {svc.createdBy && (
-                      <button
-                        onClick={() => setContactService(svc)}
-                        className="mt-2 w-full rounded-lg py-2 text-xs font-medium border border-border bg-card hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1.5"
-                      >
-                        <Mail className="h-3.5 w-3.5" /> Contact Organiser
-                      </button>
-                    )}
                   </div>
                 </motion.div>
               ))}
@@ -430,5 +434,6 @@ const CustomerBrowseServices = () => {
 };
 
 export default CustomerBrowseServices;
+
 
 

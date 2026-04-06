@@ -45,7 +45,7 @@ const MarketingPage = ({
           <img src={image} alt={imageAlt} className="h-[65vh] w-full object-cover" loading="lazy" />
           <div className="absolute inset-0 bg-black/55" />
           <div className="absolute inset-0 flex items-end">
-            <div className="container mx-auto px-4 pb-8 sm:pb-12">
+            <div className="container mx-auto pb-8 sm:pb-12">
               <motion.div
                 initial={{ opacity: 0, y: 28 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -72,7 +72,7 @@ const MarketingPage = ({
           </div>
         </div>
 
-        <div className="container mx-auto px-4 pt-8 sm:pt-12">
+        <div className="container mx-auto pt-8 sm:pt-12">
           <div className="grid gap-4 sm:gap-6 sm:grid-cols-3">
             {highlights.map((item, index) => (
               <motion.article

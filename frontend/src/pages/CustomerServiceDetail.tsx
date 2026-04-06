@@ -182,14 +182,14 @@ const CustomerServiceDetail = () => {
     <CustomerLayout>
       <div className="min-h-screen">
         {/* Back button */}
-        <div className="px-6 pt-6">
+        <div className="px-6 lg:px-12 pt-6">
           <Button variant="ghost" size="sm" onClick={() => navigate("/customer-dashboard/browse-services")}>
             <ArrowLeft className="h-4 w-4 mr-2" /> Back to Services
           </Button>
         </div>
 
         {/* Split layout */}
-        <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+        <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)] px-6 lg:px-12 gap-8 pb-12 mt-6">
 
           {/* LEFT — Image + Info */}
           <motion.div
@@ -305,7 +305,7 @@ const CustomerServiceDetail = () => {
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
-            className="lg:w-1/2 border-l border-border bg-card"
+            className="lg:w-1/2 bg-card rounded-2xl border border-border"
           >
             <div className="p-8 max-w-lg mx-auto">
               <h2 className="font-display text-2xl font-bold mb-1">Book This Service</h2>
@@ -563,6 +563,7 @@ const CustomerServiceDetail = () => {
 };
 
 export default CustomerServiceDetail;
+
 
 
 

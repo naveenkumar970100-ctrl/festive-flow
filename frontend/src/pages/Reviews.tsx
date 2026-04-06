@@ -45,7 +45,7 @@ const Reviews = () => {
       {/* Hero */}
       <section className="relative py-20 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-orange-500/5" />
-        <div className="container mx-auto px-4 relative">
+        <div className="container mx-auto relative">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="text-center max-w-3xl mx-auto">
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary mb-6">
               <Star className="h-4 w-4 fill-primary" /> Customer Reviews
@@ -80,7 +80,7 @@ const Reviews = () => {
 
       {/* Filters */}
       <section className="py-6 border-y border-border bg-secondary/20">
-        <div className="container mx-auto px-4 flex flex-wrap items-center gap-3">
+        <div className="container mx-auto flex flex-wrap items-center gap-3">
           <span className="text-sm font-medium text-muted-foreground">Filter by:</span>
           {(["all", "event", "service"] as const).map(f => (
             <button key={f} onClick={() => setFilter(f)}
@@ -108,7 +108,7 @@ const Reviews = () => {
 
       {/* Reviews Grid */}
       <section className="py-16">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           {loading ? (
             <div className="flex items-center justify-center py-20 gap-3 text-muted-foreground">
               <Loader2 className="h-6 w-6 animate-spin" /> Loading reviews…
@@ -191,7 +191,7 @@ const Reviews = () => {
 
       {/* CTA */}
       <section className="py-16 bg-secondary/30">
-        <div className="container mx-auto px-4 text-center max-w-2xl">
+        <div className="container mx-auto text-center max-w-2xl">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
             <h2 className="font-display text-3xl font-bold mb-4">Share Your Experience</h2>
             <p className="text-muted-foreground mb-6">
@@ -214,3 +214,4 @@ const Reviews = () => {
 };
 
 export default Reviews;
+

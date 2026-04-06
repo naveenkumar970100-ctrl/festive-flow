@@ -1,6 +1,6 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Calendar, Clock, MapPin, Users, DollarSign, Share2, Heart, Image as ImageIcon, X, ChevronLeft, ChevronRight, Ticket, Check, Tag, Copy } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, MapPin, Users, DollarSign, Share2, Heart, Image as ImageIcon, X, ChevronLeft, ChevronRight, Ticket, Check, Tag, Copy, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Layout from "@/components/Layout";
@@ -276,7 +276,7 @@ const EventDetail = () => {
   if (loading) {
     return (
       <Layout>
-        <div className="container mx-auto px-4 py-20 text-center">
+        <div className="container mx-auto py-20 text-center">
           <p className="text-muted-foreground">Loading event...</p>
         </div>
       </Layout>
@@ -286,7 +286,7 @@ const EventDetail = () => {
   if (!event) {
     return (
       <Layout>
-        <div className="container mx-auto px-4 py-20 text-center">
+        <div className="container mx-auto py-20 text-center">
           <h1 className="font-display text-3xl font-bold">Event Not Found</h1>
           <Link to="/events" className="mt-4 inline-block text-primary hover:underline">Back to Events</Link>
         </div>
@@ -300,15 +300,15 @@ const EventDetail = () => {
 
   return (
     <Layout>
-      <section className="py-8">
-        <div className="container mx-auto px-4">
+      <section className="py-6 sm:py-8 lg:py-10">
+        <div className="px-6 lg:px-12">
           <Link to="/events" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
             <ArrowLeft className="h-4 w-4" /> Back to Events
           </Link>
 
-          <div className="grid gap-8 lg:grid-cols-3">
+          <div className="flex flex-col lg:flex-row gap-8 mt-6">
             {/* Main */}
-            <div className="lg:col-span-2">
+            <div className="lg:w-1/2">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
                 <div className="relative h-64 overflow-hidden rounded-xl md:h-96">
                   <img src={imgSrc(event.image)} alt={event.title} className="h-full w-full object-cover" />
@@ -363,14 +363,27 @@ const EventDetail = () => {
             </div>
 
             {/* Sidebar */}
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="lg:w-1/2">
               <div className="sticky top-24 rounded-xl border border-border bg-card p-6 space-y-5">
 
-                {/* ── Header price ─────────────────────────────────────── */}
+                {/* ── Live event block ─────────────────────────────────── */}
+                {event.live ? (
+                  <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-center mb-2">
+                    <Video className="mx-auto h-8 w-8 text-red-500 opacity-70 mb-2" />
+                    <p className="font-semibold text-red-500">Live Event — View Only</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      This event is currently live and cannot be booked.
+                    </p>
+                  </div>
+                ) : null}
+
+                {/* ── Header price — always visible ────────────────────── */}
                 {event.eventType === "ticketed" ? (
                   <div className="flex items-center gap-2">
                     <Ticket className="h-5 w-5 text-primary" />
-                    <span className="font-display text-lg font-semibold">Book This Event</span>
+                    <span className="font-display text-lg font-semibold">
+                      {event.live ? "Event Details" : "Book This Event"}
+                    </span>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between">
@@ -379,21 +392,21 @@ const EventDetail = () => {
                   </div>
                 )}
 
-                {/* ── Event meta ───────────────────────────────────────── */}
+                {/* ── Event meta — always visible ──────────────────────── */}
                 <div className="space-y-3">
                   {[
                     { icon: Calendar, label: event.datetime ? new Date(event.datetime).toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) : null },
                     { icon: Clock, label: event.datetime ? new Date(event.datetime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : null },
                     { icon: MapPin, label: event.location },
-                  ].map(({ icon: Icon, label }) => (
-                    <div key={label} className="flex items-center gap-3 text-sm text-muted-foreground">
+                  ].map(({ icon: Icon, label }) => label ? (
+                    <div key={String(label)} className="flex items-center gap-3 text-sm text-muted-foreground">
                       <Icon className="h-4 w-4 text-primary" />
                       {label}
                     </div>
-                  ))}
+                  ) : null)}
                 </div>
 
-                {/* ── Attendees bar (fullService) ──────────────────────── */}
+                {/* ── Attendees bar (fullService) — always visible ─────── */}
                 {event.eventType === "fullService" && (
                   <div>
                     <div className="flex items-center justify-between text-sm mb-2">
@@ -413,7 +426,7 @@ const EventDetail = () => {
                   </div>
                 )}
 
-                {/* ── TICKET SELECTION — only for logged-in customers ────── */}
+                {!event.live && (<>
                 {isLoggedIn && role === "customer" ? (
                   <>
                     {/* Session selector for day/night events */}
@@ -636,6 +649,7 @@ const EventDetail = () => {
                     )}
                   </div>
                 )}
+                </>)}
               </div>
             </motion.div>
           </div>
@@ -1106,6 +1120,7 @@ const EventDetail = () => {
 };
 
 export default EventDetail;
+
 
 
 

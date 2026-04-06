@@ -42,7 +42,7 @@ const CustomerMessages = () => {
 
   return (
     <CustomerLayout>
-      <section className="p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="font-display text-3xl font-bold flex items-center gap-2 mb-2">
             <MessageSquare className="h-7 w-7 text-primary" /> My <span className="text-gradient">Messages</span>
@@ -158,3 +158,4 @@ const CustomerMessages = () => {
 };
 
 export default CustomerMessages;
+

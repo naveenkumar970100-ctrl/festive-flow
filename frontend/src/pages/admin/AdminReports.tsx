@@ -176,7 +176,7 @@ const AdminReports = () => {
   if (loading) {
     return (
       <AdminLayout>
-        <section className="p-8">
+        <section className="py-6 sm:py-8 lg:py-10">
           <div className="flex items-center justify-center py-32">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <span className="ml-3 text-muted-foreground">Loading analytics...</span>
@@ -188,7 +188,7 @@ const AdminReports = () => {
 
   return (
     <AdminLayout>
-      <section className="p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <motion.div 
           initial={{ opacity: 0, y: 20 }} 
           animate={{ opacity: 1, y: 0 }}

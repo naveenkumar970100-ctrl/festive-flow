@@ -1,20 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { useAuth, UserRole } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Layout from "@/components/Layout";
 import { toast } from "sonner";
-import { Mail, Lock, User, ArrowRight } from "lucide-react";
-import { dashboardPaths, roleLabels } from "@/lib/auth";
+import { Mail, Lock, User, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { apiRegister } from "@/lib/api";
 import { Link } from "react-router-dom";
-import { setSessionActive } from "@/lib/session";
-
 const Register = () => {
-  const { role, setRole, setIsLoggedIn, setToken, setUser, isLoggedIn } = useAuth();
+  const { role } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
@@ -23,53 +20,18 @@ const Register = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  // Redirect if already logged in
-  useEffect(() => {
-    console.log('📋 Register page - checking auth state:', { isLoggedIn, role });
-    if (isLoggedIn && role) {
-      if (!redirectParam) {
-        localStorage.removeItem("authReturnTo");
-      }
-      if (redirectParam) {
-        navigate(redirectParam, { replace: true });
-      } else {
-        console.log('✅ Already registered/logged in, redirecting to dashboard:', dashboardPaths[role]);
-        navigate(dashboardPaths[role], { replace: true });
-      }
-    }
-  }, [isLoggedIn, role, navigate, redirectParam]);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const payloadRole = role;
-      const res = await apiRegister({ name, email, password, role: payloadRole });
-      const userRole = res?.user?.role === "user" ? "customer" : res?.user?.role;
-      
-      // Update localStorage immediately
-      localStorage.setItem("token", res?.token || "");
-      localStorage.setItem("user", JSON.stringify(res?.user ? {
-        id: res.user.id,
-        name: res.user.name,
-        email: res.user.email,
-        role: userRole,
-      } : {}));
-      localStorage.setItem("role", userRole);
+      await apiRegister({ name, email, password, role: payloadRole });
 
-      // Update state
-      setToken(res?.token || null);
-      setUser(res?.user ? { id: res.user.id, name: res.user.name, email: res.user.email, role: userRole } : null);
-      setRole(userRole);
-      setIsLoggedIn(true);
-      setSessionActive();
-      
-      toast.success(`${roleLabels[userRole]} account created successfully!`);
-      const target = redirectParam || dashboardPaths[userRole];
-      if (!redirectParam) {
-        localStorage.removeItem("authReturnTo");
-      }
-      navigate(target, { replace: true });
+      // Don't auto-login — show success and redirect to login
+      toast.success("Account created! Please sign in to continue.");
+      const loginUrl = `/login${redirectParam ? `?redirect=${encodeURIComponent(redirectParam)}` : ""}`;
+      navigate(loginUrl, { replace: true });
     } catch (err: any) {
       toast.error(err?.message || "Something went wrong");
     }
@@ -77,7 +39,7 @@ const Register = () => {
 
   return (
     <Layout>
-      <section className="flex min-h-[80vh] items-center justify-center py-12">
+      <section className="flex min-h-[80vh] items-center justify-center py-12 px-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -107,7 +69,15 @@ const Register = () => {
               <Label className="text-sm text-muted-foreground">Password</Label>
               <div className="relative mt-1">
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input type="password" placeholder="••••••••" className="border-border bg-secondary pl-10" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input type={showPassword ? "text" : "password"} placeholder="••••••••" className="border-border bg-secondary pl-10 pr-10" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(v => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
             </div>
 
@@ -133,3 +103,4 @@ const Register = () => {
 };
 
 export default Register;
+

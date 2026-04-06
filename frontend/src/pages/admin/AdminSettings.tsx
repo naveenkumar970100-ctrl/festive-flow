@@ -34,7 +34,7 @@ const AdminSettings = () => {
 
   return (
     <AdminLayout>
-      <section className="p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-1">
             <span className="text-muted-foreground text-sm">Welcome back,</span>

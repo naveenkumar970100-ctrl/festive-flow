@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, X, Loader2, Briefcase, CheckCircle2, Star, Users, Zap, Search, Filter, Image as ImageIcon, ChevronLeft, ChevronRight, MapPin, Navigation, Tag, Heart, Ticket, Copy } from "lucide-react";
+import { ArrowRight, X, Loader2, Briefcase, CheckCircle2, Star, Users, Zap, Search, Filter, Image as ImageIcon, ChevronLeft, ChevronRight, MapPin, Navigation, Tag, Heart, Ticket, Copy, Mail } from "lucide-react";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,9 @@ import LocationPicker from "@/components/LocationPicker";
 import ManageCategoriesModal from "@/components/ManageCategoriesModal";
 import SimplePayment from "@/components/SimplePayment";
 import { savePendingServiceBooking, getPendingServiceBooking, clearPendingServiceBooking } from "@/lib/bookingState";
+import ContactMerchantModal from "@/components/ContactMerchantModal";
+
+const PENDING_CONTACT_SVC_KEY = "pendingContactService";
 
 const WHY_US = [
   { icon: Star, title: "Premium Quality", desc: "Every vendor and service is curated to meet the highest standards of quality and professionalism." },
@@ -63,6 +66,23 @@ const Services = () => {
   const [favMap, setFavMap] = useState<Record<string, string>>({});
   const [promoCodes, setPromoCodes] = useState<any[]>([]);
   const [promoLoading, setPromoLoading] = useState(true);
+  // contact organiser
+  const [contactService, setContactService] = useState<any>(null);
+
+  // Auto-open contact modal after login redirect
+  useEffect(() => {
+    if (!isLoggedIn || services.length === 0) return;
+    try {
+      const pendingId = localStorage.getItem(PENDING_CONTACT_SVC_KEY);
+      if (pendingId) {
+        const svc = services.find((s: any) => s._id === pendingId);
+        if (svc) {
+          localStorage.removeItem(PENDING_CONTACT_SVC_KEY);
+          setContactService(svc);
+        }
+      }
+    } catch {}
+  }, [isLoggedIn, services]);
 
   useEffect(() => {
     apiListServices()
@@ -160,6 +180,16 @@ const Services = () => {
       setPromoError("");
       setShowServiceModal(true);
     }
+  };
+
+  const handleContactService = (svc: any) => {
+    if (!isLoggedIn) {
+      localStorage.setItem(PENDING_CONTACT_SVC_KEY, svc._id);
+      localStorage.setItem("authReturnTo", "/services");
+      navigate(`/login?redirect=${encodeURIComponent("/services")}`);
+      return;
+    }
+    setContactService(svc);
   };
 
   // Restore pending booking after login redirect
@@ -267,7 +297,7 @@ const Services = () => {
         <img src={servicesHero} alt="Our Services" className="h-[65vh] w-full object-cover" loading="eager" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
         <div className="absolute inset-0 flex items-center">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto">
             <motion.div
               initial={{ opacity: 0, x: -40 }}
               animate={{ opacity: 1, x: 0 }}
@@ -298,7 +328,7 @@ const Services = () => {
 
       {/* ── Stats ─────────────────────────────────────── */}
       <section className="border-y border-border bg-secondary/30 py-10">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <div className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
             {[
               { value: "18+", label: "Service Categories" },
@@ -317,7 +347,7 @@ const Services = () => {
 
       {/* ── Service Cards ─────────────────────────────── */}
       <section className="py-20">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">What We Offer</p>
             <h2 className="font-display mt-3 text-4xl font-bold">
@@ -327,12 +357,7 @@ const Services = () => {
           </motion.div>
 
           {/* Search & Filter */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="mt-8 space-y-4"
-          >
+          <div className="mt-8 space-y-4">
             {/* Search Bar - Extra Large */}
             <div className="relative w-full">
               <Search className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
@@ -406,10 +431,10 @@ const Services = () => {
             {/* Expanded Filter Panel */}
             {showFilters && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="rounded-xl border border-border bg-card p-4 shadow-sm"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                className="rounded-xl border border-border bg-card p-4 shadow-sm overflow-hidden"
               >
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-sm">All Categories</h3>
@@ -438,7 +463,7 @@ const Services = () => {
                 </div>
               </motion.div>
             )}
-          </motion.div>
+          </div>
 
           {loading ? (
             <div className="flex items-center justify-center py-24 gap-2 text-muted-foreground">
@@ -451,7 +476,7 @@ const Services = () => {
               <p className="text-sm">Check back soon or contact us directly.</p>
             </div>
           ) : (
-            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredServices.map((svc, i) => (
                 <motion.div
                   key={svc._id}
@@ -461,7 +486,7 @@ const Services = () => {
                   transition={{ delay: i * 0.07 }}
                   className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
                 >
-                  <div className="relative h-52 overflow-hidden bg-secondary">
+                  <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
                     {imgSrc(svc.image) ? (
                       <img src={imgSrc(svc.image)} alt={svc.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
@@ -492,18 +517,28 @@ const Services = () => {
                       </ul>
                     )}
 
-                    {/* View Details Button */}
-                    <Button
-                      variant="outline"
-                      className="mt-4 w-full border-primary text-primary hover:bg-primary/10"
-                      onClick={() => navigate(`/services/${svc._id}`)}
-                    >
-                      View Details
-                    </Button>
+                    <div className="flex-1" />
 
-                    <Button className="mt-3 w-full bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => openBook(svc)}>
-                      Book Now
-                    </Button>
+                    <div className="mt-4 flex flex-col gap-2">
+                      <Button
+                        variant="outline"
+                        className="w-full border-primary text-primary hover:bg-primary/10"
+                        onClick={() => navigate(`/services/${svc._id}`)}
+                      >
+                        View Details
+                      </Button>
+                      <Button className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => openBook(svc)}>
+                        Book Now
+                      </Button>
+                      {svc.createdBy && (
+                        <button
+                          onClick={() => handleContactService(svc)}
+                          className="w-full rounded-lg py-1.5 text-xs font-medium border border-border hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1.5"
+                        >
+                          <Mail className="h-3.5 w-3.5" /> Contact Organiser
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               ))}
@@ -515,7 +550,7 @@ const Services = () => {
       {/* Promo Codes Section */}
       {!promoLoading && promoCodes.length > 0 && (
         <section className="py-20 bg-secondary/30">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto">
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
@@ -573,7 +608,7 @@ const Services = () => {
 
       {/* ── Why Choose Us + Second Image ─────────────── */}
       <section className="bg-secondary/20 py-20">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <div className="grid items-center gap-14 lg:grid-cols-2">
             {/* Second image */}
             <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="relative">
@@ -617,7 +652,7 @@ const Services = () => {
       </section>
 
       {/* ── How It Works ──────────────────────────────── */}
-      <section className="container mx-auto px-4 py-20">
+      <section className="container mx-auto py-20">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12 text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">How It Works</p>
           <h2 className="font-display mt-3 text-4xl font-bold">Book a service in 4 simple steps</h2>
@@ -641,7 +676,7 @@ const Services = () => {
       </section>
 
       {/* ── CTA ───────────────────────────────────────── */}
-      <section className="container mx-auto px-4 pb-20">
+      <section className="container mx-auto pb-20">
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl bg-gradient-to-br from-primary/20 via-secondary to-background border border-primary/20 p-12 text-center">
           <h2 className="font-display text-4xl font-bold">Ready to start planning?</h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
@@ -1126,11 +1161,21 @@ const Services = () => {
           onCategoriesChanged={loadCategories}
         />
       )}
+
+      {contactService && (
+        <ContactMerchantModal
+          itemTitle={contactService.name}
+          serviceId={contactService._id}
+          merchantId={contactService.createdBy?._id || contactService.createdBy}
+          onClose={() => setContactService(null)}
+        />
+      )}
     </Layout>
   );
 };
 
 export default Services;
+
 
 
 

@@ -903,6 +903,52 @@ router.patch("/:id/pay", verifyToken, async (req, res) => {
       { new: true }
     ).populate("customer assignedTo event service");
 
+    // Create Transaction records for service payments
+    if (updatedBooking.assignedTo && updatedBooking.price > 0) {
+      try {
+        const Transaction = (await import("../models/Transaction.js")).default;
+        const Settings = (await import("../models/Settings.js")).default;
+
+        const commissionSetting = await Settings.findOne({ key: "commissionRate" });
+        const commissionRate = commissionSetting ? Number(commissionSetting.value) : 10;
+
+        const amountForTransaction = paymentType === "advance"
+          ? updatedBooking.advanceAmount
+          : paymentType === "remaining"
+          ? updatedBooking.remainingAmount
+          : updatedBooking.price;
+
+        const commissionAmount = Math.round((amountForTransaction * commissionRate) / 100);
+        const merchantEarning = amountForTransaction - commissionAmount;
+        const label = paymentType === "advance" ? "Advance payment" : paymentType === "remaining" ? "Final payment" : "Full payment";
+        const bookingName = updatedBooking.serviceName || updatedBooking.event?.title || "Booking";
+
+        await Transaction.create({
+          merchant: updatedBooking.assignedTo._id,
+          booking: updatedBooking._id,
+          type: "earning",
+          amount: merchantEarning,
+          description: `${label}: ${bookingName} (after ${commissionRate}% commission)`,
+          status: "completed",
+          relatedId: payId,
+          metadata: { bookingId: updatedBooking._id, bookingName, grossAmount: amountForTransaction, commissionRate, commissionAmount, paymentType }
+        });
+
+        await Transaction.create({
+          merchant: updatedBooking.assignedTo._id,
+          booking: updatedBooking._id,
+          type: "commission_deduction",
+          amount: commissionAmount,
+          description: `Platform commission (${commissionRate}%) for: ${bookingName}`,
+          status: "completed",
+          relatedId: payId,
+          metadata: { bookingId: updatedBooking._id, commissionRate, grossAmount: amountForTransaction, paymentType }
+        });
+      } catch (txErr) {
+        console.error("Failed to create transaction records for service payment:", txErr.message);
+      }
+    }
+
     // Create notification for customer
     const amountPaid = paymentType === "advance" ? updatedBooking.advanceAmount : (paymentType === "remaining" ? updatedBooking.remainingAmount : updatedBooking.price);
     await createNotification(

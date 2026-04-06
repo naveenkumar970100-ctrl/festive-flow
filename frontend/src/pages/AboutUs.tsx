@@ -75,7 +75,7 @@ const AboutUs = () => (
       />
       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
       <div className="absolute inset-0 flex items-center">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
@@ -106,7 +106,7 @@ const AboutUs = () => (
 
     {/* ── Stats ─────────────────────────────────────── */}
     <section className="border-y border-border bg-secondary/30 py-10">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto">
         <div className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
           {stats.map((s, i) => (
             <motion.div
@@ -125,7 +125,7 @@ const AboutUs = () => (
     </section>
 
     {/* ── Who we are + Second Image ─────────────────── */}
-    <section className="container mx-auto px-4 py-20">
+    <section className="container mx-auto py-20">
       <div className="grid items-center gap-12 lg:grid-cols-2">
         {/* Text */}
         <motion.div
@@ -186,7 +186,7 @@ const AboutUs = () => (
 
     {/* ── Our Values ────────────────────────────────── */}
     <section className="bg-secondary/20 py-20">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -218,7 +218,7 @@ const AboutUs = () => (
     </section>
 
     {/* ── How We Work ───────────────────────────────── */}
-    <section className="container mx-auto px-4 py-20">
+    <section className="container mx-auto py-20">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -256,7 +256,7 @@ const AboutUs = () => (
 
     {/* ── Meet the Team ─────────────────────────────── */}
     <section className="bg-secondary/20 py-20">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -295,7 +295,7 @@ const AboutUs = () => (
     </section>
 
     {/* ── CTA ───────────────────────────────────────── */}
-    <section className="container mx-auto px-4 py-20">
+    <section className="container mx-auto py-20">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -322,4 +322,5 @@ const AboutUs = () => (
 );
 
 export default AboutUs;
+
 

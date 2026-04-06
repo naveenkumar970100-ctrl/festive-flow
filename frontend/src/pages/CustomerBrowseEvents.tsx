@@ -175,8 +175,8 @@ const CustomerBrowseEvents = () => {
 
   return (
     <CustomerLayout>
-      <section className="p-8">
-        <div className="container mx-auto px-4">
+      <section className="py-6 sm:py-8 lg:py-10">
+        <div className="container mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center gap-3 mb-6">
               <Link to="/customer-dashboard">
@@ -424,7 +424,7 @@ const CustomerBrowseEvents = () => {
               )}
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((event, idx) => (
                 <motion.div
                   key={event._id}
@@ -433,72 +433,78 @@ const CustomerBrowseEvents = () => {
                   transition={{ delay: idx * 0.04 }}
                   className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
                 >
-                  <div className="relative h-48 overflow-hidden bg-secondary">
+                  {/* Image */}
+                  <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
                     {imgSrc(event.image) ? (
                       <img src={imgSrc(event.image)} alt={event.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
                       <div className="flex h-full items-center justify-center"><CalendarDays className="h-12 w-12 opacity-20" /></div>
                     )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                     {event.category && (
                       <span className="absolute top-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
                         {event.category}
                       </span>
                     )}
+                    <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                      {event.price > 0 ? `From ₹${event.price}` : "Free"}
+                    </span>
                     {role === "customer" && (
                       <button
                         onClick={e => { e.stopPropagation(); handleToggleFavorite(event._id); }}
                         className="absolute top-3 right-3 rounded-full bg-black/50 p-1.5 backdrop-blur-sm hover:bg-black/70 transition-colors"
                       >
-                        <svg className={`h-4 w-4 ${favMap[event._id] ? "fill-red-500 text-red-500" : "text-muted-foreground"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} fill="none">
+                        <svg className={`h-4 w-4 ${favMap[event._id] ? "fill-red-500 text-red-500" : "text-white"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} fill="none">
                           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                         </svg>
                       </button>
                     )}
                   </div>
-                  <div className="p-4 flex flex-col flex-1">
-                    <h3 className="font-display text-base font-semibold">{event.title}</h3>
-                    {event.createdBy?.name && (
-                      <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                        <span className="text-primary">👤</span> {event.createdBy.name}
-                      </p>
-                    )}
-                    {event.location && <p className="text-xs text-muted-foreground mt-1">📍 {event.location}</p>}
-                    {event.datetime && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        📅 {new Date(event.datetime).toLocaleDateString()} &nbsp;🕐 {new Date(event.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </p>
-                    )}
-                    {event.price > 0 && <p className="text-xs font-semibold text-primary mt-1">From ₹{event.price}</p>}
-                    {event.description && <p className="text-xs text-muted-foreground mt-2 line-clamp-2">{event.description}</p>}
 
-                    {/* Gallery thumbnails */}
-                    {event.gallery?.length > 0 && (
-                      <div className="mt-3 grid grid-cols-4 gap-1">
-                        {event.gallery.slice(0, 4).map((img: string, gIdx: number) => (
-                          <div key={gIdx} className="relative aspect-square rounded overflow-hidden bg-secondary">
-                            <img src={imgSrc(img)} alt={`Gallery ${gIdx + 1}`} className="h-full w-full object-cover" />
-                            {gIdx === 3 && event.gallery.length > 4 && (
-                              <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                                <span className="text-white text-xs font-bold">+{event.gallery.length - 4}</span>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                  {/* Content */}
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="font-display text-lg font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+                      {event.title}
+                    </h3>
+                    <ul className="mt-3 space-y-1">
+                      {event.category && (
+                        <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                          {event.category} event
+                        </li>
+                      )}
+                      {event.datetime && (
+                        <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                          {new Date(event.datetime).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                        </li>
+                      )}
+                      {event.location && (
+                        <li className="flex items-center gap-2 text-xs text-muted-foreground line-clamp-1">
+                          <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                          {event.location}
+                        </li>
+                      )}
+                    </ul>
 
-                    <div className="mt-auto pt-4 flex gap-2">
-                      <Button variant="outline" className="flex-1" onClick={() => goToDetail(event)}>View Details</Button>
-                      <Button className="flex-1 bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => goToDetail(event)}>Book Now</Button>
+                    <div className="flex-1" />
+
+                    <div className="mt-5 flex flex-col gap-2">
+                      <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary/10" onClick={() => goToDetail(event)}>
+                        View Details
+                      </Button>
+                      <Button className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => goToDetail(event)}>
+                        Book Now
+                      </Button>
+                      {event.createdBy && (
+                        <button
+                          onClick={() => setContactEvent(event)}
+                          className="w-full rounded-lg py-1.5 text-xs font-medium border border-border hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1.5"
+                        >
+                          <Mail className="h-3.5 w-3.5" /> Contact Organiser
+                        </button>
+                      )}
                     </div>
-                    {event.createdBy && (
-                      <button
-                        onClick={() => setContactEvent(event)}
-                        className="mt-2 w-full rounded-lg py-2 text-xs font-medium border border-border bg-card hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1.5"
-                      >
-                        <Mail className="h-3.5 w-3.5" /> Contact Organiser
-                      </button>
-                    )}
                   </div>
                 </motion.div>
               ))}
@@ -518,6 +524,7 @@ const CustomerBrowseEvents = () => {
 };
 
 export default CustomerBrowseEvents;
+
 
 
 

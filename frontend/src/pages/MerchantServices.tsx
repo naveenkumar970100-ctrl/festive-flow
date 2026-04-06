@@ -157,7 +157,7 @@ const MerchantServices = () => {
 
   return (
     <MerchantLayout>
-      <section className="p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
           <div>
             <h1 className="font-display text-3xl font-bold">
@@ -364,77 +364,69 @@ const MerchantServices = () => {
               <p className="text-xs mt-1">Click "New Service" to create your first service. Only your services are shown here.</p>
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {services.map((svc) => (
                 <motion.div
                   key={svc._id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-xl border border-border bg-card overflow-hidden flex flex-col"
+                  className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
                 >
                   {/* Image */}
-                  <div className="relative h-40 bg-secondary">
+                  <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
                     {svc.image ? (
-                      <img src={imgSrc(svc.image)} alt={svc.name} className="h-full w-full object-cover" />
+                      <img src={imgSrc(svc.image)} alt={svc.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
                       <div className="flex h-full items-center justify-center text-muted-foreground">
-                        <Briefcase className="h-10 w-10 opacity-30" />
+                        <Briefcase className="h-12 w-12 opacity-30" />
                       </div>
                     )}
-                    <span className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-xs font-semibold ${svc.active !== false
-                        ? "bg-green-500/20 text-green-400"
-                        : "bg-red-500/20 text-red-400"
-                      }`}>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                    <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                      From ₹{svc.price}
+                    </span>
+                    <span className={`absolute top-3 right-3 rounded-full px-2 py-0.5 text-xs font-semibold ${svc.active !== false ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}>
                       {svc.active !== false ? "Active" : "Inactive"}
                     </span>
                   </div>
 
                   {/* Info */}
-                  <div className="p-4 flex flex-col gap-1 flex-1">
-                    <p className="font-display font-semibold text-sm">{svc.name}</p>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Tag className="h-3 w-3" /> {svc.category} · <span className="text-foreground font-medium">₹{svc.price}</span>
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="font-display font-semibold text-lg line-clamp-1">{svc.name}</h3>
+                    <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                      <Tag className="h-3 w-3" /> {svc.category}
                     </p>
-                    {svc.description && (
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{svc.description}</p>
-                    )}
                     {svc.highlights?.length > 0 && (
-                      <ul className="mt-2 space-y-0.5">
-                        {svc.highlights.slice(0, 3).map((h: string, i: number) => (
-                          <li key={i} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <span className="h-1 w-1 rounded-full bg-primary inline-block shrink-0" />
+                      <ul className="mt-3 space-y-1">
+                        {svc.highlights.slice(0, 2).map((h: string, i: number) => (
+                          <li key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
                             {h}
                           </li>
                         ))}
+                        {svc.highlights.length > 2 && (
+                          <li className="text-xs text-primary font-medium pl-3">+{svc.highlights.length - 2} more</li>
+                        )}
                       </ul>
                     )}
-                    {svc.addOns?.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1">
-                        {svc.addOns.map((a: any, i: number) => (
-                          <span key={i} className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-xs text-primary font-medium">
-                            +{a.name} ₹{a.price}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
 
-                  {/* Actions — matches Events page buttons */}
-                  <div className="flex gap-2 px-4 pb-4">
-                    <Button size="sm" variant="outline" className="flex-1" onClick={() => openEdit(svc)}>
-                      <Pencil className="mr-1 h-3 w-3" /> Edit
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
-                      disabled={deleting === svc._id}
-                      onClick={() => handleDelete(svc._id)}
-                    >
-                      {deleting === svc._id
-                        ? <Loader2 className="h-4 w-4 animate-spin" />
-                        : <Trash2 className="h-4 w-4" />}
-                    </Button>
+                    <div className="flex-1" />
+
+                    {/* Actions */}
+                    <div className="mt-5 flex gap-2">
+                      <Button size="sm" variant="outline" className="flex-1" onClick={() => openEdit(svc)}>
+                        <Pencil className="mr-1 h-3 w-3" /> Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                        disabled={deleting === svc._id}
+                        onClick={() => handleDelete(svc._id)}
+                      >
+                        {deleting === svc._id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                      </Button>
+                    </div>
                   </div>
                 </motion.div>
               ))}
@@ -447,5 +439,6 @@ const MerchantServices = () => {
 };
 
 export default MerchantServices;
+
 
 

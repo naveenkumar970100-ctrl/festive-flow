@@ -240,7 +240,7 @@ const MerchantEvents = () => {
 
   return (
     <MerchantLayout>
-      <section className="p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="font-display text-3xl font-bold">
@@ -271,10 +271,10 @@ const MerchantEvents = () => {
                 key={ev._id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="group rounded-xl border border-border bg-card overflow-hidden hover-lift"
+                className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
               >
                 {/* Image */}
-                <div className="relative h-48 overflow-hidden bg-secondary">
+                <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
                   {imgSrc(ev.image) ? (
                     <img src={imgSrc(ev.image)} alt={ev.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   ) : (
@@ -304,29 +304,26 @@ const MerchantEvents = () => {
                 </div>
 
                 {/* Info */}
-                <div className="p-4 flex flex-col gap-1 flex-1">
-                  <h3 className="font-display font-semibold text-lg">{ev.title}</h3>
-                  
-                  {/* Ticket stats for ticketed events */}
+                <div className="p-5 flex flex-col flex-1">
+                  <h3 className="font-display font-semibold text-lg line-clamp-1">{ev.title}</h3>
+                  <p className="text-xs text-muted-foreground mt-1">{ev.location}</p>
+                  <p className="text-xs text-muted-foreground">{new Date(ev.datetime).toLocaleString()}</p>
+
+                  {/* Ticket stats */}
                   {ev.eventType === "ticketed" && (
-                    <div className="mt-2 border-b border-border pb-2">
+                    <div className="mt-3 border-t border-border pt-2">
                       <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1 mb-1">
                         <Ticket className="h-3 w-3" /> Tickets Booked:
                       </p>
                       {(() => {
-                        // Collect all ticket tiers from normal or day/night sessions
                         const allTickets: { type: string; available: number; sold: number }[] = [];
                         if (ev.hasMultipleSessions && ev.sessions) {
                           ["day", "night"].forEach((s) => {
                             if (ev.sessions[s]?.enabled && ev.sessions[s]?.tickets) {
                               ev.sessions[s].tickets.forEach((t: any) => {
                                 const existing = allTickets.find(x => x.type === t.type);
-                                if (existing) {
-                                  existing.available += t.available || 0;
-                                  existing.sold += t.sold || 0;
-                                } else {
-                                  allTickets.push({ type: t.type, available: t.available || 0, sold: t.sold || 0 });
-                                }
+                                if (existing) { existing.available += t.available || 0; existing.sold += t.sold || 0; }
+                                else allTickets.push({ type: t.type, available: t.available || 0, sold: t.sold || 0 });
                               });
                             }
                           });
@@ -340,9 +337,7 @@ const MerchantEvents = () => {
                             <div className="flex items-center gap-1 text-xs mb-1">
                               <span className="font-semibold text-primary">{totalSold}</span>
                               <span className="text-muted-foreground">/ {totalAvailable} total</span>
-                              {totalSold >= totalAvailable && totalAvailable > 0 && (
-                                <span className="ml-1 text-red-500 font-semibold">Sold Out</span>
-                              )}
+                              {totalSold >= totalAvailable && totalAvailable > 0 && <span className="ml-1 text-red-500 font-semibold">Sold Out</span>}
                             </div>
                             {allTickets.map((t) => {
                               const remaining = t.available - t.sold;
@@ -360,51 +355,32 @@ const MerchantEvents = () => {
                       })()}
                     </div>
                   )}
-                  
-                  <p className="text-xs text-muted-foreground">{ev.location}</p>
-                  <p className="text-xs text-muted-foreground">{new Date(ev.datetime).toLocaleString()}</p>
 
-                  {/* Attendees count for fullService events */}
                   {ev.eventType === "fullService" && (
-                    <div className="mt-1 flex items-center gap-1 text-xs">
+                    <div className="mt-2 flex items-center gap-1 text-xs">
                       <span className="text-muted-foreground">👥 Attendees:</span>
                       <span className="font-semibold text-primary">{ev.attendeesCount || 0}</span>
-                      {ev.maxAttendees > 0 && (
-                        <>
-                          <span className="text-muted-foreground">/ {ev.maxAttendees}</span>
-                          {ev.attendeesCount >= ev.maxAttendees && (
-                            <span className="ml-1 text-red-500 font-semibold">Full</span>
-                          )}
-                        </>
-                      )}
+                      {ev.maxAttendees > 0 && <span className="text-muted-foreground">/ {ev.maxAttendees}</span>}
                     </div>
                   )}
 
-                  <div className="mt-2 flex items-center justify-between">
+                  <div className="flex-1" />
+
+                  <div className="mt-4 flex items-center justify-between">
                     <span className="text-sm font-semibold text-primary">
                       {ev.eventType === "ticketed"
                         ? (() => {
                             const allPrices: number[] = [];
                             if (ev.hasMultipleSessions && ev.sessions) {
-                              ["day", "night"].forEach((s) => {
-                                if (ev.sessions[s]?.enabled && ev.sessions[s]?.tickets) {
-                                  ev.sessions[s].tickets.forEach((t: any) => { if (t.price > 0) allPrices.push(t.price); });
-                                }
-                              });
-                            } else {
-                              (ev.tickets || []).forEach((t: any) => { if (t.price > 0) allPrices.push(t.price); });
-                            }
-                            if (allPrices.length === 0) return "Free";
-                            const min = Math.min(...allPrices);
-                            const max = Math.max(...allPrices);
+                              ["day", "night"].forEach((s) => { if (ev.sessions[s]?.enabled) ev.sessions[s].tickets?.forEach((t: any) => { if (t.price > 0) allPrices.push(t.price); }); });
+                            } else { (ev.tickets || []).forEach((t: any) => { if (t.price > 0) allPrices.push(t.price); }); }
+                            if (!allPrices.length) return "Free";
+                            const min = Math.min(...allPrices), max = Math.max(...allPrices);
                             return min === max ? `₹${min}` : `₹${min} – ₹${max}`;
                           })()
                         : `₹${ev.price}`}
                     </span>
-                    <span className={`rounded-full px-2 py-1 text-xs font-semibold capitalize ${ev.status === "upcoming" ? "bg-blue-500/15 text-blue-400" :
-                      ev.status === "ongoing" ? "bg-green-500/15 text-green-400" :
-                        "bg-gray-500/15 text-gray-400"
-                      }`}>
+                    <span className={`rounded-full px-2 py-1 text-xs font-semibold capitalize ${ev.status === "upcoming" ? "bg-blue-500/15 text-blue-400" : ev.status === "ongoing" ? "bg-green-500/15 text-green-400" : "bg-gray-500/15 text-gray-400"}`}>
                       {ev.status}
                     </span>
                   </div>
@@ -1070,6 +1046,7 @@ const MerchantEvents = () => {
 };
 
 export default MerchantEvents;
+
 
 
 

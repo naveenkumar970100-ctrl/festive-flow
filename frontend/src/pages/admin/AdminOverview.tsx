@@ -85,8 +85,15 @@ const AdminOverview = () => {
   const totalUsers = allUsers.filter((u) => u.role === "user").length;
   const totalMerchants = merchants.length;
   const totalRevenue = allBookings
-    .filter((b) => b.status === "completed" || (b.status === "confirmed" && b.paymentStatus === "paid") || b.status === "paid")
-    .reduce((s: number, b: any) => s + (b.price || 0), 0);
+    .filter((b) => 
+      b.status === "completed" || 
+      (b.paymentStatus === "paid" && ["paid", "confirmed", "accepted", "processing"].includes(b.status)) ||
+      (b.paymentStatus === "partially_paid" && ["paid", "confirmed", "accepted", "processing"].includes(b.status))
+    )
+    .reduce((s: number, b: any) => {
+      const paidAmt = (b.paymentStatus === "partially_paid" && b.isAdvancePaid) ? (b.advanceAmount || 0) : (b.price || 0);
+      return s + paidAmt;
+    }, 0);
 
   const filteredHistory = historyTab === "all"
     ? allBookings
@@ -94,7 +101,7 @@ const AdminOverview = () => {
 
   return (
     <AdminLayout>
-      <section className="p-4 sm:p-6 lg:p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-2">
             <span className="text-muted-foreground text-lg">Welcome back,</span>

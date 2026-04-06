@@ -7,7 +7,14 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: {
+        DEFAULT: "1.25rem",
+        sm: "2rem",
+        md: "2.5rem",
+        lg: "3.5rem",
+        xl: "4rem",
+        "2xl": "5rem",
+      },
       screens: {
         sm: "100%",
         md: "100%",
@@ -18,8 +25,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['Playfair Display', 'serif'],
-        body: ['Inter', 'sans-serif'],
+        display: ['"Noto Sans Display"', 'sans-serif'],
+        body: ['"Noto Sans Display"', 'sans-serif'],
+        sans: ['"Noto Sans Display"', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

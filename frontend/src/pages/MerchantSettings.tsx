@@ -68,8 +68,8 @@ const handlePasswordChange = async (e: React.FormEvent) => {
 
  return (
    <MerchantLayout>
-     <section className="p-8">
-      <div className="container mx-auto px-4">
+     <section className="py-6 sm:py-8 lg:py-10">
+      <div className="container mx-auto">
          <Link to="/merchant-dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary">
            <ArrowLeft className="h-4 w-4" /> Back to Dashboard
          </Link>
@@ -230,4 +230,5 @@ const handlePasswordChange = async (e: React.FormEvent) => {
 };
 
 export default MerchantSettings;
+
 

@@ -11,7 +11,7 @@ const MerchantLayout = ({ children }: { children: ReactNode }) => {
       <Navbar hideDashboardLinks={true} />
       <div className="flex flex-1 w-full pt-16">
         <MerchantSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} onToggle={() => setSidebarOpen(o => !o)} />
-        <main className="flex-1 w-full overflow-auto min-w-0 pl-10 sm:pl-0">{children}</main>
+        <main className="flex-1 w-full overflow-auto min-w-0 pl-14 sm:pl-8 pr-6 sm:pr-8 lg:px-12">{children}</main>
       </div>
       <Footer />
     </div>

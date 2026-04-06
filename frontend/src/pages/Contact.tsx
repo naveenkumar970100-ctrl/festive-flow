@@ -44,7 +44,7 @@ const Contact = () => {
         <img src={contactHero} alt="Event planning consultation" className="h-[65vh] w-full object-cover" loading="eager" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
         <div className="absolute inset-0 flex items-center">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto">
             <motion.div initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="max-w-xl">
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Contact Us</p>
               <h1 className="mt-4 font-display text-5xl font-bold leading-tight text-white md:text-6xl">
@@ -70,7 +70,7 @@ const Contact = () => {
 
       {/* ── Stats ───────────────────────────────────── */}
       <section className="border-y border-border bg-secondary/30 py-10">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <div className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
             {[
               { value: "< 2 hrs", label: "Avg. Response Time" },
@@ -88,7 +88,7 @@ const Contact = () => {
       </section>
 
       {/* ── Contact Info + Form ─────────────────────── */}
-      <section className="container mx-auto px-4 py-20">
+      <section className="container mx-auto py-20">
         <div className="grid gap-12 lg:grid-cols-2">
           {/* Left: Contact info */}
           <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
@@ -175,7 +175,7 @@ const Contact = () => {
       </section>
 
       {/* ── CTA ─────────────────────────────────────── */}
-      <section className="container mx-auto px-4 pb-20">
+      <section className="container mx-auto pb-20">
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl bg-gradient-to-br from-primary/20 via-secondary to-background border border-primary/20 p-12 text-center">
           <h2 className="font-display text-4xl font-bold">Still have questions?</h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
@@ -198,4 +198,5 @@ const Contact = () => {
 };
 
 export default Contact;
+
 

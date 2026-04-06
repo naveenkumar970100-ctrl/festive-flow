@@ -7,7 +7,7 @@ const Footer = () => {
   const supportEmail = useSupportEmail();
   return (
   <footer className="border-t border-border bg-secondary/50 py-12 w-full">
-    <div className="w-full px-6">
+    <div className="w-full px-6 lg:px-10">
       <div className="grid gap-8 md:grid-cols-4">
         <div>
           <div className="mb-4 flex items-center gap-2">

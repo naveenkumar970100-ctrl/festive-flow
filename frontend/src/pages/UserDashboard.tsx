@@ -305,17 +305,17 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
 
   return (
     <CustomerLayout>
-      <section className="px-3 py-3 sm:p-6 lg:p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <div className="w-full">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
             <div>
-              <div className="mb-0.5 flex items-center gap-1.5">
-                <span className="text-muted-foreground text-sm sm:text-base">{t("welcome_back")},</span>
-                <span className="font-display text-base sm:text-xl font-bold text-gradient">
+              <div className="mb-1 flex items-center gap-2">
+                <span className="text-muted-foreground text-lg sm:text-xl">{t("welcome_back")},</span>
+                <span className="font-display text-xl sm:text-3xl font-bold text-gradient">
                   {user?.name || 'Customer'}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground hidden sm:block">{t("track_bookings")}</p>
+              <p className="text-sm text-muted-foreground hidden sm:block">{t("track_bookings")}</p>
             </div>
             
             {/* Search Section */}
@@ -398,7 +398,7 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                       <h3 className="font-display text-xl font-bold mb-4 flex items-center gap-2">
                         <Ticket className="h-5 w-5 text-primary" /> {t("events_count")} ({filteredEvents.length})
                       </h3>
-                      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {filteredEvents.map((event, idx) => (
                           <motion.div
                             key={event._id}
@@ -419,48 +419,62 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                       <h3 className="font-display text-xl font-bold mb-4 flex items-center gap-2">
                         <Clock className="h-5 w-5 text-primary" /> {t("services_count")} ({filteredServices.length})
                       </h3>
-                      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {filteredServices.map((service, idx) => (
                           <motion.div
                             key={service._id}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: idx * 0.05 }}
-                            className="rounded-xl border border-border bg-card overflow-hidden hover-lift group"
+                            className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
                           >
-                            {service.image && (
-                              <Link to={`/customer-dashboard/services/${service._id}`}>
-                                <div className="relative h-36 overflow-hidden bg-secondary">
-                                  <img
-                                    src={service.image.startsWith("http") ? service.image : `${API_URL}${service.image}`}
-                                    alt={service.name}
-                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                  />
-                                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                                  {service.category && (
-                                    <span className="absolute top-2 left-2 rounded-full bg-gradient-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
-                                      {service.category}
-                                    </span>
-                                  )}
+                            <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
+                              {service.image ? (
+                                <img
+                                  src={service.image.startsWith("http") ? service.image : `${API_URL}${service.image}`}
+                                  alt={service.name}
+                                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                              ) : (
+                                <div className="flex h-full items-center justify-center text-muted-foreground">
+                                  <Clock className="h-12 w-12 opacity-20" />
                                 </div>
-                              </Link>
-                            )}
-                            <div className="p-4">
-                              {!service.image && service.category && (
-                                <p className="text-xs text-muted-foreground mb-1">{service.category}</p>
                               )}
-                              <Link to={`/customer-dashboard/services/${service._id}`}>
-                                <p className="font-display font-semibold line-clamp-1 hover:text-primary transition-colors">{service.name}</p>
-                              </Link>
-                              {service.description && (
-                                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{service.description}</p>
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                              <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                                From ₹{service.price}
+                              </span>
+                            </div>
+                            <div className="p-5 flex flex-col flex-1">
+                              <h3 className="font-display text-lg font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+                                {service.name}
+                              </h3>
+                              {service.highlights?.length > 0 && (
+                                <ul className="mt-3 space-y-1">
+                                  {service.highlights.slice(0, 2).map((h: string, hi: number) => (
+                                    <li key={hi} className="flex items-center gap-2 text-xs text-muted-foreground">
+                                      <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                                      {h}
+                                    </li>
+                                  ))}
+                                  {service.highlights.length > 2 && (
+                                    <li className="text-xs text-primary font-medium pl-3">+{service.highlights.length - 2} more</li>
+                                  )}
+                                </ul>
                               )}
-                              <p className="text-sm font-semibold text-primary mt-2">{t("from_price")} ₹{service.price}</p>
-                              <Link to={`/customer-dashboard/services/${service._id}`}>
-                                <Button className="mt-3 w-full bg-gradient-primary text-primary-foreground hover:opacity-90">
-                                  {t("book_now")}
-                                </Button>
-                              </Link>
+                              <div className="flex-1" />
+                              <div className="mt-5 flex flex-col gap-2">
+                                <Link to={`/customer-dashboard/services/${service._id}`}>
+                                  <button className="w-full rounded-lg py-2 text-sm font-semibold border border-primary text-primary hover:bg-primary/10 transition-all">
+                                    View Details
+                                  </button>
+                                </Link>
+                                <Link to={`/customer-dashboard/services/${service._id}`}>
+                                  <button className="w-full rounded-lg py-2 text-sm font-semibold bg-gradient-primary text-primary-foreground hover:opacity-90 transition-all">
+                                    {t("book_now")}
+                                  </button>
+                                </Link>
+                              </div>
                             </div>
                           </motion.div>
                         ))}
@@ -476,23 +490,23 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
           <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-5">
             {/* Event Categories */}
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-display text-sm sm:text-base font-bold flex items-center gap-1.5">
-                  <CalendarDays className="h-3.5 w-3.5 text-primary" /> Event Categories
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-display text-base sm:text-lg font-bold flex items-center gap-2">
+                  <CalendarDays className="h-5 w-5 text-primary" /> Event Categories
                 </h3>
                 <Link to="/customer-dashboard/browse-events">
-                  <Button size="sm" variant="ghost" className="text-xs gap-1 text-primary h-7 px-2">
-                    View All <ArrowRight className="h-3 w-3" />
+                  <Button size="sm" variant="ghost" className="text-sm gap-1 text-primary">
+                    View All <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 </Link>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2.5">
                 {eventCategories.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No event categories yet.</p>
+                  <p className="text-sm text-muted-foreground">No event categories yet.</p>
                 ) : (
                   eventCategories.map(cat => (
                     <Link key={cat} to={`/customer-dashboard/browse-events?category=${encodeURIComponent(cat)}`}>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary/20 transition-colors cursor-pointer">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/20 transition-colors cursor-pointer">
                         🎫 {cat}
                       </span>
                     </Link>
@@ -503,23 +517,23 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
 
             {/* Service Categories */}
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-display text-sm sm:text-base font-bold flex items-center gap-1.5">
-                  <Briefcase className="h-3.5 w-3.5 text-orange-500" /> Service Categories
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-display text-base sm:text-lg font-bold flex items-center gap-2">
+                  <Briefcase className="h-5 w-5 text-orange-500" /> Service Categories
                 </h3>
                 <Link to="/customer-dashboard/browse-services">
-                  <Button size="sm" variant="ghost" className="text-xs gap-1 text-orange-500 h-7 px-2">
-                    View All <ArrowRight className="h-3 w-3" />
+                  <Button size="sm" variant="ghost" className="text-sm gap-1 text-orange-500">
+                    View All <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 </Link>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2.5">
                 {serviceCategories.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No service categories yet.</p>
+                  <p className="text-sm text-muted-foreground">No service categories yet.</p>
                 ) : (
                   serviceCategories.map(cat => (
                     <Link key={cat} to={`/customer-dashboard/browse-services?category=${encodeURIComponent(cat)}`}>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 text-xs font-medium text-orange-500 hover:bg-orange-500/20 transition-colors cursor-pointer">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 px-4 py-2 text-sm font-medium text-orange-500 hover:bg-orange-500/20 transition-colors cursor-pointer">
                         🛠️ {cat}
                       </span>
                     </Link>
@@ -878,13 +892,13 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                 <p>{t("no_results")}</p>
               </div>
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+              <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {liveEvents.map((event, idx) => (
                   <motion.div
                     key={event._id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.1 }}
+                    transition={{ delay: idx * 0.07 }}
                   >
                     <EventCard event={event} index={idx} />
                   </motion.div>
@@ -1236,40 +1250,64 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                 </Link>
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {services.map((svc) => (
-                  <div key={svc._id} className="rounded-xl border border-border bg-card overflow-hidden hover-lift group">
-                    {svc.image && (
-                      <div className="relative h-36 overflow-hidden bg-secondary">
+              <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {services.map((svc, idx) => (
+                  <motion.div
+                    key={svc._id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.05 }}
+                    className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
+                  >
+                    <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
+                      {svc.image ? (
                         <img
                           src={svc.image.startsWith("http") ? svc.image : `${API_URL}${svc.image}`}
                           alt={svc.name}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                        {svc.category && (
-                          <span className="absolute top-2 left-2 rounded-full bg-gradient-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
-                            {svc.category}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    <div className="p-4">
-                      {!svc.image && svc.category && (
-                        <p className="text-xs text-muted-foreground mb-1">{svc.category}</p>
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-muted-foreground">
+                          <Clock className="h-12 w-12 opacity-20" />
+                        </div>
                       )}
-                      <p className="font-display font-semibold line-clamp-1">{svc.name}</p>
-                      {svc.description && (
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{svc.description}</p>
-                      )}
-                      <p className="text-sm font-semibold text-primary mt-2">From ₹{svc.price}</p>
-                      <Link to={`/customer-dashboard/services/${svc._id}`}>
-                        <Button className="mt-3 w-full bg-gradient-primary text-primary-foreground hover:opacity-90">
-                          Book Now
-                        </Button>
-                      </Link>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                      <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                        From ₹{svc.price}
+                      </span>
                     </div>
-                  </div>
+                    <div className="p-5 flex flex-col flex-1">
+                      <h3 className="font-display text-lg font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+                        {svc.name}
+                      </h3>
+                      {svc.highlights?.length > 0 && (
+                        <ul className="mt-3 space-y-1">
+                          {svc.highlights.slice(0, 2).map((h: string, hi: number) => (
+                            <li key={hi} className="flex items-center gap-2 text-xs text-muted-foreground">
+                              <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                              {h}
+                            </li>
+                          ))}
+                          {svc.highlights.length > 2 && (
+                            <li className="text-xs text-primary font-medium pl-3">+{svc.highlights.length - 2} more</li>
+                          )}
+                        </ul>
+                      )}
+                      <div className="flex-1" />
+                      <div className="mt-5 flex flex-col gap-2">
+                        <Link to={`/customer-dashboard/services/${svc._id}`}>
+                          <button className="w-full rounded-lg py-2 text-sm font-semibold border border-primary text-primary hover:bg-primary/10 transition-all">
+                            View Details
+                          </button>
+                        </Link>
+                        <Link to={`/customer-dashboard/services/${svc._id}`}>
+                          <button className="w-full rounded-lg py-2 text-sm font-semibold bg-gradient-primary text-primary-foreground hover:opacity-90 transition-all">
+                            Book Now
+                          </button>
+                        </Link>
+                      </div>
+                    </div>
+                  </motion.div>
                 ))}
               </div>
             )}
@@ -1354,5 +1392,6 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
 };
 
 export default UserDashboard;
+
 
 

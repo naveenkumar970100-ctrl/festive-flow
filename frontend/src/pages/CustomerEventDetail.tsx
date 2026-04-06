@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowLeft, CalendarDays, Calendar, Clock, MapPin, Users, Loader2,
-  Heart, Share2, Tag, Ticket, X, Check, Star, CheckCircle2, Images,
+  Heart, Share2, Tag, Ticket, X, Check, Star, CheckCircle2, Images, Video,
 } from "lucide-react";
 import CustomerLayout from "@/components/CustomerLayout";
 import { Button } from "@/components/ui/button";
@@ -236,14 +236,14 @@ const CustomerEventDetail = () => {
     <CustomerLayout>
       <div className="min-h-screen">
         {/* Back */}
-        <div className="px-6 pt-6">
+        <div className="px-6 lg:px-12 pt-6">
           <Button variant="ghost" size="sm" onClick={() => navigate("/customer-dashboard/browse-events")}>
             <ArrowLeft className="h-4 w-4 mr-2" /> Back to Events
           </Button>
         </div>
 
         {/* Split layout */}
-        <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+        <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)] px-6 lg:px-12 gap-8 pb-12 mt-6">
 
           {/* LEFT — Image + Info */}
           <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} className="lg:w-1/2 relative">
@@ -384,14 +384,54 @@ const CustomerEventDetail = () => {
           </motion.div>
 
           {/* RIGHT — Booking Form */}
-          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} className="lg:w-1/2 border-l border-border bg-card">
+          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} className="lg:w-1/2 bg-card rounded-2xl border border-border">
             <div className="p-8 max-w-lg mx-auto">
-              <h2 className="font-display text-2xl font-bold mb-1">Book This Event</h2>
+              <h2 className="font-display text-2xl font-bold mb-1">
+                {event.live ? "Event Details" : "Book This Event"}
+              </h2>
               <p className="text-muted-foreground text-sm mb-6">
-                {event.eventType === "ticketed" ? "Select your seats below" : "Pick your spots in the hall"}
+                {event.live ? "This event is currently live" : event.eventType === "ticketed" ? "Select your seats below" : "Pick your spots in the hall"}
               </p>
 
-              {isSoldOut() ? (
+              {/* Live event — show details, hide booking */}
+              {event.live ? (
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-center">
+                    <Video className="mx-auto h-8 w-8 text-red-500 opacity-70 mb-2" />
+                    <p className="font-semibold text-red-500">Live Event — View Only</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Booking is not available while this event is live.
+                    </p>
+                  </div>
+                  {/* Show event info */}
+                  <div className="rounded-xl border border-border bg-secondary/30 p-4 space-y-3">
+                    {event.price > 0 && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Price</span>
+                        <span className="font-bold text-primary">₹{event.price}</span>
+                      </div>
+                    )}
+                    {event.datetime && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Date</span>
+                        <span className="text-sm font-medium">{new Date(event.datetime).toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}</span>
+                      </div>
+                    )}
+                    {event.location && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Location</span>
+                        <span className="text-sm font-medium text-right max-w-[60%]">{event.location}</span>
+                      </div>
+                    )}
+                    {event.attendeesCount !== undefined && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Attending</span>
+                        <span className="text-sm font-medium">{event.attendeesCount} people</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : isSoldOut() ? (
                 <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-8 text-center">
                   <Ticket className="mx-auto h-12 w-12 text-red-500 opacity-50 mb-3" />
                   <p className="font-semibold text-red-500 text-lg">
@@ -652,6 +692,7 @@ const CustomerEventDetail = () => {
 };
 
 export default CustomerEventDetail;
+
 
 
 

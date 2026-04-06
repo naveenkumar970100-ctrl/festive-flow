@@ -32,6 +32,7 @@ const Index = () => {
   const [dbCategories, setDbCategories] = useState<any[]>([]);
   const [promoCodes, setPromoCodes] = useState<any[]>([]);
   const [promoLoading, setPromoLoading] = useState(true);
+  const [showAllPromos, setShowAllPromos] = useState(false);
 
   useEffect(() => {
     apiListCategories("service").then(res => setDbCategories(res.categories || [])).catch(() => {});
@@ -194,7 +195,7 @@ const Index = () => {
         <div className="absolute inset-0" style={{ background: "var(--gradient-glow)" }} />
         
         <div className="relative w-full">
-          <div className="container mx-auto px-4 py-20 pt-28">
+          <div className="container mx-auto py-20 pt-28">
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
@@ -258,7 +259,7 @@ const Index = () => {
 
       {/* Live Events Section */}
       <section className="py-12 sm:py-20 bg-red-500/5">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-8 sm:mb-12">
             <div className="flex items-center gap-3 mb-3">
               <Video className="h-6 w-6 sm:h-8 sm:w-8 text-red-500 shrink-0" />
@@ -281,14 +282,14 @@ const Index = () => {
               <p>No live events at the moment. Check back later!</p>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {liveEvents.map((event, idx) => (
                 <motion.div
                   key={event._id}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
+                  transition={{ delay: idx * 0.07 }}
                 >
                   <EventCard 
                     event={event} 
@@ -315,7 +316,7 @@ const Index = () => {
       {/* Promo Codes Section */}
       {!promoLoading && promoCodes.length > 0 && (
         <section className="py-20 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto">
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
@@ -334,7 +335,7 @@ const Index = () => {
             </motion.div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {promoCodes.slice(0, 6).map((promo, idx) => (
+              {(showAllPromos ? promoCodes : promoCodes.slice(0, 3)).map((promo, idx) => (
                 <motion.div
                   key={promo._id}
                   initial={{ opacity: 0, y: 20 }}
@@ -391,11 +392,18 @@ const Index = () => {
               ))}
             </div>
 
-            {promoCodes.length > 6 && (
+            {promoCodes.length > 3 && (
               <div className="mt-8 text-center">
-                <p className="text-sm text-muted-foreground mb-4">
-                  And {promoCodes.length - 6} more exclusive offers available!
-                </p>
+                <button
+                  onClick={() => setShowAllPromos(v => !v)}
+                  className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/10 px-6 py-2.5 text-sm font-semibold text-amber-600 hover:bg-amber-500/20 transition-colors"
+                >
+                  {showAllPromos ? (
+                    <>Show Less</>
+                  ) : (
+                    <>View All {promoCodes.length} Offers <ArrowRight className="h-4 w-4" /></>
+                  )}
+                </button>
               </div>
             )}
           </div>
@@ -404,7 +412,7 @@ const Index = () => {
 
       {/* Featured Events */}
       <section className="py-20">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -421,19 +429,19 @@ const Index = () => {
               View All <ArrowRight className="h-4 w-4" />
             </Link>
           </motion.div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {loading ? (
               <div className="flex items-center justify-center py-16 text-muted-foreground gap-2 col-span-full">
                 <Loader2 className="h-5 w-5 animate-spin" /> Loading featured events...
               </div>
             ) : liveEvents.length > 0 ? (
-              liveEvents.slice(0, 3).map((event, idx) => (
+              liveEvents.slice(0, 4).map((event, idx) => (
                 <motion.div
                   key={event._id + "-featured"}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
+                  transition={{ delay: idx * 0.07 }}
                 >
                   <EventCard 
                     event={event} 
@@ -455,7 +463,7 @@ const Index = () => {
 
       {/* Our Services */}
       <section className="py-12 sm:py-20 bg-secondary/30">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="mb-8 sm:mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-3xl font-bold md:text-4xl">
@@ -481,7 +489,7 @@ const Index = () => {
             )}
           </motion.div>
 
-          {/* Image Cards Row */}
+          {/* Service Cards — consistent style matching /services page */}
           {svcLoading ? (
             <div className="flex items-center gap-2 text-muted-foreground py-6">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading services…
@@ -491,91 +499,75 @@ const Index = () => {
               <Briefcase className="h-4 w-4 opacity-50" /> No services available for this category yet.
             </div>
           ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:flex lg:flex-wrap lg:gap-5">
-            {filteredServices.map((svc: any, i: number) => (
-              <motion.div
-                key={svc._id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm lg:w-44"
-              >
-                <div className="h-32 sm:h-40 overflow-hidden bg-secondary">
-                  {imgSrc(svc.image) ? (
-                    <img
-                      src={imgSrc(svc.image)}
-                      alt={svc.name}
-                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-110"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-muted-foreground">
-                      <Briefcase className="h-8 w-8 opacity-30" />
-                    </div>
-                  )}
-                </div>
-                <div className="p-2 sm:p-3 text-center">
-                  <p className="font-medium text-xs sm:text-sm text-foreground">{svc.name}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-          )}
+            <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filteredServices.map((svc: any, i: number) => (
+                <motion.div
+                  key={svc._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.07 }}
+                  className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
+                >
+                  {/* Image */}
+                  <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
+                    {imgSrc(svc.image) ? (
+                      <img
+                        src={imgSrc(svc.image)}
+                        alt={svc.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-muted-foreground">
+                        <Briefcase className="h-12 w-12 opacity-30" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                    <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                      From ₹{svc.price}
+                    </span>
+                  </div>
 
-          {/* Service Detail Cards */}
-          {!svcLoading && filteredServices.length > 0 && (
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredServices.map((svc: any, i: number) => (
-              <motion.div
-                key={svc._id + "-card"}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className="rounded-xl border border-border bg-card overflow-hidden hover-lift"
-              >
-                <div className="h-48 overflow-hidden relative bg-secondary">
-                  {imgSrc(svc.image) ? (
-                    <img
-                      src={imgSrc(svc.image)}
-                      alt={svc.name}
-                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-muted-foreground">
-                      <Briefcase className="h-12 w-12 opacity-30" />
+                  {/* Content */}
+                  <div className="p-5 flex flex-col flex-1">
+                    <h3 className="font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                      {svc.name}
+                    </h3>
+                    {svc.highlights?.length > 0 && (
+                      <ul className="mt-3 space-y-1">
+                        {svc.highlights.slice(0, 2).map((h: string) => (
+                          <li key={h} className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                            {h}
+                          </li>
+                        ))}
+                        {svc.highlights.length > 2 && (
+                          <li className="text-xs text-primary font-medium pl-3">+{svc.highlights.length - 2} more</li>
+                        )}
+                      </ul>
+                    )}
+
+                    <div className="flex-1" />
+
+                    <div className="mt-5 flex flex-col gap-2">
+                      <Button
+                        variant="outline"
+                        className="w-full border-primary text-primary hover:bg-primary/10"
+                        onClick={() => navigate(`/services/${svc._id}`)}
+                      >
+                        View Details
+                      </Button>
+                      <Button
+                        className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90"
+                        onClick={() => openBook(svc)}
+                      >
+                        Book Now
+                      </Button>
                     </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-                    Starting ₹{svc.price}
-                  </span>
-                </div>
-                <div className="p-5">
-                  <h3 className="font-display text-lg font-semibold text-foreground">{svc.name}</h3>
-                  {svc.description && (
-                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{svc.description}</p>
-                  )}
-                  {svc.highlights?.length > 0 && (
-                    <ul className="mt-3 space-y-1">
-                      {svc.highlights.map((h: string) => (
-                        <li key={h} className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <Button
-                    className="mt-5 w-full bg-gradient-primary text-primary-foreground hover:opacity-90"
-                    onClick={() => openBook(svc)}
-                  >
-                    Book Now
-                  </Button>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           )}
         </div>
       </section>
@@ -663,7 +655,7 @@ const Index = () => {
 
       {/* How It Works */}
       <section className="py-12 sm:py-20 bg-secondary/30">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-8 sm:mb-12">
             <h2 className="font-display text-2xl font-bold sm:text-3xl md:text-4xl">
               How <span className="text-gradient">TilluEvents</span> Works
@@ -698,7 +690,7 @@ const Index = () => {
       {/* Customer Reviews Section */}
       {reviews.length > 0 && (
         <section className="py-12 sm:py-20">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto">
             <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
               className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
               <div>
@@ -784,7 +776,7 @@ const Index = () => {
 
       {/* CTA */}
       <section className="py-20">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -811,5 +803,6 @@ const Index = () => {
 };
 
 export default Index;
+
 
 

@@ -64,7 +64,7 @@ const Portfolio = () => (
       <img src={portfolioHero} alt="Our Portfolio" className="h-[65vh] w-full object-cover" loading="eager" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
       <div className="absolute inset-0 flex items-center">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
@@ -95,7 +95,7 @@ const Portfolio = () => (
 
     {/* ── Metrics ───────────────────────────────────── */}
     <section className="border-y border-border bg-secondary/30 py-10">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto">
         <div className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
           {METRICS.map((m, i) => (
             <motion.div key={m.label} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
@@ -108,7 +108,7 @@ const Portfolio = () => (
     </section>
 
     {/* ── Project Grid ──────────────────────────────── */}
-    <section className="container mx-auto px-4 py-20">
+    <section className="container mx-auto py-20">
       <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">Featured Work</p>
         <h2 className="font-display mt-3 text-4xl font-bold">
@@ -154,7 +154,7 @@ const Portfolio = () => (
 
     {/* ── Results + Second Image ────────────────────── */}
     <section className="bg-secondary/20 py-20">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto">
         <div className="grid items-center gap-14 lg:grid-cols-2">
           {/* Text */}
           <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
@@ -203,7 +203,7 @@ const Portfolio = () => (
     </section>
 
     {/* ── Testimonials ──────────────────────────────── */}
-    <section className="container mx-auto px-4 py-20">
+    <section className="container mx-auto py-20">
       <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12 text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">Testimonials</p>
         <h2 className="font-display mt-3 text-4xl font-bold">What our clients say</h2>
@@ -224,7 +224,7 @@ const Portfolio = () => (
     </section>
 
     {/* ── CTA ───────────────────────────────────────── */}
-    <section className="container mx-auto px-4 pb-20">
+    <section className="container mx-auto pb-20">
       <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl bg-gradient-to-br from-primary/20 via-secondary to-background border border-primary/20 p-12 text-center">
         <h2 className="font-display text-4xl font-bold">Let's create your next success story</h2>
         <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
@@ -246,4 +246,5 @@ const Portfolio = () => (
 );
 
 export default Portfolio;
+
 

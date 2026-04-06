@@ -306,8 +306,8 @@ const MyRequests = () => {
 
   return (
     <CustomerLayout>
-      <section className="p-8">
-        <div className="container mx-auto px-4">
+      <section className="py-6 sm:py-8 lg:py-10">
+        <div className="container mx-auto">
           {/* Header with Back Button */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center gap-3 mb-6">
@@ -845,4 +845,5 @@ const MyRequests = () => {
 };
 
 export default MyRequests;
+
 

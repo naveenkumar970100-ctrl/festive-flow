@@ -51,7 +51,7 @@ const MerchantLiveEvents = () => {
 
   return (
     <MerchantLayout>
-      <section className="p-8">
+      <section className="py-6 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center justify-between mb-6">
             <div>
@@ -82,7 +82,7 @@ const MerchantLiveEvents = () => {
                   <ul className="text-xs text-muted-foreground space-y-1">
                     <li>• Mark YOUR events as "Live" to make them visible on the home page</li>
                     <li>• Live events are visible to admins and all customers</li>
-                    <li>• Customers cannot book live events (view-only mode)</li>
+                    <li>• Customers can browse and book live events</li>
                     <li>• Toggle the switch to mark your event as live or regular</li>
                     <li>• Only YOUR events are shown here</li>
                   </ul>
@@ -227,4 +227,5 @@ const MerchantLiveEvents = () => {
 };
 
 export default MerchantLiveEvents;
+
 

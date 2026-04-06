@@ -112,7 +112,7 @@ const Blog = () => {
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-background via-secondary/30 to-background py-24 pt-32">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
-        <div className="container mx-auto px-4 text-center">
+        <div className="container mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -151,7 +151,7 @@ const Blog = () => {
 
       {/* Featured Posts */}
       {activeCategory === "All" && search === "" && (
-        <section className="container mx-auto px-4 py-16">
+        <section className="container mx-auto py-16">
           <h2 className="font-display mb-8 text-2xl font-bold">
             Featured <span className="text-primary">Articles</span>
           </h2>
@@ -198,7 +198,7 @@ const Blog = () => {
       )}
 
       {/* Category Filter */}
-      <section className="container mx-auto px-4 pb-4">
+      <section className="container mx-auto pb-4">
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => (
             <button
@@ -217,7 +217,7 @@ const Blog = () => {
       </section>
 
       {/* All Posts Grid */}
-      <section className="container mx-auto px-4 py-10">
+      <section className="container mx-auto py-10">
         {filtered.length === 0 ? (
           <div className="py-20 text-center text-muted-foreground">No articles found matching your search.</div>
         ) : (
@@ -260,7 +260,7 @@ const Blog = () => {
       </section>
 
       {/* Newsletter CTA */}
-      <section className="container mx-auto px-4 py-16">
+      <section className="container mx-auto py-16">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -284,4 +284,5 @@ const Blog = () => {
 };
 
 export default Blog;
+
 

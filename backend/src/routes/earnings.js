@@ -14,22 +14,34 @@ router.get("/dashboard", verifyToken, async (req, res) => {
   try {
     const merchantId = req.user._id;
 
-    // Get all paid bookings for this merchant (completed services + confirmed/paid events)
+    // Get all paid bookings for this merchant (completed services + confirmed/paid events + any paid status)
     const completedBookings = await Booking.find({
       assignedTo: merchantId,
       $or: [
-        { status: "completed", paymentStatus: "paid" },
+        { status: "completed", paymentStatus: { $in: ["paid", "partially_paid"] } },
         { status: "confirmed", paymentStatus: "paid", event: { $ne: null } },
-        { status: "paid", paymentStatus: "paid" }
+        { status: "paid", paymentStatus: { $in: ["paid", "partially_paid"] } },
+        { status: "accepted", paymentStatus: "paid" },
+        { status: "processing", paymentStatus: "paid" }
       ]
     });
 
 
-    // Calculate total earnings (95% of booking price)
-    const totalEarnings = completedBookings.reduce((sum, b) => sum + (b.price * (1 - COMMISSION_RATE)), 0);
+    // Calculate total earnings (95% of booking price, using actual paid amount for advance payments)
+    const totalEarnings = completedBookings.reduce((sum, b) => {
+      const paidAmount = (b.paymentStatus === "partially_paid" && b.isAdvancePaid)
+        ? (b.advanceAmount || 0)
+        : (b.price || 0);
+      return sum + (paidAmount * (1 - COMMISSION_RATE));
+    }, 0);
     
     // Calculate total commission deducted
-    const totalCommission = completedBookings.reduce((sum, b) => sum + (b.price * COMMISSION_RATE), 0);
+    const totalCommission = completedBookings.reduce((sum, b) => {
+      const paidAmount = (b.paymentStatus === "partially_paid" && b.isAdvancePaid)
+        ? (b.advanceAmount || 0)
+        : (b.price || 0);
+      return sum + (paidAmount * COMMISSION_RATE);
+    }, 0);
 
     // Get pending withdrawals
     const pendingWithdrawals = await Withdrawal.find({

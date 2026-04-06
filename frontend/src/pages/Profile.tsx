@@ -94,7 +94,7 @@ const Profile = () => {
   }
 
   return (
-    <div className="p-8">
+    <div className="py-6 sm:py-8 lg:py-10">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -221,3 +221,4 @@ const Profile = () => {
 };
 
 export default Profile;
+
