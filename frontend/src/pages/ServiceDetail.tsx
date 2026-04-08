@@ -120,13 +120,13 @@ const ServiceDetail = () => {
   return (
     <Layout>
       <div className="min-h-screen">
-        <div className="px-6 lg:px-12 pt-6">
+        <div className="px-3 sm:px-6 lg:px-12 pt-4 sm:pt-6">
           <Link to="/services" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
             <ArrowLeft className="h-4 w-4" /> Back to Services
           </Link>
         </div>
 
-        <div className="flex flex-col lg:flex-row px-6 lg:px-12 gap-8 pb-12 mt-6">
+        <div className="flex flex-col lg:flex-row px-3 sm:px-6 lg:px-12 gap-4 sm:gap-8 pb-8 sm:pb-12 mt-4 sm:mt-6">
           {/* LEFT — Image + Info */}
           <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} className="lg:w-1/2">
             <div className="flex flex-col">

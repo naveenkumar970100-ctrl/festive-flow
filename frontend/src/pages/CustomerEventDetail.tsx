@@ -236,14 +236,14 @@ const CustomerEventDetail = () => {
     <CustomerLayout>
       <div className="min-h-screen">
         {/* Back */}
-        <div className="px-6 lg:px-12 pt-6">
+        <div className="px-3 sm:px-6 lg:px-12 pt-4 sm:pt-6">
           <Button variant="ghost" size="sm" onClick={() => navigate("/customer-dashboard/browse-events")}>
             <ArrowLeft className="h-4 w-4 mr-2" /> Back to Events
           </Button>
         </div>
 
         {/* Split layout */}
-        <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)] px-6 lg:px-12 gap-8 pb-12 mt-6">
+        <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)] px-3 sm:px-6 lg:px-12 gap-4 sm:gap-8 pb-8 sm:pb-12 mt-4 sm:mt-6">
 
           {/* LEFT — Image + Info */}
           <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} className="lg:w-1/2 relative">

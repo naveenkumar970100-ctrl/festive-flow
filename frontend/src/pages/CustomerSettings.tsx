@@ -68,7 +68,7 @@ const handlePasswordChange = async (e: React.FormEvent) => {
 
  return (
    <CustomerLayout>
-   <section className="py-6 sm:py-8 lg:py-10">
+   <section className="py-2 sm:py-8 lg:py-10">
     <div className="container mx-auto max-w-2xl">
        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
          <h1 className="font-display text-3xl font-bold">

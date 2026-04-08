@@ -101,7 +101,7 @@ const AdminOverview = () => {
 
   return (
     <AdminLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-2">
             <span className="text-muted-foreground text-lg">Welcome back,</span>
@@ -153,7 +153,7 @@ const AdminOverview = () => {
             </div>
           ) : (
             <div className="rounded-xl border border-border bg-card overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[600px]">
                 <thead>
                   <tr className="border-b border-border bg-secondary/50">
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground">Service/Event</th>
@@ -282,7 +282,7 @@ const AdminOverview = () => {
               <p>No live events currently. Merchants can mark events as live from their dashboard.</p>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
               {liveEvents.map((event, idx) => (
                 <motion.div
                   key={event._id}
@@ -325,7 +325,7 @@ const AdminOverview = () => {
             </div>
           ) : (
             <div className="rounded-xl border border-border bg-card overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[600px]">
                 <thead>
                   <tr className="border-b border-border bg-secondary/50">
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground">#</th>

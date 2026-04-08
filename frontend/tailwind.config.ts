@@ -8,7 +8,7 @@ export default {
     container: {
       center: true,
       padding: {
-        DEFAULT: "1.25rem",
+        DEFAULT: "0.5rem",
         sm: "2rem",
         md: "2.5rem",
         lg: "3.5rem",

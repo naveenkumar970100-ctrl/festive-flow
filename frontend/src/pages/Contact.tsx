@@ -47,7 +47,7 @@ const Contact = () => {
           <div className="container mx-auto">
             <motion.div initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="max-w-xl">
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Contact Us</p>
-              <h1 className="mt-4 font-display text-5xl font-bold leading-tight text-white md:text-6xl">
+              <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
                 Let's plan your next event with <span className="text-primary">clarity</span>
               </h1>
               <p className="mt-5 text-lg text-white/75">

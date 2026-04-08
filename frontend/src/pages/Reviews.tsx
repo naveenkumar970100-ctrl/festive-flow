@@ -120,7 +120,7 @@ const Reviews = () => {
               <p className="text-sm mt-2">Be the first to book and share your experience!</p>
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 md:gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((review, i) => (
                 <motion.div key={review._id}
                   initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}

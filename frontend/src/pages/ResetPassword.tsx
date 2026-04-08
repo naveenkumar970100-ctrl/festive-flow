@@ -96,7 +96,7 @@ const ResetPassword = () => {
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90"
+                  className="w-full rounded-lg py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold bg-gradient-primary text-primary-foreground hover:opacity-90"
                   size="lg"
                   disabled={loading}
                 >

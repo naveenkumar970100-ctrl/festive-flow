@@ -300,13 +300,13 @@ const EventDetail = () => {
 
   return (
     <Layout>
-      <section className="py-6 sm:py-8 lg:py-10">
-        <div className="px-6 lg:px-12">
-          <Link to="/events" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
+      <section className="py-2 sm:py-8 lg:py-10">
+        <div className="px-3 sm:px-6 lg:px-12">
+          <Link to="/events" className="mb-4 sm:mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
             <ArrowLeft className="h-4 w-4" /> Back to Events
           </Link>
 
-          <div className="flex flex-col lg:flex-row gap-8 mt-6">
+          <div className="flex flex-col lg:flex-row gap-4 sm:gap-8 mt-4 sm:mt-6">
             {/* Main */}
             <div className="lg:w-1/2">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>

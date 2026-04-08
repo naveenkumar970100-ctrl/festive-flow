@@ -51,7 +51,7 @@ const MerchantLiveEvents = () => {
 
   return (
     <MerchantLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center justify-between mb-6">
             <div>
@@ -106,7 +106,7 @@ const MerchantLiveEvents = () => {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 md:gap-6 md:grid-cols-2 lg:grid-cols-3">
             {events.map((event, index) => (
               <motion.div
                 key={event._id}

@@ -240,7 +240,7 @@ const MerchantEvents = () => {
 
   return (
     <MerchantLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="font-display text-3xl font-bold">
@@ -265,7 +265,7 @@ const MerchantEvents = () => {
             No events yet. Create your first event to get started. Only your events are shown here.
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 md:gap-6 md:grid-cols-2 lg:grid-cols-3">
             {events.map((ev) => (
               <motion.div
                 key={ev._id}
@@ -274,7 +274,7 @@ const MerchantEvents = () => {
                 className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
               >
                 {/* Image */}
-                <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
+                <div className="relative overflow-hidden bg-secondary flex-shrink-0 aspect-[3/4] sm:aspect-auto sm:h-52">
                   {imgSrc(ev.image) ? (
                     <img src={imgSrc(ev.image)} alt={ev.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   ) : (
@@ -304,7 +304,7 @@ const MerchantEvents = () => {
                 </div>
 
                 {/* Info */}
-                <div className="p-5 flex flex-col flex-1">
+                <div className="p-2 sm:p-5 flex flex-col flex-1">
                   <h3 className="font-display font-semibold text-lg line-clamp-1">{ev.title}</h3>
                   <p className="text-xs text-muted-foreground mt-1">{ev.location}</p>
                   <p className="text-xs text-muted-foreground">{new Date(ev.datetime).toLocaleString()}</p>

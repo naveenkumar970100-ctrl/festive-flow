@@ -89,7 +89,7 @@ const EventAnalytics = () => {
   if (loading) {
     return (
       <MerchantLayout>
-        <section className="py-6 sm:py-8 lg:py-10">
+        <section className="py-2 sm:py-8 lg:py-10">
           <div className="flex items-center justify-center py-16 text-muted-foreground gap-2">
             <Loader2 className="h-5 w-5 animate-spin" /> Loading analytics…
           </div>
@@ -100,7 +100,7 @@ const EventAnalytics = () => {
 
   return (
     <MerchantLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center justify-between mb-6">
             <div>

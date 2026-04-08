@@ -306,7 +306,7 @@ const MyRequests = () => {
 
   return (
     <CustomerLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <div className="container mx-auto">
           {/* Header with Back Button */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
@@ -339,15 +339,15 @@ const MyRequests = () => {
                 <p className="text-sm mt-2">Your booking requests will appear here</p>
               </div>
             ) : (
-              <div className="rounded-xl border border-border bg-card overflow-hidden">
-                <table className="w-full text-sm">
+              <div className="rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
+                <table className="w-full text-sm min-w-[600px]">
                   <thead>
                     <tr className="border-b border-border bg-secondary/50">
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Service/Event</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Price</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Date/Time</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Status</th>
-                      <th className="text-left px-4 py-3 font-medium text-muted-foreground">Actions</th>
+                      <th className="text-left px-3 py-2 font-medium text-muted-foreground text-xs">Service/Event</th>
+                      <th className="text-left px-3 py-2 font-medium text-muted-foreground text-xs">Price</th>
+                      <th className="text-left px-3 py-2 font-medium text-muted-foreground text-xs">Date/Time</th>
+                      <th className="text-left px-3 py-2 font-medium text-muted-foreground text-xs">Status</th>
+                      <th className="text-left px-3 py-2 font-medium text-muted-foreground text-xs">Actions</th>
                     </tr>
                   </thead>
                   <tbody>

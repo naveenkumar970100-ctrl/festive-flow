@@ -305,7 +305,7 @@ const Services = () => {
               className="max-w-xl"
             >
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Our Services</p>
-              <h1 className="mt-4 font-display text-5xl font-bold leading-tight text-white md:text-6xl">
+              <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
                 Full-service planning for <span className="text-primary">every</span> kind of event
               </h1>
               <p className="mt-5 text-lg text-white/75">
@@ -476,7 +476,7 @@ const Services = () => {
               <p className="text-sm">Check back soon or contact us directly.</p>
             </div>
           ) : (
-            <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-8 grid grid-cols-2 gap-3 md:gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredServices.map((svc, i) => (
                 <motion.div
                   key={svc._id}
@@ -486,7 +486,7 @@ const Services = () => {
                   transition={{ delay: i * 0.07 }}
                   className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
                 >
-                  <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
+                  <div className="relative overflow-hidden bg-secondary flex-shrink-0 aspect-[3/4] sm:aspect-auto sm:h-52">
                     {imgSrc(svc.image) ? (
                       <img src={imgSrc(svc.image)} alt={svc.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
@@ -499,7 +499,7 @@ const Services = () => {
                       From ₹{svc.price}
                     </span>
                   </div>
-                  <div className="p-5 flex flex-col flex-1">
+                  <div className="p-2 sm:p-5 flex flex-col flex-1">
                     <h3 className="font-display text-lg font-semibold text-foreground">{svc.name}</h3>
                     {svc.highlights?.length > 0 && (
                       <ul className="mt-3 space-y-1">
@@ -527,13 +527,13 @@ const Services = () => {
                       >
                         View Details
                       </Button>
-                      <Button className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => openBook(svc)}>
+                      <Button className="w-full rounded-lg py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => openBook(svc)}>
                         Book Now
                       </Button>
                       {svc.createdBy && (
                         <button
                           onClick={() => handleContactService(svc)}
-                          className="w-full rounded-lg py-1.5 text-xs font-medium border border-border hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1.5"
+                          className="w-full rounded-lg py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium border border-border hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1"
                         >
                           <Mail className="h-3.5 w-3.5" /> Contact Organiser
                         </button>
@@ -657,7 +657,7 @@ const Services = () => {
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">How It Works</p>
           <h2 className="font-display mt-3 text-4xl font-bold">Book a service in 4 simple steps</h2>
         </motion.div>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:gap-6 md:grid-cols-2 lg:grid-cols-4">
           {PROCESS.map((item, i) => (
             <motion.div
               key={item.step}

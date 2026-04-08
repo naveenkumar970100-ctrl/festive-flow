@@ -221,7 +221,7 @@ const Events = () => {
               className="max-w-xl"
             >
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Browse Events</p>
-              <h1 className="mt-4 font-display text-5xl font-bold leading-tight text-white md:text-6xl">
+              <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
                 Discover events that <span className="text-primary">move</span> you
               </h1>
               <p className="mt-5 text-lg text-white/75">
@@ -298,7 +298,7 @@ const Events = () => {
               No events found matching your criteria.
             </div>
           ) : (
-            <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-8 grid grid-cols-2 gap-3 md:gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((event, idx) => (
                 <motion.div
                   key={event._id}

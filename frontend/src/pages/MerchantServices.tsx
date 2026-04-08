@@ -157,7 +157,7 @@ const MerchantServices = () => {
 
   return (
     <MerchantLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
           <div>
             <h1 className="font-display text-3xl font-bold">
@@ -364,7 +364,7 @@ const MerchantServices = () => {
               <p className="text-xs mt-1">Click "New Service" to create your first service. Only your services are shown here.</p>
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 md:gap-6 md:grid-cols-2 lg:grid-cols-3">
               {services.map((svc) => (
                 <motion.div
                   key={svc._id}
@@ -373,7 +373,7 @@ const MerchantServices = () => {
                   className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
                 >
                   {/* Image */}
-                  <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
+                  <div className="relative overflow-hidden bg-secondary flex-shrink-0 aspect-[3/4] sm:aspect-auto sm:h-52">
                     {svc.image ? (
                       <img src={imgSrc(svc.image)} alt={svc.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
@@ -391,7 +391,7 @@ const MerchantServices = () => {
                   </div>
 
                   {/* Info */}
-                  <div className="p-5 flex flex-col flex-1">
+                  <div className="p-2 sm:p-5 flex flex-col flex-1">
                     <h3 className="font-display font-semibold text-lg line-clamp-1">{svc.name}</h3>
                     <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
                       <Tag className="h-3 w-3" /> {svc.category}

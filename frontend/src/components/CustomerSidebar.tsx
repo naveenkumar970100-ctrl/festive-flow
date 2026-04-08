@@ -76,10 +76,10 @@ const CustomerSidebar = ({ open, onClose, onToggle }: CustomerSidebarProps) => {
 
   return (
     <>
-      {/* Hamburger toggle button — always visible top-left */}
+      {/* Hamburger toggle — hidden on mobile (Navbar handles it), visible on sm+ */}
       <button
         onClick={onToggle}
-        className="fixed top-[4.25rem] left-3 z-50 flex items-center justify-center w-9 h-9 rounded-lg bg-secondary border border-border hover:bg-secondary/80 transition-colors shadow-sm"
+        className="hidden sm:flex fixed top-[4.25rem] left-3 z-50 items-center justify-center w-9 h-9 rounded-lg bg-secondary border border-border hover:bg-secondary/80 transition-colors shadow-sm"
         aria-label="Toggle menu"
       >
         {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}

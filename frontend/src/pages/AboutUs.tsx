@@ -83,7 +83,7 @@ const AboutUs = () => (
             className="max-w-xl"
           >
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">About Us</p>
-            <h1 className="mt-4 font-display text-5xl font-bold leading-tight text-white md:text-6xl">
+            <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
               We build <span className="text-primary">unforgettable</span> event experiences
             </h1>
             <p className="mt-5 text-lg text-white/75">
@@ -196,7 +196,7 @@ const AboutUs = () => (
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Our Values</p>
           <h2 className="font-display mt-3 text-4xl font-bold">What drives everything we do</h2>
         </motion.div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {values.map((v, i) => (
             <motion.div
               key={v.title}
@@ -231,7 +231,7 @@ const AboutUs = () => (
           We begin with discovery, move into concept design and planning, then handle vendor coordination, production, setup, and live event supervision — giving every stakeholder a clear role throughout.
         </p>
       </motion.div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
           { step: "01", title: "Discovery", desc: "We listen deeply to understand your vision, goals, budget, and audience." },
           { step: "02", title: "Concept & Design", desc: "Our creatives develop themes, mood boards, and a detailed event blueprint." },
@@ -266,7 +266,7 @@ const AboutUs = () => (
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">The People</p>
           <h2 className="font-display mt-3 text-4xl font-bold">Meet our team</h2>
         </motion.div>
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {team.map((member, i) => (
             <motion.div
               key={member.name}

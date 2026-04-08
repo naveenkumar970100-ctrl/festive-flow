@@ -155,7 +155,7 @@ const Blog = () => {
           <h2 className="font-display mb-8 text-2xl font-bold">
             Featured <span className="text-primary">Articles</span>
           </h2>
-          <div className="grid gap-8 md:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 md:gap-8 md:grid-cols-2">
             {featured.map((post, i) => (
               <motion.article
                 key={post.id}
@@ -221,7 +221,7 @@ const Blog = () => {
         {filtered.length === 0 ? (
           <div className="py-20 text-center text-muted-foreground">No articles found matching your search.</div>
         ) : (
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((post, i) => (
               <motion.article
                 key={post.id}

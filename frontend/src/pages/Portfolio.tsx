@@ -72,7 +72,7 @@ const Portfolio = () => (
             className="max-w-xl"
           >
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Our Portfolio</p>
-            <h1 className="mt-4 font-display text-5xl font-bold leading-tight text-white md:text-6xl">
+            <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
               A portfolio shaped by <span className="text-primary">atmosphere</span>, scale, and detail
             </h1>
             <p className="mt-5 text-lg text-white/75">
@@ -119,7 +119,7 @@ const Portfolio = () => (
         </p>
       </motion.div>
 
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 md:gap-8 md:grid-cols-2 lg:grid-cols-3">
         {PROJECTS.map((project, i) => (
           <motion.div
             key={project.title}

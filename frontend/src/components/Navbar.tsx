@@ -20,7 +20,7 @@ import {
 import { apiListCategories, apiListServices, apiListEvents } from "@/lib/api";
 import { clearSession } from "@/lib/session";
 
-const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }) => {
+const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboardLinks?: boolean; onSidebarToggle?: () => void }) => {
   const { role, isLoggedIn, setIsLoggedIn, setToken, setUser } = useAuth();
   const { theme, setTheme } = useTheme();
   const { t } = useTranslation();
@@ -148,7 +148,27 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
       animate={{ y: 0 }}
       className="fixed left-0 right-0 top-0 z-50 w-full glass"
     >
-      <div className="flex items-center justify-between px-6 lg:px-10 py-3 w-full">
+      <div className="flex items-center justify-between px-3 sm:px-6 lg:px-10 py-3 w-full">
+        {/* Hamburger — LEFT on mobile only */}
+        <button
+          className={`flex items-center justify-center w-9 h-9 rounded-lg text-foreground hover:bg-secondary transition-colors xl:hidden mr-2 ${hideDashboardLinks && !onSidebarToggle ? "hidden" : ""}`}
+          onClick={() => {
+            if (onSidebarToggle) {
+              onSidebarToggle();
+            } else {
+              setMobileOpen(!mobileOpen);
+              if (mobileOpen) setExpandedMobileMenu(null);
+            }
+          }}
+          aria-label="Toggle menu"
+        >
+          <motion.div animate={mobileOpen ? "open" : "closed"} className="flex flex-col gap-1.5 w-5">
+            <motion.span variants={{ open: { rotate: 45, y: 8 }, closed: { rotate: 0, y: 0 } }} className="block h-0.5 w-5 bg-foreground rounded-full origin-center transition-all" />
+            <motion.span variants={{ open: { opacity: 0, x: -8 }, closed: { opacity: 1, x: 0 } }} className="block h-0.5 w-5 bg-foreground rounded-full transition-all" />
+            <motion.span variants={{ open: { rotate: -45, y: -8 }, closed: { rotate: 0, y: 0 } }} className="block h-0.5 w-5 bg-foreground rounded-full origin-center transition-all" />
+          </motion.div>
+        </button>
+
         {logoElement}
 
         <div className="hidden items-center gap-5 xl:flex">
@@ -280,29 +300,7 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
           )}
         </div>
 
-        <button
-          className={`flex items-center justify-center w-10 h-10 rounded-lg text-foreground hover:bg-secondary transition-colors xl:hidden ${hideDashboardLinks ? "hidden" : ""}`}
-          onClick={() => { setMobileOpen(!mobileOpen); if (mobileOpen) setExpandedMobileMenu(null); }}
-          aria-label="Toggle menu"
-        >
-          <motion.div
-            animate={mobileOpen ? "open" : "closed"}
-            className="flex flex-col gap-1.5 w-5"
-          >
-            <motion.span
-              variants={{ open: { rotate: 45, y: 8 }, closed: { rotate: 0, y: 0 } }}
-              className="block h-0.5 w-5 bg-foreground rounded-full origin-center transition-all"
-            />
-            <motion.span
-              variants={{ open: { opacity: 0, x: -8 }, closed: { opacity: 1, x: 0 } }}
-              className="block h-0.5 w-5 bg-foreground rounded-full transition-all"
-            />
-            <motion.span
-              variants={{ open: { rotate: -45, y: -8 }, closed: { rotate: 0, y: 0 } }}
-              className="block h-0.5 w-5 bg-foreground rounded-full origin-center transition-all"
-            />
-          </motion.div>
-        </button>
+        {/* Hamburger hidden — moved to left side above */}
       </div>
 
       {/* Mobile drawer overlay */}
@@ -316,12 +314,12 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
         />
       )}
 
-      {/* Mobile slide-in drawer */}
+      {/* Mobile slide-in drawer — from LEFT */}
       <motion.div
-        initial={{ x: "100%" }}
-        animate={{ x: mobileOpen ? 0 : "100%" }}
+        initial={{ x: "-100%" }}
+        animate={{ x: mobileOpen ? 0 : "-100%" }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="fixed top-0 right-0 bottom-0 w-[280px] bg-card border-l border-border z-50 xl:hidden flex flex-col shadow-2xl"
+        className="fixed top-0 left-0 bottom-0 w-[280px] bg-card border-r border-border z-50 xl:hidden flex flex-col shadow-2xl"
       >
         {/* Drawer header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
@@ -449,11 +447,11 @@ const Navbar = ({ hideDashboardLinks = false }: { hideDashboardLinks?: boolean }
             {/* Drawer */}
             <motion.div
               key="drawer"
-              initial={{ x: "100%" }}
+              initial={{ x: "-100%" }}
               animate={{ x: 0 }}
-              exit={{ x: "100%" }}
+              exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 220 }}
-              className="fixed top-0 right-0 bottom-0 w-[300px] bg-card border-l border-border flex flex-col shadow-2xl"
+              className="fixed top-0 left-0 bottom-0 w-[300px] bg-card border-r border-border flex flex-col shadow-2xl"
               style={{ zIndex: 9999 }}
             >
               {/* Header */}

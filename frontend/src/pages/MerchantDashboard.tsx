@@ -262,7 +262,7 @@ const MerchantDashboard = () => {
 
   return (
     <MerchantLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <div className="w-full">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
@@ -373,7 +373,7 @@ const MerchantDashboard = () => {
               </div>
             ) : (
               <div className="rounded-xl border border-border bg-card overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[600px]">
                   <thead>
                     <tr className="border-b border-border bg-secondary/50">
                       <th className="text-left px-4 py-3 font-medium text-muted-foreground">#</th>

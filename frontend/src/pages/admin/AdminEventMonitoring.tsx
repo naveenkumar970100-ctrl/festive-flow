@@ -63,7 +63,7 @@ const AdminEventMonitoring = () => {
 
     return (
         <AdminLayout>
-            <section className="py-6 sm:py-8 lg:py-10">
+            <section className="py-2 sm:py-8 lg:py-10">
                 <div className="mb-8">
                     <h1 className="font-display text-3xl font-bold">
                         Event <span className="text-gradient">Monitoring</span>

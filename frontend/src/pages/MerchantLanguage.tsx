@@ -70,7 +70,7 @@ const MerchantLanguage = () => {
 
   return (
     <MerchantLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <div className="container mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
             <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -116,7 +116,7 @@ const MerchantLanguage = () => {
                 <span className="text-xs text-muted-foreground">{allKeys.length} keys</span>
               </div>
               <div className="overflow-y-auto max-h-[500px]">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[600px]">
                   <thead className="sticky top-0 bg-secondary/80 backdrop-blur-sm">
                     <tr>
                       <th className="text-left px-4 py-2.5 font-medium text-muted-foreground w-1/3">Key</th>

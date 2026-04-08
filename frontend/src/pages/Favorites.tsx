@@ -45,7 +45,7 @@ const Favorites = () => {
   return (
     role === "customer" ? (
     <CustomerLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <div className="container mx-auto">
           <div className="flex items-center gap-3 mb-8">
             <Heart className="h-7 w-7 text-primary fill-primary" />
@@ -66,7 +66,7 @@ const Favorites = () => {
               </div>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {favorites.map((fav, idx) => {
                 const item = fav.type === "event" ? fav.event : fav.service;
                 if (!item) return null;
@@ -127,7 +127,7 @@ const Favorites = () => {
     </CustomerLayout>
     ) : (
     <Layout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <div className="container mx-auto">
           <p className="text-muted-foreground">Please log in as a customer to view favorites.</p>
         </div>

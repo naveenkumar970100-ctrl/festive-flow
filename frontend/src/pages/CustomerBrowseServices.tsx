@@ -133,7 +133,7 @@ const CustomerBrowseServices = () => {
 
   return (
     <CustomerLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <div className="container mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center gap-3 mb-6">
@@ -356,7 +356,7 @@ const CustomerBrowseServices = () => {
               )}
             </div>
           ) : (
-            <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 md:gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((svc, i) => (
                 <motion.div
                   key={svc._id}
@@ -366,7 +366,7 @@ const CustomerBrowseServices = () => {
                   className="group rounded-2xl border border-border bg-card overflow-hidden flex flex-col hover:border-primary/50 transition-colors"
                 >
                   {/* Image */}
-                  <div className="relative h-52 overflow-hidden bg-secondary flex-shrink-0">
+                  <div className="relative overflow-hidden bg-secondary flex-shrink-0 aspect-[3/4] sm:aspect-auto sm:h-52">
                     {imgSrc(svc.image) ? (
                       <img src={imgSrc(svc.image)} alt={svc.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
@@ -379,8 +379,8 @@ const CustomerBrowseServices = () => {
                   </div>
 
                   {/* Content */}
-                  <div className="p-5 flex flex-col flex-1">
-                    <h3 className="font-display text-lg font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+                  <div className="p-2 sm:p-5 flex flex-col flex-1">
+                    <h3 className="font-semibold text-xs sm:text-lg line-clamp-2 leading-tight group-hover:text-primary transition-colors">
                       {svc.name}
                     </h3>
                     {svc.highlights?.length > 0 && (
@@ -399,17 +399,17 @@ const CustomerBrowseServices = () => {
 
                     <div className="flex-1" />
 
-                    <div className="mt-5 flex flex-col gap-2">
+                    <div className="mt-2 sm:mt-5 flex flex-col gap-1.5 sm:gap-2">
                       <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary/10" onClick={() => goToDetail(svc)}>
                         View Details
                       </Button>
-                      <Button className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => goToDetail(svc)}>
+                      <Button className="w-full rounded-lg py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={() => goToDetail(svc)}>
                         Book Now
                       </Button>
                       {svc.createdBy && (
                         <button
                           onClick={() => setContactService(svc)}
-                          className="w-full rounded-lg py-1.5 text-xs font-medium border border-border hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1.5"
+                          className="w-full rounded-lg py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium border border-border hover:bg-secondary transition-all text-muted-foreground flex items-center justify-center gap-1"
                         >
                           <Mail className="h-3.5 w-3.5" /> Contact Organiser
                         </button>

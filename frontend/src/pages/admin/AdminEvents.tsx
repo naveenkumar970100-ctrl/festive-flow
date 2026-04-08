@@ -42,7 +42,7 @@ const AdminEvents = () => {
 
   return (
     <AdminLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="font-display text-3xl font-bold">
@@ -62,7 +62,7 @@ const AdminEvents = () => {
             No events available.
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch">
+          <div className="grid grid-cols-2 gap-3 md:gap-6 md:grid-cols-2 lg:grid-cols-3 items-stretch">
             {events.map((ev) => (
               <motion.div
                 key={ev._id}

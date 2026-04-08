@@ -51,7 +51,7 @@ const AdminBookings = () => {
 
   return (
     <AdminLayout>
-      <section className="py-6 sm:py-8 lg:py-10">
+      <section className="py-2 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center gap-3 mb-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary text-primary-foreground">
@@ -105,7 +105,7 @@ const AdminBookings = () => {
           ) : (
             <div className="rounded-xl border border-border bg-card overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[600px]">
                   <thead>
                     <tr className="border-b border-border bg-secondary/50">
                       <th className="text-left px-4 py-3 font-medium text-muted-foreground">#</th>

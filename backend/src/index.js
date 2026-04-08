@@ -93,6 +93,14 @@ async function start() {
         console.error("Server error:", err);
       }
     });
+
+    // Keep process alive — prevent crash on unhandled errors
+    process.on("uncaughtException", (err) => {
+      console.error("Uncaught Exception (server kept alive):", err?.message || err);
+    });
+    process.on("unhandledRejection", (reason) => {
+      console.error("Unhandled Rejection (server kept alive):", reason?.message || reason);
+    });
   } catch (error) {
     console.error("Failed to start server:", error);
   }
