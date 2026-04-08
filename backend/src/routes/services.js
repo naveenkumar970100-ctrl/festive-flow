@@ -90,14 +90,14 @@ router.post("/", verifyToken, requireRole("merchant", "admin"), upload.fields([
     // Upload main image to Cloudinary
     let imageUrl = "";
     if (req.files && req.files.image && req.files.image[0]) {
-      const cloudinaryResult = await uploadToCloudinary(req.files.image[0].path, 'services');
+      const cloudinaryResult = await uploadToCloudinary(req.files.image[0].buffer, 'services');
       imageUrl = cloudinaryResult.url;
     }
     
     // Upload gallery images to Cloudinary
     let galleryUrls = [];
     if (req.files && req.files.gallery && req.files.gallery.length > 0) {
-      const uploadPromises = req.files.gallery.map(file => uploadToCloudinary(file.path, 'services/gallery'));
+      const uploadPromises = req.files.gallery.map(file => uploadToCloudinary(file.buffer, 'services/gallery'));
       const results = await Promise.all(uploadPromises);
       galleryUrls = results.map(r => r.url);
     }
@@ -146,13 +146,13 @@ router.patch("/:id", verifyToken, requireRole("merchant", "admin"), upload.field
     
     // Upload new main image to Cloudinary if provided
     if (req.files && req.files.image && req.files.image[0]) {
-      const cloudinaryResult = await uploadToCloudinary(req.files.image[0].path, 'services');
+      const cloudinaryResult = await uploadToCloudinary(req.files.image[0].buffer, 'services');
       update.image = cloudinaryResult.url;
     }
     
     // Upload new gallery images to Cloudinary if provided
     if (req.files && req.files.gallery && req.files.gallery.length > 0) {
-      const uploadPromises = req.files.gallery.map(file => uploadToCloudinary(file.path, 'services/gallery'));
+      const uploadPromises = req.files.gallery.map(file => uploadToCloudinary(file.buffer, 'services/gallery'));
       const results = await Promise.all(uploadPromises);
       update.gallery = results.map(r => r.url);
     }

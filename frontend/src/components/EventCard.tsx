@@ -96,7 +96,13 @@ const EventCard = ({ event, index = 0, onBookNow, onViewDetails, onImageClick, i
 
           {/* Price at bottom of image */}
           <span className="absolute bottom-2 left-2 rounded-full bg-black/70 backdrop-blur-sm px-2 py-0.5 text-[10px] sm:text-xs font-bold text-white">
-            {allSoldOut ? "Sold Out" : event.price > 0 ? `From ${formatCurrency(event.price)}` : "Free"}
+            {allSoldOut ? "Sold Out" : (() => {
+              if (event.eventType === "ticketed" && event.tickets?.length > 0) {
+                const minPrice = Math.min(...event.tickets.map((t: any) => t.price || 0).filter((p: number) => p > 0));
+                return minPrice > 0 ? `Starts from ₹${minPrice}` : `Starts from ₹${event.price || 0}`;
+              }
+              return `Starts from ₹${event.price || 0}`;
+            })()}
           </span>
         </div>
 

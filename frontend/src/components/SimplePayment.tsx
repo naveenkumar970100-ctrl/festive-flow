@@ -176,18 +176,17 @@ const SimplePayment = ({ amount, bookingId, bookingData, onSuccess, onError, onC
     return v;
   };
 
-  // Payment Form Screen
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Event/Service Details */}
-      <div className="bg-secondary/20 rounded-lg p-4">
-        <h3 className="font-semibold text-lg mb-2">
+      <div className="bg-secondary/20 rounded-lg p-3">
+        <h3 className="font-semibold text-base mb-1">
           {bookingData.eventName || bookingData.serviceName}
         </h3>
-        <div className="text-sm text-muted-foreground space-y-1">
+        <div className="text-xs text-muted-foreground space-y-0.5">
           <p>📅 {new Date(`${bookingData.date}T${bookingData.time}`).toLocaleString()}</p>
           {bookingData.selectedTickets && Object.keys(bookingData.selectedTickets).length > 0 && (
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {Object.entries(bookingData.selectedTickets).map(([type, qty]: any) => {
                 if (qty > 0) {
                   return (
@@ -206,114 +205,117 @@ const SimplePayment = ({ amount, bookingId, bookingData, onSuccess, onError, onC
             <p>📍 {bookingData.customerLocation.address}</p>
           )}
           {bookingData.originalAmount && bookingData.discount ? (
-            <div className="space-y-1 pt-2 border-t border-muted-foreground/20">
+            <div className="space-y-0.5 pt-1 border-t border-muted-foreground/20">
               <p className="line-through text-muted-foreground">💰 ₹{bookingData.originalAmount.toLocaleString()}</p>
               <p className="text-green-600 font-semibold">🎟️ Discount: -₹{bookingData.discount.toLocaleString()}</p>
-              <p className="text-lg font-semibold text-primary">💰 ₹{amount.toLocaleString()}</p>
+              <p className="text-base font-semibold text-primary">💰 ₹{amount.toLocaleString()}</p>
             </div>
           ) : (
-            <p className="text-lg font-semibold text-primary">💰 ₹{amount.toLocaleString()}</p>
+            <p className="text-base font-semibold text-primary">💰 ₹{amount.toLocaleString()}</p>
           )}
         </div>
       </div>
 
       {/* Payment Method Selection */}
       <div>
-        <h4 className="font-medium mb-3">Select Payment Method</h4>
-        <div className="grid grid-cols-2 gap-3">
+        <h4 className="font-medium text-sm mb-2">Select Payment Method</h4>
+        <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => setSelectedMethod("card")}
-            className={`flex items-center gap-3 p-4 rounded-lg border-2 transition-all ${
+            className={`flex items-center gap-2 p-2.5 rounded-lg border-2 transition-all ${
               selectedMethod === "card"
                 ? "border-primary bg-primary/10"
                 : "border-border hover:border-primary/50"
             }`}
           >
-            <CreditCard className="h-5 w-5" />
-            <span className="font-medium">Card</span>
+            <CreditCard className="h-4 w-4" />
+            <span className="font-medium text-sm">Card</span>
           </button>
           <button
             onClick={() => setSelectedMethod("upi")}
-            className={`flex items-center gap-3 p-4 rounded-lg border-2 transition-all ${
+            className={`flex items-center gap-2 p-2.5 rounded-lg border-2 transition-all ${
               selectedMethod === "upi"
                 ? "border-primary bg-primary/10"
                 : "border-border hover:border-primary/50"
             }`}
           >
-            <Smartphone className="h-5 w-5" />
-            <span className="font-medium">UPI</span>
+            <Smartphone className="h-4 w-4" />
+            <span className="font-medium text-sm">UPI</span>
           </button>
         </div>
       </div>
 
       {/* Payment Details Form */}
-      <div className="space-y-4">
+      <div className="space-y-2">
         {selectedMethod === "card" ? (
           <>
             <div>
-              <Label htmlFor="cardNumber">Card Number</Label>
+              <Label htmlFor="cardNumber" className="text-xs">Card Number</Label>
               <Input
                 id="cardNumber"
                 placeholder="1234 5678 9012 3456"
                 value={cardNumber}
                 onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
                 maxLength={19}
+                className="h-8 text-sm"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label htmlFor="expiryDate">Expiry Date</Label>
+                <Label htmlFor="expiryDate" className="text-xs">Expiry Date</Label>
                 <Input
                   id="expiryDate"
                   placeholder="MM/YY"
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(formatExpiryDate(e.target.value))}
                   maxLength={5}
+                  className="h-8 text-sm"
                 />
               </div>
               <div>
-                <Label htmlFor="cvv">CVV</Label>
+                <Label htmlFor="cvv" className="text-xs">CVV</Label>
                 <Input
                   id="cvv"
                   placeholder="123"
                   value={cvv}
                   onChange={(e) => setCvv(e.target.value.replace(/[^0-9]/g, ""))}
                   maxLength={3}
+                  className="h-8 text-sm"
                 />
               </div>
             </div>
             <div>
-              <Label htmlFor="cardholderName">Cardholder Name</Label>
+              <Label htmlFor="cardholderName" className="text-xs">Cardholder Name</Label>
               <Input
                 id="cardholderName"
                 placeholder="John Doe"
                 value={cardholderName}
                 onChange={(e) => setCardholderName(e.target.value)}
+                className="h-8 text-sm"
               />
             </div>
           </>
         ) : (
           <div>
-            <Label htmlFor="upiId">UPI ID</Label>
+            <Label htmlFor="upiId" className="text-xs">UPI ID</Label>
             <Input
               id="upiId"
               placeholder="yourname@paytm"
               value={upiId}
               onChange={(e) => setUpiId(e.target.value)}
+              className="h-8 text-sm"
             />
           </div>
         )}
       </div>
 
       {/* Payment Info */}
-      <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
+      <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-2.5">
         <div className="flex items-start gap-2">
-          <div className="text-blue-500 mt-0.5">ℹ️</div>
-          <div className="text-sm">
+          <div className="text-blue-500 text-xs mt-0.5">ℹ️</div>
+          <div className="text-xs">
             <p className="font-medium text-blue-600 dark:text-blue-400">Secure Payment</p>
-            <p className="text-muted-foreground mt-1">
-              Your payment information is secure. Your booking will be reviewed by admin/merchant.
-            </p>
+            <p className="text-muted-foreground">Your booking will be reviewed by admin/merchant.</p>
           </div>
         </div>
       </div>
@@ -322,29 +324,17 @@ const SimplePayment = ({ amount, bookingId, bookingData, onSuccess, onError, onC
       <Button
         onClick={handlePayment}
         disabled={loading}
-        className="w-full bg-gradient-primary hover:opacity-90 text-white font-semibold py-3"
-        size="lg"
+        className="w-full bg-gradient-primary hover:opacity-90 text-white font-semibold"
+        size="sm"
       >
         {loading ? (
-          <>
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            Processing...
-          </>
+          <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Processing...</>
         ) : (
-          <>
-            Pay {bookingData.paymentType === "advance" ? "Advance" : (bookingData.paymentType === "remaining" ? "Remaining" : "")} ₹{amount.toLocaleString()} 
-            {bookingData.paymentType === "remaining" ? " & Complete" : " & Confirm"}
-          </>
+          <>Pay {bookingData.paymentType === "advance" ? "Advance" : (bookingData.paymentType === "remaining" ? "Remaining" : "")} ₹{amount.toLocaleString()} {bookingData.paymentType === "remaining" ? "& Complete" : "& Confirm"}</>
         )}
       </Button>
 
-      {/* Cancel Button */}
-      <Button
-        variant="outline"
-        onClick={onClose}
-        disabled={loading}
-        className="w-full"
-      >
+      <Button variant="outline" onClick={onClose} disabled={loading} className="w-full" size="sm">
         Cancel
       </Button>
     </div>

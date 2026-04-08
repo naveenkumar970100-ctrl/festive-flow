@@ -162,7 +162,7 @@ const AdminUsers = () => {
       <section className="py-2 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
           <div>
-            <h1 className="font-display text-3xl font-bold">
+            <h1 className="font-display text-xs sm:text-3xl font-bold truncate">
               User <span className="text-gradient">Management</span>
             </h1>
             <p className="text-muted-foreground text-sm mt-1">Manage all platform users and merchants</p>
@@ -244,7 +244,7 @@ const AdminUsers = () => {
         </motion.div>
 
         {/* Users Table */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-6 rounded-xl border border-border bg-card overflow-hidden">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mt-6 rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
           <table className="w-full text-sm min-w-[600px]">
             <thead>
               <tr className="border-b border-border bg-secondary/50">

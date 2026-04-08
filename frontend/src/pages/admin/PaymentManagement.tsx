@@ -326,7 +326,7 @@ const PaymentManagement = () => {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl border border-border bg-card p-6"
+      className="rounded-xl border border-border bg-card p-3 sm:p-6"
     >
       <div className="flex items-center justify-between">
         <div>
@@ -352,7 +352,7 @@ const PaymentManagement = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className="font-display text-3xl font-bold flex items-center gap-2">
+              <h1 className="font-display text-xs sm:text-3xl font-bold flex items-center gap-2">
                 <DollarSign className="h-7 w-7 text-primary" />
                 Payment <span className="text-gradient">Management</span>
               </h1>
@@ -375,7 +375,7 @@ const PaymentManagement = () => {
           className="mb-8 p-6 rounded-xl border border-border bg-card"
         >
           <h3 className="font-display font-semibold text-lg mb-6">🛠️ Admin Manages</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Payment Transactions */}
             <div className="p-4 rounded-lg bg-gradient-to-br from-blue-500/10 to-blue-600/10 border border-blue-500/20 hover:border-blue-500/40 transition-all cursor-pointer" onClick={() => setActiveTab("transactions")}>
               <div className="flex items-start justify-between mb-3">
@@ -446,18 +446,18 @@ const PaymentManagement = () => {
           className="mb-8 p-6 rounded-xl border border-border bg-card"
         >
           <h3 className="font-display font-semibold text-lg mb-4">💰 Commission Structure Example</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
             <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
               <p className="text-sm text-muted-foreground mb-2">User Ticket Price</p>
-              <p className="text-2xl font-bold text-blue-600">₹1000</p>
+              <p className="text-sm sm:text-2xl font-bold text-blue-600">₹1000</p>
             </div>
             <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
               <p className="text-sm text-muted-foreground mb-2">Admin Commission (5%)</p>
-              <p className="text-2xl font-bold text-green-600">₹50</p>
+              <p className="text-sm sm:text-2xl font-bold text-green-600">₹50</p>
             </div>
             <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
               <p className="text-sm text-muted-foreground mb-2">Merchant Receives (95%)</p>
-              <p className="text-2xl font-bold text-purple-600">₹950</p>
+              <p className="text-sm sm:text-2xl font-bold text-purple-600">₹950</p>
             </div>
           </div>
         </motion.div>
@@ -467,7 +467,7 @@ const PaymentManagement = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+          className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
         >
           <StatCard
             title="Total Revenue"
@@ -926,22 +926,22 @@ const PaymentManagement = () => {
                     <CardTitle>Total Payout Summary</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
                       <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
                         <p className="text-sm text-muted-foreground">Total Revenue</p>
-                        <p className="text-2xl font-bold text-blue-600 mt-2">
+                        <p className="text-sm sm:text-2xl font-bold text-blue-600 mt-2">
                           ₹{merchantPayouts.reduce((sum, p) => sum + p.totalRevenue, 0).toLocaleString()}
                         </p>
                       </div>
                       <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
                         <p className="text-sm text-muted-foreground">Total Admin Commission</p>
-                        <p className="text-2xl font-bold text-green-600 mt-2">
+                        <p className="text-sm sm:text-2xl font-bold text-green-600 mt-2">
                           ₹{merchantPayouts.reduce((sum, p) => sum + p.totalCommission, 0).toLocaleString()}
                         </p>
                       </div>
                       <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
                         <p className="text-sm text-muted-foreground">Total Merchant Payouts</p>
-                        <p className="text-2xl font-bold text-purple-600 mt-2">
+                        <p className="text-sm sm:text-2xl font-bold text-purple-600 mt-2">
                           ₹{merchantPayouts.reduce((sum, p) => sum + p.netPayout, 0).toLocaleString()}
                         </p>
                       </div>

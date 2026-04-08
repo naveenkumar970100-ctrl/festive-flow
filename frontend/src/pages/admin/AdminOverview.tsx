@@ -105,18 +105,18 @@ const AdminOverview = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-2">
             <span className="text-muted-foreground text-lg">Welcome back,</span>
-            <span className="font-display text-2xl font-bold text-gradient ml-2">
+            <span className="font-display text-xs sm:text-2xl font-bold text-gradient ml-2">
               {user?.name || 'Admin'}
             </span>
           </div>
-          <h1 className="font-display text-3xl font-bold">
+          <h1 className="font-display text-xs sm:text-3xl font-bold truncate">
             Platform <span className="text-gradient">Overview</span>
           </h1>
           <p className="text-muted-foreground text-sm mt-1">Here's what's happening on your platform.</p>
         </motion.div>
 
         {/* Stats — Row 1: 4 cards */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard title="Total Users"     value={loading ? "…" : totalUsers.toLocaleString()}          icon={<Users className="h-5 w-5" />}       index={0} />
           <StatCard title="Total Merchants" value={loading ? "…" : totalMerchants}                       icon={<Briefcase className="h-5 w-5" />}    index={1} />
           <StatCard title="Total Revenue"   value={loading ? "…" : `₹${totalRevenue.toLocaleString()}`} icon={<DollarSign className="h-5 w-5" />}   index={2} />
@@ -124,7 +124,7 @@ const AdminOverview = () => {
         </div>
 
         {/* Stats — Row 2: 4 cards */}
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard title="Pending Bookings"   value={loading ? "…" : bookings.filter((b:any) => b.status === "pending").length}      icon={<Clock className="h-5 w-5" />}        index={4} />
           <StatCard title="Assigned Bookings"  value={loading ? "…" : allBookings.filter((b:any) => b.status === "assigned").length}  icon={<Briefcase className="h-5 w-5" />}    index={5} />
           <StatCard title="Completed Bookings" value={loading ? "…" : allBookings.filter((b:any) => b.status === "completed" || (b.status === "confirmed" && b.paymentStatus === "paid") || b.status === "paid").length} icon={<CheckCircle className="h-5 w-5" />}  index={6} />
@@ -132,7 +132,7 @@ const AdminOverview = () => {
         </div>
 
         {/* Stats — Row 3: 3 cards */}
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <StatCard title="Total Bookings"          value={loading ? "…" : allBookings.length}                          icon={<CheckCircle className="h-5 w-5" />} index={8} />
           <StatCard title="Active Live Events"      value={loading ? "…" : liveEvents.length}                           icon={<Video className="h-5 w-5" />}       index={9} />
           <StatCard title="Platform Notifications"  value={loading ? "…" : unreadCount}                                 icon={<Bell className="h-5 w-5" />}        index={10} />
@@ -263,7 +263,7 @@ const AdminOverview = () => {
           className="mt-10"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+            <h2 className="font-display text-xs sm:text-2xl font-bold flex items-center gap-2">
               <Video className="h-5 w-5 text-red-500" />
               🔴 Live <span className="text-gradient">Events</span> <span className="text-sm font-normal text-muted-foreground">({liveEvents.length})</span>
             </h2>
@@ -403,25 +403,25 @@ const AdminOverview = () => {
         </motion.div>
 
         {/* Quick summary cards */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mt-10 grid gap-4 md:grid-cols-4">
-          <div className="rounded-xl border border-border bg-card p-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+          <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <p className="text-sm text-muted-foreground">Registered Users</p>
-            <p className="font-display text-3xl font-bold mt-1">{loading ? "…" : allUsers.filter(u => u.role === "user").length}</p>
+            <p className="font-display text-xs sm:text-3xl font-bold mt-1">{loading ? "…" : allUsers.filter(u => u.role === "user").length}</p>
             <p className="text-xs text-muted-foreground mt-1">Customer accounts</p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <p className="text-sm text-muted-foreground">Active Merchants</p>
-            <p className="font-display text-3xl font-bold mt-1">{loading ? "…" : totalMerchants}</p>
+            <p className="font-display text-xs sm:text-3xl font-bold mt-1">{loading ? "…" : totalMerchants}</p>
             <p className="text-xs text-muted-foreground mt-1">Available for assignment</p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <p className="text-sm text-muted-foreground">Events Listed</p>
-            <p className="font-display text-3xl font-bold mt-1">{loading ? "…" : events.length}</p>
+            <p className="font-display text-xs sm:text-3xl font-bold mt-1">{loading ? "…" : events.length}</p>
             <p className="text-xs text-muted-foreground mt-1">Across all categories</p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <p className="text-sm text-muted-foreground">Total Revenue</p>
-            <p className="font-display text-3xl font-bold mt-1">{loading ? "…" : `₹${totalRevenue.toLocaleString()}`}</p>
+            <p className="font-display text-xs sm:text-3xl font-bold mt-1">{loading ? "…" : `₹${totalRevenue.toLocaleString()}`}</p>
             <p className="text-xs text-muted-foreground mt-1">From confirmed & completed bookings</p>
           </div>
         </motion.div>
@@ -429,27 +429,27 @@ const AdminOverview = () => {
         {/* Promo Codes Section */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mt-12">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+            <h2 className="font-display text-xs sm:text-2xl font-bold flex items-center gap-2">
               <span className="text-amber-500">🎟️</span> Platform Promo Codes
             </h2>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <p className="text-sm text-muted-foreground mb-4">
               Merchants can create and manage promo codes to boost event bookings. Monitor all active promo codes across the platform.
             </p>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
               <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
                 <p className="text-xs text-muted-foreground">Active Promo Codes</p>
-                <p className="font-display text-2xl font-bold mt-2">—</p>
+                <p className="font-display text-xs sm:text-2xl font-bold mt-2">—</p>
               </div>
               <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
                 <p className="text-xs text-muted-foreground">Total Discounts Given</p>
-                <p className="font-display text-2xl font-bold mt-2">—</p>
+                <p className="font-display text-xs sm:text-2xl font-bold mt-2">—</p>
               </div>
               <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
                 <p className="text-xs text-muted-foreground">Promo Code Usage</p>
-                <p className="font-display text-2xl font-bold mt-2">—</p>
+                <p className="font-display text-xs sm:text-2xl font-bold mt-2">—</p>
               </div>
             </div>
           </div>
@@ -458,7 +458,7 @@ const AdminOverview = () => {
         {/* Customer Reviews & Ratings Section */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="mt-12">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+            <h2 className="font-display text-xs sm:text-2xl font-bold flex items-center gap-2">
               ⭐ Customer Reviews & Ratings
             </h2>
             <Link to="/admin-dashboard/payment-management">
@@ -479,7 +479,7 @@ const AdminOverview = () => {
           ) : (
             <div className="space-y-6">
               {/* Reviews Grid */}
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {allBookings
                   .filter(b => b.rating?.score)
                   .sort((a, b) => new Date(b.rating?.ratedAt || 0).getTime() - new Date(a.rating?.ratedAt || 0).getTime())
@@ -521,7 +521,7 @@ const AdminOverview = () => {
               </div>
 
               {/* Rating Statistics */}
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="rounded-xl border border-border bg-card p-6">
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="rounded-xl border border-border bg-card p-3 sm:p-6">
                 <h3 className="font-display font-semibold mb-6">Platform Rating Summary</h3>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                   {(() => {
@@ -537,23 +537,23 @@ const AdminOverview = () => {
                     return (
                       <>
                         <div className="text-center p-4 rounded-lg bg-gradient-to-br from-yellow-500/10 to-yellow-600/10 border border-yellow-500/20">
-                          <p className="text-3xl font-bold text-yellow-500">{avgRating}</p>
+                          <p className="text-base sm:text-3xl font-bold text-yellow-500">{avgRating}</p>
                           <p className="text-xs text-muted-foreground mt-2">Average Rating</p>
                         </div>
                         <div className="text-center p-4 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
-                          <p className="text-3xl font-bold text-primary">{totalRatings}</p>
+                          <p className="text-base sm:text-3xl font-bold text-primary">{totalRatings}</p>
                           <p className="text-xs text-muted-foreground mt-2">Total Reviews</p>
                         </div>
                         <div className="text-center p-4 rounded-lg bg-gradient-to-br from-green-500/10 to-green-600/10 border border-green-500/20">
-                          <p className="text-3xl font-bold text-green-500">{fiveStarCount}</p>
+                          <p className="text-base sm:text-3xl font-bold text-green-500">{fiveStarCount}</p>
                           <p className="text-xs text-muted-foreground mt-2">5 Star</p>
                         </div>
                         <div className="text-center p-4 rounded-lg bg-gradient-to-br from-blue-500/10 to-blue-600/10 border border-blue-500/20">
-                          <p className="text-3xl font-bold text-blue-500">{fourStarCount}</p>
+                          <p className="text-base sm:text-3xl font-bold text-blue-500">{fourStarCount}</p>
                           <p className="text-xs text-muted-foreground mt-2">4 Star</p>
                         </div>
                         <div className="text-center p-4 rounded-lg bg-gradient-to-br from-orange-500/10 to-orange-600/10 border border-orange-500/20">
-                          <p className="text-3xl font-bold text-orange-500">{threeStarCount}</p>
+                          <p className="text-base sm:text-3xl font-bold text-orange-500">{threeStarCount}</p>
                           <p className="text-xs text-muted-foreground mt-2">3 Star</p>
                         </div>
                       </>

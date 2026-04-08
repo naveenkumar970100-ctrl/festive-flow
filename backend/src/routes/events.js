@@ -182,14 +182,14 @@ router.post("/", verifyToken, upload.fields([
     // Upload main image to Cloudinary
     let imageUrl = "";
     if (req.files && req.files.image && req.files.image[0]) {
-      const cloudinaryResult = await uploadToCloudinary(req.files.image[0].path, 'events');
+      const cloudinaryResult = await uploadToCloudinary(req.files.image[0].buffer, 'events');
       imageUrl = cloudinaryResult.url;
     }
 
     // Upload gallery images to Cloudinary
     let galleryUrls = [];
     if (req.files && req.files.gallery && req.files.gallery.length > 0) {
-      const uploadPromises = req.files.gallery.map(file => uploadToCloudinary(file.path, 'events/gallery'));
+      const uploadPromises = req.files.gallery.map(file => uploadToCloudinary(file.buffer, 'events/gallery'));
       const results = await Promise.all(uploadPromises);
       galleryUrls = results.map(r => r.url);
     }
@@ -290,13 +290,13 @@ router.patch("/:id", verifyToken, upload.fields([
 
     // Upload new main image to Cloudinary if provided
     if (req.files && req.files.image && req.files.image[0]) {
-      const cloudinaryResult = await uploadToCloudinary(req.files.image[0].path, 'events');
+      const cloudinaryResult = await uploadToCloudinary(req.files.image[0].buffer, 'events');
       update.image = cloudinaryResult.url;
     }
 
     // Upload new gallery images to Cloudinary if provided
     if (req.files && req.files.gallery && req.files.gallery.length > 0) {
-      const uploadPromises = req.files.gallery.map(file => uploadToCloudinary(file.path, 'events/gallery'));
+      const uploadPromises = req.files.gallery.map(file => uploadToCloudinary(file.buffer, 'events/gallery'));
       const results = await Promise.all(uploadPromises);
       update.gallery = results.map(r => r.url);
     }

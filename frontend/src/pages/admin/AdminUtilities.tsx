@@ -43,7 +43,7 @@ const AdminUtilities = () => {
       <section className="py-2 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-6">
-            <h1 className="font-display text-3xl font-bold flex items-center gap-2">
+            <h1 className="font-display text-xs sm:text-3xl font-bold flex items-center gap-2">
               <Settings className="h-7 w-7 text-primary" />
               Admin <span className="text-gradient">Utilities</span>
             </h1>

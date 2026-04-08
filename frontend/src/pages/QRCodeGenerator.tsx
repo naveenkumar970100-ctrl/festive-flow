@@ -297,23 +297,22 @@ export default function QRCodeGenerator() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {events.map((event) => (
                   <Card key={event._id} className="flex flex-col">
-                    <CardHeader>
-                      <CardTitle className="text-lg">{event.title}</CardTitle>
-                      <CardDescription className="line-clamp-2">
-                        {event.description}
+                    <CardHeader className="p-3 sm:p-6">
+                      <CardTitle className="text-xs sm:text-lg line-clamp-1">{event.title}</CardTitle>
+                      <CardDescription className="line-clamp-1 text-xs">{event.description}
                       </CardDescription>
                     </CardHeader>
-                    <CardContent className="flex-1 space-y-4">
+                    <CardContent className="flex-1 space-y-2 sm:space-y-4 p-3 sm:p-6">
                       {event.qrCodeCustomUrl ? (
                         <>
                           <div className={`flex flex-col items-center justify-center p-4 bg-secondary rounded-lg relative transition-opacity ${!event.qrCodeActive ? 'opacity-40 grayscale' : ''}`}>
                             <div ref={(el) => { if (el) qrRefs.current[`event-${event._id}`] = el; }}>
                               <QRCodeSVG
                                 value={event.qrCodeCustomUrl}
-                                size={200}
+                                size={120}
                                 level="H"
                                 includeMargin={true}
                               />
@@ -434,23 +433,22 @@ export default function QRCodeGenerator() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {services.map((service) => (
                   <Card key={service._id} className="flex flex-col">
-                    <CardHeader>
-                      <CardTitle className="text-lg">{service.name}</CardTitle>
-                      <CardDescription className="line-clamp-2">
-                        {service.description}
+                    <CardHeader className="p-3 sm:p-6">
+                      <CardTitle className="text-xs sm:text-lg line-clamp-1">{service.name}</CardTitle>
+                      <CardDescription className="line-clamp-1 text-xs">{service.description}
                       </CardDescription>
                     </CardHeader>
-                    <CardContent className="flex-1 space-y-4">
+                    <CardContent className="flex-1 space-y-2 sm:space-y-4 p-3 sm:p-6">
                       {service.qrCodeCustomUrl ? (
                         <>
                           <div className={`flex flex-col items-center justify-center p-4 bg-secondary rounded-lg relative transition-opacity ${!service.qrCodeActive ? 'opacity-40 grayscale' : ''}`}>
                             <div ref={(el) => { if (el) qrRefs.current[`service-${service._id}`] = el; }}>
                               <QRCodeSVG
                                 value={service.qrCodeCustomUrl}
-                                size={200}
+                                size={120}
                                 level="H"
                                 includeMargin={true}
                               />

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Calendar, DollarSign, Users, TrendingUp, Plus, BarChart3, CheckCircle2, Clock, AlertCircle, Loader2, History, MapPin, ExternalLink, Store, Briefcase, Settings, Video, Star, Bell, CreditCard } from"lucide-react";
+import { Calendar, DollarSign, Users, TrendingUp, Plus, BarChart3, CheckCircle2, Clock, AlertCircle, Loader2, History, MapPin, ExternalLink, Store, Briefcase, Settings, Video, Star, Bell, CreditCard, ArrowRight } from"lucide-react";
 import MerchantLayout from "@/components/MerchantLayout";
 import StatCard from "@/components/StatCard";
 import { Button } from "@/components/ui/button";
@@ -266,13 +266,13 @@ const MerchantDashboard = () => {
         <div className="w-full">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-              <div className="mb-2">
-                <span className="text-muted-foreground text-lg">Welcome back,</span>
-                <span className="font-display text-2xl font-bold text-gradient ml-2">
+              <div className="mb-1 sm:mb-2">
+                <span className="text-muted-foreground text-sm sm:text-lg">Welcome back,</span>
+                <span className="font-display text-lg sm:text-2xl font-bold text-gradient ml-2">
                   {user?.name || 'Merchant'}
                 </span>
               </div>
-              <h1 className="font-display text-3xl font-bold">
+              <h1 className="font-display text-xl sm:text-3xl font-bold">
                 Merchant <span className="text-gradient">Dashboard</span>
               </h1>
               <p className="mt-1 text-muted-foreground">Manage your assigned bookings and track performance</p>
@@ -280,14 +280,14 @@ const MerchantDashboard = () => {
           </motion.div>
 
           {/* Stats — Row 1 */}
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 sm:mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             <StatCard title="Total Bookings"  value={loading ? "…" : bookings.length}                                        icon={<Calendar className="h-5 w-5" />}     index={0} />
             <StatCard title="Active Bookings" value={loading ? "…" : activeBookings.length}                                  icon={<TrendingUp className="h-5 w-5" />}    index={1} />
             <StatCard title="Completed"       value={loading ? "…" : completedBookings.length}                               icon={<CheckCircle2 className="h-5 w-5" />}  index={2} />
           </div>
 
           {/* Stats — Row 2 */}
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             <StatCard title="My Events"       value={loading ? "…" : events.length}                                          icon={<Calendar className="h-5 w-5" />}      index={3} />
             <StatCard title="My Services"     value={loading ? "…" : services.length}                                        icon={<Briefcase className="h-5 w-5" />}     index={4} />
             <StatCard title="Revenue Earned"  value={loading ? "…" : `₹${totalRevenue.toLocaleString()}`}                   icon={<DollarSign className="h-5 w-5" />}    index={5} />
@@ -296,7 +296,7 @@ const MerchantDashboard = () => {
           {/* Bookings Table with tabs */}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-12">
             <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-              <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+              <h2 className="font-display text-sm sm:text-2xl font-bold flex items-center gap-2">
                 <BarChart3 className="h-5 w-5 text-primary" /> Bookings
               </h2>
               <div className="flex items-center gap-2 flex-wrap">
@@ -372,6 +372,7 @@ const MerchantDashboard = () => {
                 )}
               </div>
             ) : (
+              <>
               <div className="rounded-xl border border-border bg-card overflow-x-auto">
                 <table className="w-full text-sm min-w-[600px]">
                   <thead>
@@ -391,7 +392,7 @@ const MerchantDashboard = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {displayBookings.map((b, idx) => (
+                    {displayBookings.slice(0, 5).map((b, idx) => (
                       <tr key={b._id} className="border-b border-border last:border-0 hover:bg-secondary/20 transition-colors">
                         <td className="px-4 py-3 text-muted-foreground">{idx + 1}</td>
                         <td className="px-4 py-3">
@@ -537,13 +538,24 @@ const MerchantDashboard = () => {
                   </tbody>
                 </table>
               </div>
+              {/* View All button — show when more than 5 bookings */}
+              {displayBookings.length > 5 && (
+                <div className="mt-3 text-center">
+                  <Link to="/merchant-bookings">
+                    <Button variant="outline" size="sm" className="gap-1">
+                      View All {displayBookings.length} Bookings <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
+                </div>
+              )}
+              </>
             )}
           </motion.div>
 
           {/* Live Events Section */}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-12">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+              <h2 className="font-display text-sm sm:text-2xl font-bold flex items-center gap-2">
                 <Video className="h-5 w-5 text-primary" /> Your Live Events
               </h2>
               <Link to="/merchant-live-events">
@@ -892,32 +904,32 @@ const MerchantDashboard = () => {
           )}
 
           {/* Summary cards */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-12 grid gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-border bg-card p-6 flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shrink-0">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+            <div className="rounded-xl border border-border bg-card p-3 sm:p-6 flex items-center gap-2 sm:gap-4">
+              <div className="flex h-8 w-8 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shrink-0">
                 <Clock className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Pending Action</p>
-                <p className="font-display text-2xl font-bold">{activeBookings.length}</p>
+                <p className="font-display text-sm sm:text-2xl font-bold">{activeBookings.length}</p>
               </div>
             </div>
-            <div className="rounded-xl border border-border bg-card p-6 flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shrink-0">
+            <div className="rounded-xl border border-border bg-card p-3 sm:p-6 flex items-center gap-2 sm:gap-4">
+              <div className="flex h-8 w-8 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shrink-0">
                 <Users className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Unique Customers</p>
-                <p className="font-display text-2xl font-bold">{uniqueCustomers}</p>
+                <p className="font-display text-sm sm:text-2xl font-bold">{uniqueCustomers}</p>
               </div>
             </div>
-            <div className="rounded-xl border border-border bg-card p-6 flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shrink-0">
+            <div className="rounded-xl border border-border bg-card p-3 sm:p-6 flex items-center gap-2 sm:gap-4">
+              <div className="flex h-8 w-8 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shrink-0">
                 <DollarSign className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Total Revenue</p>
-                <p className="font-display text-2xl font-bold">₹{totalRevenue.toLocaleString()}</p>
+                <p className="font-display text-sm sm:text-2xl font-bold">₹{totalRevenue.toLocaleString()}</p>
               </div>
             </div>
           </motion.div>
@@ -925,7 +937,7 @@ const MerchantDashboard = () => {
           {/* Promo Codes Section */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mt-12">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+              <h2 className="font-display text-sm sm:text-2xl font-bold flex items-center gap-2">
                 <span className="text-amber-500">🎟️</span> Active Promo Codes
               </h2>
               <Link to="/merchant-marketing">
@@ -955,7 +967,7 @@ const MerchantDashboard = () => {
           {/* Customer Reviews Section */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="mt-12">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+              <h2 className="font-display text-sm sm:text-2xl font-bold flex items-center gap-2">
                 <Star className="h-5 w-5 text-yellow-500" /> Customer Reviews
               </h2>
               <Link to="/merchant-bookings">
@@ -1017,7 +1029,7 @@ const MerchantDashboard = () => {
             {bookings.filter(b => b.rating?.score).length > 0 && (
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="mt-6 rounded-xl border border-border bg-card p-6">
                 <h3 className="font-display font-semibold mb-4">Rating Summary</h3>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
                   {(() => {
                     const ratings = bookings.filter(b => b.rating?.score);
                     const avgRating = (ratings.reduce((sum, b) => sum + (b.rating?.score || 0), 0) / ratings.length).toFixed(1);
@@ -1029,23 +1041,23 @@ const MerchantDashboard = () => {
                     return (
                       <>
                         <div className="text-center">
-                          <p className="text-3xl font-bold text-yellow-500">{avgRating}</p>
+                          <p className="text-xs sm:text-3xl font-bold text-yellow-500">{avgRating}</p>
                           <p className="text-xs text-muted-foreground mt-1">Average Rating</p>
                         </div>
                         <div className="text-center">
-                          <p className="text-3xl font-bold text-primary">{totalRatings}</p>
+                          <p className="text-xs sm:text-3xl font-bold text-primary">{totalRatings}</p>
                           <p className="text-xs text-muted-foreground mt-1">Total Reviews</p>
                         </div>
                         <div className="text-center">
-                          <p className="text-3xl font-bold text-green-500">{fiveStarCount}</p>
+                          <p className="text-xs sm:text-3xl font-bold text-green-500">{fiveStarCount}</p>
                           <p className="text-xs text-muted-foreground mt-1">5 Star</p>
                         </div>
                         <div className="text-center">
-                          <p className="text-3xl font-bold text-blue-500">{fourStarCount}</p>
+                          <p className="text-xs sm:text-3xl font-bold text-blue-500">{fourStarCount}</p>
                           <p className="text-xs text-muted-foreground mt-1">4 Star</p>
                         </div>
                         <div className="text-center">
-                          <p className="text-3xl font-bold text-orange-500">{threeStarCount}</p>
+                          <p className="text-xs sm:text-3xl font-bold text-orange-500">{threeStarCount}</p>
                           <p className="text-xs text-muted-foreground mt-1">3 Star</p>
                         </div>
                       </>
@@ -1058,7 +1070,7 @@ const MerchantDashboard = () => {
           {/* Payout Status Section */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="mt-12">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+              <h2 className="font-display text-sm sm:text-2xl font-bold flex items-center gap-2">
                 <DollarSign className="h-5 w-5 text-green-500" /> Payout Status
               </h2>
             </div>
@@ -1069,18 +1081,18 @@ const MerchantDashboard = () => {
               </div>
             ) : (
               <div className="rounded-xl border border-border bg-card p-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3">
+                  <div className="p-2 sm:p-2 sm:p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
                     <p className="text-sm text-muted-foreground mb-2">Paid Bookings</p>
-                    <p className="text-3xl font-bold text-blue-600">{revenueBookings.length}</p>
+                    <p className="text-xs sm:text-3xl font-bold text-blue-600">{revenueBookings.length}</p>
                   </div>
-                  <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                  <div className="p-2 sm:p-2 sm:p-4 rounded-lg bg-green-500/10 border border-green-500/20">
                     <p className="text-sm text-muted-foreground mb-2">Total Revenue (95%)</p>
-                    <p className="text-3xl font-bold text-green-600">₹{Math.round(totalRevenue * 0.95).toLocaleString()}</p>
+                    <p className="text-xs sm:text-3xl font-bold text-green-600">₹{Math.round(totalRevenue * 0.95).toLocaleString()}</p>
                   </div>
-                  <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
+                  <div className="p-2 sm:p-2 sm:p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
                     <p className="text-sm text-muted-foreground mb-2">Pending Payout</p>
-                    <p className="text-3xl font-bold text-purple-600">
+                    <p className="text-xs sm:text-3xl font-bold text-purple-600">
                       {revenueBookings.filter(b => !b.payoutProcessed).length > 0
                         ? "₹" + Math.round(revenueBookings.filter(b => !b.payoutProcessed).reduce((sum, b) => {
                             const amt = (b.paymentStatus === "partially_paid" && b.isAdvancePaid) ? (b.advanceAmount || 0) : (b.price || 0);

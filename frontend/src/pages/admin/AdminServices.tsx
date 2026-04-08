@@ -28,7 +28,7 @@ const AdminServices = () => {
       <section className="py-2 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-6">
-            <h1 className="font-display text-3xl font-bold">
+            <h1 className="font-display text-xs sm:text-3xl font-bold truncate">
               View <span className="text-gradient">Services</span>
             </h1>
             <p className="text-muted-foreground text-sm mt-1">View all services created by merchants (read-only)</p>
@@ -47,7 +47,7 @@ const AdminServices = () => {
               <p className="font-medium">No services found</p>
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
               {services.map((svc) => (
                 <motion.div
                   key={svc._id}

@@ -573,7 +573,7 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                 </Link>
               </div>
             ) : (
-              <div className="rounded-xl border border-border bg-card overflow-hidden">
+              <div className="rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
                 {/* Mobile card list */}
                 <div className="sm:hidden divide-y divide-border">
                   {bookings.slice(0, 5).map((b) => (
@@ -948,7 +948,7 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
                 {tab === "all" ? t("no_bookings") : tab === "upcoming" ? t("no_bookings") : t("no_bookings")}
               </div>
             ) : (
-              <div className="rounded-xl border border-border bg-card overflow-hidden">
+              <div className="rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
                 <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[480px]">
                   <thead>

@@ -137,7 +137,7 @@ const AdminRefunds = () => {
             <div className="flex items-center gap-3 mb-4">
               <RefreshCcw className="h-8 w-8 text-primary" />
               <div>
-                <h1 className="font-display text-3xl font-bold">
+                <h1 className="font-display text-xs sm:text-3xl font-bold truncate">
                   Refund <span className="text-gradient">Management</span>
                 </h1>
                 <p className="text-muted-foreground text-sm mt-1">
@@ -148,44 +148,44 @@ const AdminRefunds = () => {
           </div>
 
           {/* Refund Stats */}
-          <div className="grid gap-4 md:grid-cols-4 mb-8">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 mb-8">
             <Card>
-              <CardContent className="pt-6">
+              <CardContent className="pt-3 sm:pt-6 px-3 sm:px-6">
                 <div className="flex items-center gap-3">
                   <div className="rounded-full bg-gray-500/15 p-3">
                     <RefreshCcw className="h-5 w-5 text-gray-400" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Total Refunded</p>
-                    <p className="font-display text-2xl font-bold">₹{totalRefundAmount.toLocaleString()}</p>
+                    <p className="font-display text-xs sm:text-2xl font-bold truncate">₹{totalRefundAmount.toLocaleString()}</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="pt-6">
+              <CardContent className="pt-3 sm:pt-6 px-3 sm:px-6">
                 <div className="flex items-center gap-3">
                   <div className="rounded-full bg-yellow-500/15 p-3">
                     <Clock className="h-5 w-5 text-yellow-400" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Pending Review</p>
-                    <p className="font-display text-2xl font-bold">{pendingRefunds.length}</p>
+                    <p className="font-display text-xs sm:text-2xl font-bold truncate">{pendingRefunds.length}</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             <Card>
-              <CardContent className="pt-6">
+              <CardContent className="pt-3 sm:pt-6 px-3 sm:px-6">
                 <div className="flex items-center gap-3">
                   <div className="rounded-full bg-green-500/15 p-3">
                     <CheckCircle className="h-5 w-5 text-green-400" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Approved</p>
-                    <p className="font-display text-2xl font-bold">
+                    <p className="font-display text-xs sm:text-2xl font-bold truncate">
                       {bookings.filter(b => b.paymentStatus === "refunded").length}
                     </p>
                   </div>
@@ -194,14 +194,14 @@ const AdminRefunds = () => {
             </Card>
 
             <Card>
-              <CardContent className="pt-6">
+              <CardContent className="pt-3 sm:pt-6 px-3 sm:px-6">
                 <div className="flex items-center gap-3">
                   <div className="rounded-full bg-red-500/15 p-3">
                     <XCircle className="h-5 w-5 text-red-400" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Rejected</p>
-                    <p className="font-display text-2xl font-bold">
+                    <p className="font-display text-xs sm:text-2xl font-bold truncate">
                       {bookings.filter(b => b.status === "cancelled" && b.paymentStatus !== "refunded").length}
                     </p>
                   </div>

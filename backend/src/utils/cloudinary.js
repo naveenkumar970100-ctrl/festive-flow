@@ -21,34 +21,40 @@ if (!isConfigured) {
   console.warn('See CLOUDINARY_SETUP.md for instructions');
 }
 
-// Upload image to Cloudinary
-export const uploadToCloudinary = async (filePath, folder = 'tilluevents') => {
+// Upload image to Cloudinary — accepts file path OR buffer
+export const uploadToCloudinary = async (filePathOrBuffer, folder = 'tilluevents') => {
   try {
-    // Check if configured
     if (!isConfigured) {
       throw new Error('Cloudinary not configured. Please check .env file and add CLOUDINARY credentials.');
     }
-    
-    const result = await cloudinary.uploader.upload(filePath, {
+
+    // If it's a Buffer (from memoryStorage), upload via stream
+    if (Buffer.isBuffer(filePathOrBuffer)) {
+      return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          {
+            folder,
+            resource_type: 'auto',
+            transformation: [{ quality: 'auto:good' }, { fetch_format: 'auto' }]
+          },
+          (error, result) => {
+            if (error) return reject(new Error(`Image upload failed: ${error.message}`));
+            resolve({ url: result.secure_url, public_id: result.public_id, width: result.width, height: result.height });
+          }
+        );
+        stream.end(filePathOrBuffer);
+      });
+    }
+
+    // Otherwise treat as file path (legacy fallback)
+    const result = await cloudinary.uploader.upload(filePathOrBuffer, {
       folder,
       resource_type: 'auto',
-      transformation: [
-        { quality: 'auto:good' },
-        { fetch_format: 'auto' }
-      ]
+      transformation: [{ quality: 'auto:good' }, { fetch_format: 'auto' }]
     });
-    
-    return {
-      url: result.secure_url,
-      public_id: result.public_id,
-      width: result.width,
-      height: result.height
-    };
+    return { url: result.secure_url, public_id: result.public_id, width: result.width, height: result.height };
   } catch (error) {
     console.error('❌ Cloudinary upload error:', error.message);
-    if (error.message.includes('credentials')) {
-      throw new Error('Cloudinary credentials invalid. Please check backend console.');
-    }
     throw new Error(`Image upload failed: ${error.message}`);
   }
 };

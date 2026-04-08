@@ -58,7 +58,7 @@ const AdminBookings = () => {
               <BookOpen className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="font-display text-3xl font-bold">All <span className="text-gradient">Bookings</span></h1>
+              <h1 className="font-display text-xs sm:text-3xl font-bold truncate">All <span className="text-gradient">Bookings</span></h1>
               <p className="text-muted-foreground text-sm">All bookings from all merchants and customers</p>
             </div>
           </div>
@@ -103,7 +103,7 @@ const AdminBookings = () => {
               <p>No bookings found</p>
             </div>
           ) : (
-            <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[600px]">
                   <thead>

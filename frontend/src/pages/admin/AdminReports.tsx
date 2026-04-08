@@ -194,7 +194,7 @@ const AdminReports = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="font-display text-3xl font-bold flex items-center gap-3">
+          <h1 className="font-display text-xs sm:text-3xl font-bold flex items-center gap-3">
             <BarChart3 className="h-8 w-8 text-primary" />
             Reports <span className="text-gradient">&</span> Analytics
           </h1>
@@ -206,7 +206,7 @@ const AdminReports = () => {
           initial={{ opacity: 0, y: 20 }} 
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8"
+          className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8"
         >
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -214,7 +214,7 @@ const AdminReports = () => {
               <Users className="h-4 w-4 text-blue-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{analyticsData.totalUsers}</div>
+              <div className="text-sm sm:text-2xl font-bold">{analyticsData.totalUsers}</div>
               <p className="text-xs text-muted-foreground mt-1">Platform users</p>
             </CardContent>
           </Card>
@@ -225,7 +225,7 @@ const AdminReports = () => {
               <Award className="h-4 w-4 text-purple-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{analyticsData.totalMerchants}</div>
+              <div className="text-sm sm:text-2xl font-bold">{analyticsData.totalMerchants}</div>
               <p className="text-xs text-muted-foreground mt-1">Active merchants</p>
             </CardContent>
           </Card>
@@ -236,7 +236,7 @@ const AdminReports = () => {
               <Calendar className="h-4 w-4 text-orange-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{analyticsData.totalEvents}</div>
+              <div className="text-sm sm:text-2xl font-bold">{analyticsData.totalEvents}</div>
               <p className="text-xs text-muted-foreground mt-1">Listed events</p>
             </CardContent>
           </Card>
@@ -247,7 +247,7 @@ const AdminReports = () => {
               <Target className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{analyticsData.conversionRate}%</div>
+              <div className="text-sm sm:text-2xl font-bold">{analyticsData.conversionRate}%</div>
               <p className="text-xs text-muted-foreground mt-1">Booking success rate</p>
             </CardContent>
           </Card>
@@ -258,7 +258,7 @@ const AdminReports = () => {
           initial={{ opacity: 0, y: 20 }} 
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8"
+          className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8"
         >
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -266,7 +266,7 @@ const AdminReports = () => {
               <DollarSign className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">₹{analyticsData.dailyRevenue.toLocaleString()}</div>
+              <div className="text-sm sm:text-2xl font-bold">₹{analyticsData.dailyRevenue.toLocaleString()}</div>
               <p className="text-xs text-muted-foreground mt-1">Today's earnings</p>
             </CardContent>
           </Card>
@@ -277,7 +277,7 @@ const AdminReports = () => {
               <TrendingUp className="h-4 w-4 text-blue-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">₹{analyticsData.weeklyRevenue.toLocaleString()}</div>
+              <div className="text-sm sm:text-2xl font-bold">₹{analyticsData.weeklyRevenue.toLocaleString()}</div>
               <p className="text-xs text-muted-foreground mt-1">Last 7 days</p>
             </CardContent>
           </Card>
@@ -288,7 +288,7 @@ const AdminReports = () => {
               <BarChart3 className="h-4 w-4 text-purple-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">₹{analyticsData.monthlyRevenue.toLocaleString()}</div>
+              <div className="text-sm sm:text-2xl font-bold">₹{analyticsData.monthlyRevenue.toLocaleString()}</div>
               <p className="text-xs text-muted-foreground mt-1">Last 30 days</p>
             </CardContent>
           </Card>
@@ -299,7 +299,7 @@ const AdminReports = () => {
           initial={{ opacity: 0, y: 20 }} 
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="grid gap-4 sm:grid-cols-3 mb-8"
+          className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 mb-8"
         >
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -307,7 +307,7 @@ const AdminReports = () => {
               <Calendar className="h-4 w-4 text-orange-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{analyticsData.dailyBookings}</div>
+              <div className="text-sm sm:text-2xl font-bold">{analyticsData.dailyBookings}</div>
               <p className="text-xs text-muted-foreground mt-1">Bookings today</p>
             </CardContent>
           </Card>
@@ -318,7 +318,7 @@ const AdminReports = () => {
               <Users className="h-4 w-4 text-pink-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{analyticsData.weeklyBookings}</div>
+              <div className="text-sm sm:text-2xl font-bold">{analyticsData.weeklyBookings}</div>
               <p className="text-xs text-muted-foreground mt-1">Last 7 days</p>
             </CardContent>
           </Card>
@@ -329,14 +329,14 @@ const AdminReports = () => {
               <BarChart3 className="h-4 w-4 text-indigo-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{analyticsData.monthlyBookings}</div>
+              <div className="text-sm sm:text-2xl font-bold">{analyticsData.monthlyBookings}</div>
               <p className="text-xs text-muted-foreground mt-1">Last 30 days</p>
             </CardContent>
           </Card>
         </motion.div>
 
         {/* Top Performers Grid */}
-        <div className="grid gap-6 lg:grid-cols-2 mb-8">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-2 mb-8">
           {/* Top Merchants */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}

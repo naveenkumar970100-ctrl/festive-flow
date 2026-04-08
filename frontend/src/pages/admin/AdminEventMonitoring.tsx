@@ -65,7 +65,7 @@ const AdminEventMonitoring = () => {
         <AdminLayout>
             <section className="py-2 sm:py-8 lg:py-10">
                 <div className="mb-8">
-                    <h1 className="font-display text-3xl font-bold">
+                    <h1 className="font-display text-xs sm:text-3xl font-bold truncate">
                         Event <span className="text-gradient">Monitoring</span>
                     </h1>
                     <p className="text-muted-foreground text-sm mt-1">Real-time overview and management of all platform events</p>
@@ -78,28 +78,28 @@ const AdminEventMonitoring = () => {
                             <div className="p-2 rounded-lg bg-blue-500/10 text-blue-500"><Calendar className="h-5 w-5" /></div>
                             <h3 className="text-sm font-medium text-muted-foreground">Total Events</h3>
                         </div>
-                        <p className="text-2xl font-bold">{stats.total}</p>
+                        <p className="text-sm sm:text-2xl font-bold">{stats.total}</p>
                     </div>
                     <div className="rounded-xl border border-border bg-card p-4">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 rounded-lg bg-green-500/10 text-green-500"><PlayCircle className="h-5 w-5" /></div>
                             <h3 className="text-sm font-medium text-muted-foreground">Active Events</h3>
                         </div>
-                        <p className="text-2xl font-bold">{stats.active}</p>
+                        <p className="text-sm sm:text-2xl font-bold">{stats.active}</p>
                     </div>
                     <div className="rounded-xl border border-border bg-card p-4">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 rounded-lg bg-purple-500/10 text-purple-500"><CheckCircle className="h-5 w-5" /></div>
                             <h3 className="text-sm font-medium text-muted-foreground">Completed</h3>
                         </div>
-                        <p className="text-2xl font-bold">{stats.completed}</p>
+                        <p className="text-sm sm:text-2xl font-bold">{stats.completed}</p>
                     </div>
                     <div className="rounded-xl border border-border bg-card p-4">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 rounded-lg bg-red-500/10 text-red-500"><XCircle className="h-5 w-5" /></div>
                             <h3 className="text-sm font-medium text-muted-foreground">Cancelled</h3>
                         </div>
-                        <p className="text-2xl font-bold">{stats.cancelled}</p>
+                        <p className="text-sm sm:text-2xl font-bold">{stats.cancelled}</p>
                     </div>
                 </div>
 
@@ -128,7 +128,7 @@ const AdminEventMonitoring = () => {
                         No events found for this filter.
                     </div>
                 ) : (
-                    <div className="rounded-xl border border-border bg-card overflow-hidden">
+                    <div className="rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm text-left">
                                 <thead className="text-xs text-muted-foreground uppercase bg-secondary/50 border-b border-border">

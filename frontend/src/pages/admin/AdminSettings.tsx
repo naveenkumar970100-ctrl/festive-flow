@@ -40,7 +40,7 @@ const AdminSettings = () => {
             <span className="text-muted-foreground text-sm">Welcome back,</span>
             <span className="font-display text-lg font-bold text-gradient ml-2">{user?.name || 'Admin'}</span>
           </div>
-          <h1 className="font-display text-3xl font-bold flex items-center gap-2">
+          <h1 className="font-display text-xs sm:text-3xl font-bold flex items-center gap-2">
             <Settings className="h-7 w-7 text-primary" />
             Platform <span className="text-gradient">Settings</span>
           </h1>
@@ -49,7 +49,7 @@ const AdminSettings = () => {
 
         <div className="mt-8 space-y-6">
           {/* General */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="rounded-xl border border-border bg-card p-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <h2 className="font-display text-lg font-bold flex items-center gap-2 mb-4">
               <Globe className="h-4 w-4 text-primary" /> General
             </h2>
@@ -79,7 +79,7 @@ const AdminSettings = () => {
           </motion.div>
 
           {/* Notifications */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="rounded-xl border border-border bg-card p-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <h2 className="font-display text-lg font-bold flex items-center gap-2 mb-4">
               <Bell className="h-4 w-4 text-primary" /> Notifications
             </h2>
@@ -99,7 +99,7 @@ const AdminSettings = () => {
           </motion.div>
 
           {/* Security */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="rounded-xl border border-border bg-card p-6">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <h2 className="font-display text-lg font-bold flex items-center gap-2 mb-4">
               <Shield className="h-4 w-4 text-primary" /> Security
             </h2>

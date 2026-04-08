@@ -69,7 +69,7 @@ const MerchantRecommendations = () => {
               <p>No events found. Create events to appear in recommendations.</p>
             </div>
           ) : (
-            <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[600px]">
                   <thead>

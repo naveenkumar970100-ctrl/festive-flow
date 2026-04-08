@@ -29,7 +29,7 @@ const AdminRecommendations = () => {
                 <Sparkles className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="font-display text-2xl font-bold">
+                <h1 className="font-display text-xs sm:text-2xl font-bold truncate">
                   AI Recommendation <span className="text-gradient">Overview</span>
                 </h1>
                 <p className="text-sm text-muted-foreground">Platform-wide recommendation activity and top recommended events</p>
@@ -44,7 +44,7 @@ const AdminRecommendations = () => {
           ) : !data ? null : (
             <>
               {/* Summary */}
-              <div className="grid gap-4 sm:grid-cols-4 mb-8">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-4 mb-8">
                 {[
                   { label: "Total Customers", value: data.totalCustomers?.toLocaleString(), icon: Users, color: "text-primary" },
                   { label: "Total Bookings", value: data.totalBookings?.toLocaleString(), icon: BookOpen, color: "text-green-400" },
@@ -58,14 +58,14 @@ const AdminRecommendations = () => {
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">{card.label}</p>
-                      <p className="font-display text-2xl font-bold">{card.value}</p>
+                      <p className="font-display text-xs sm:text-2xl font-bold truncate">{card.value}</p>
                     </div>
                   </motion.div>
                 ))}
               </div>
 
               {/* Top recommended events table */}
-              <div className="rounded-xl border border-border bg-card overflow-hidden">
+              <div className="rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
                 <div className="px-5 py-4 border-b border-border flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-primary" />
                   <h2 className="font-semibold">Top Recommended Events</h2>

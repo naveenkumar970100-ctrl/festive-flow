@@ -86,7 +86,7 @@ const AdminPayments = () => {
       <section className="py-2 sm:py-8 lg:py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-6">
-            <h1 className="font-display text-3xl font-bold">
+            <h1 className="font-display text-xs sm:text-3xl font-bold truncate">
               Payment <span className="text-gradient">Management</span>
             </h1>
             <p className="text-muted-foreground text-sm mt-1">
@@ -95,53 +95,53 @@ const AdminPayments = () => {
           </div>
 
           {/* Payment Stats */}
-          <div className="grid gap-4 md:grid-cols-4 mb-8">
-            <div className="rounded-xl border border-border bg-card p-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 mb-8">
+            <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
               <div className="flex items-center gap-3">
                 <div className="rounded-full bg-green-500/15 p-3">
                   <DollarSign className="h-5 w-5 text-green-400" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Total Revenue</p>
-                  <p className="font-display text-2xl font-bold">₹{totalRevenue.toLocaleString()}</p>
+                  <p className="font-display text-xs sm:text-2xl font-bold truncate">₹{totalRevenue.toLocaleString()}</p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-6">
+            <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
               <div className="flex items-center gap-3">
                 <div className="rounded-full bg-blue-500/15 p-3">
                   <CheckCircle className="h-5 w-5 text-blue-400" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Paid Bookings</p>
-                  <p className="font-display text-2xl font-bold">
+                  <p className="font-display text-xs sm:text-2xl font-bold truncate">
                     {bookings.filter(b => b.paymentStatus === "paid").length}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-6">
+            <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
               <div className="flex items-center gap-3">
                 <div className="rounded-full bg-gray-500/15 p-3">
                   <RefreshCw className="h-5 w-5 text-gray-400" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Refunded</p>
-                  <p className="font-display text-2xl font-bold">₹{totalRefunded.toLocaleString()}</p>
+                  <p className="font-display text-xs sm:text-2xl font-bold truncate">₹{totalRefunded.toLocaleString()}</p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-card p-6">
+            <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
               <div className="flex items-center gap-3">
                 <div className="rounded-full bg-red-500/15 p-3">
                   <XCircle className="h-5 w-5 text-red-400" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Failed Payments</p>
-                  <p className="font-display text-2xl font-bold">
+                  <p className="font-display text-xs sm:text-2xl font-bold truncate">
                     {bookings.filter(b => b.paymentStatus === "failed").length}
                   </p>
                 </div>
@@ -150,8 +150,8 @@ const AdminPayments = () => {
           </div>
 
           {/* Payments Table */}
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
-            <div className="p-6 border-b border-border">
+          <div className="rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
+            <div className="p-2 sm:p-6 border-b border-border">
               <h2 className="font-display text-xl font-semibold">Payment Transactions</h2>
             </div>
 

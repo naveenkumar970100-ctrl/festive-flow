@@ -447,7 +447,18 @@ const CustomerBrowseEvents = () => {
                       </span>
                     )}
                     <span className="absolute bottom-3 left-3 rounded-full bg-gradient-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-                      {event.price > 0 ? `From ₹${event.price}` : "Free"}
+                      {(() => {
+                        // For ticketed events, show min ticket price
+                        if (event.eventType === "ticketed" && event.tickets?.length > 0) {
+                          const minPrice = Math.min(...event.tickets.map((t: any) => t.price || 0).filter((p: number) => p > 0));
+                          return minPrice > 0 ? `Starts from ₹${minPrice}` : `Starts from ₹${event.price || 0}`;
+                        }
+                        // For session events
+                        if (event.eventType === "ticketed" && event.hasMultipleSessions) {
+                          return `Starts from ₹${event.price || 0}`;
+                        }
+                        return event.price > 0 ? `Starts from ₹${event.price}` : `Starts from ₹0`;
+                      })()}
                     </span>
                     {role === "customer" && (
                       <button

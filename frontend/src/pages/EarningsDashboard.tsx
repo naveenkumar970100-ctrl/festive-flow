@@ -134,7 +134,7 @@ const EarningsDashboard = () => {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm text-muted-foreground">{title}</p>
-          <p className={`text-3xl font-bold mt-2 ${color}`}>{value}</p>
+          <p className={`text-sm sm:text-3xl font-bold mt-2 ${color}`}>{value}</p>
           {trend && <p className="text-xs text-green-500 mt-2">↑ {trend}</p>}
         </div>
         <div className={`p-3 rounded-lg ${color.replace("text-", "bg-").replace("-600", "-100")}`}>
@@ -162,7 +162,7 @@ const EarningsDashboard = () => {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className="font-display text-3xl font-bold flex items-center gap-2">
+              <h1 className="font-display text-base sm:text-3xl font-bold flex items-center gap-2">
                 <DollarSign className="h-7 w-7 text-primary" />
                 Earnings <span className="text-gradient">Dashboard</span>
               </h1>
@@ -179,7 +179,7 @@ const EarningsDashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+          className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8"
         >
           <StatCard
             title="Total Earnings"
@@ -213,19 +213,19 @@ const EarningsDashboard = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"
+          className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 mb-8"
         >
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <p className="text-sm text-muted-foreground mb-2">Paid Bookings</p>
-            <p className="text-3xl font-bold text-primary">{earnings?.completedBookings || 0}</p>
+            <p className="text-xs sm:text-3xl font-bold text-primary">{earnings?.completedBookings || 0}</p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <p className="text-sm text-muted-foreground mb-2">Pending Withdrawals</p>
-            <p className="text-3xl font-bold text-orange-600">{earnings?.pendingWithdrawals || 0}</p>
+            <p className="text-xs sm:text-3xl font-bold text-orange-600">{earnings?.pendingWithdrawals || 0}</p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-6">
+          <div className="rounded-xl border border-border bg-card p-3 sm:p-6">
             <p className="text-sm text-muted-foreground mb-2">Pending Amount</p>
-            <p className="text-3xl font-bold text-orange-600">₹{earnings?.pendingWithdrawalAmount?.toLocaleString() || "0"}</p>
+            <p className="text-xs sm:text-3xl font-bold text-orange-600">₹{earnings?.pendingWithdrawalAmount?.toLocaleString() || "0"}</p>
           </div>
         </motion.div>
 

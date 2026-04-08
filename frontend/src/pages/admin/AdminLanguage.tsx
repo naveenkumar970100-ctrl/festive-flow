@@ -32,7 +32,7 @@ const AdminLanguage = () => {
                 <Globe className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="font-display text-2xl font-bold">
+                <h1 className="font-display text-xs sm:text-2xl font-bold truncate">
                   Language <span className="text-gradient">Overview</span>
                 </h1>
                 <p className="text-sm text-muted-foreground">View all language translations across the platform</p>
@@ -41,26 +41,26 @@ const AdminLanguage = () => {
           </motion.div>
 
           {/* Summary cards */}
-          <div className="grid gap-4 sm:grid-cols-3 mb-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 mb-6">
             <div className="rounded-xl border border-border bg-card p-5 flex items-center gap-4">
               <Globe className="h-8 w-8 text-primary" />
               <div>
                 <p className="text-xs text-muted-foreground">Supported Languages</p>
-                <p className="font-display text-2xl font-bold">{SUPPORTED_LANGUAGES.length}</p>
+                <p className="font-display text-xs sm:text-2xl font-bold truncate">{SUPPORTED_LANGUAGES.length}</p>
               </div>
             </div>
             <div className="rounded-xl border border-border bg-card p-5 flex items-center gap-4">
               <Eye className="h-8 w-8 text-blue-400" />
               <div>
                 <p className="text-xs text-muted-foreground">Default Keys</p>
-                <p className="font-display text-2xl font-bold">{Object.keys(defaultTranslations.en || {}).length}</p>
+                <p className="font-display text-xs sm:text-2xl font-bold truncate">{Object.keys(defaultTranslations.en || {}).length}</p>
               </div>
             </div>
             <div className="rounded-xl border border-border bg-card p-5 flex items-center gap-4">
               <Globe className="h-8 w-8 text-green-400" />
               <div>
                 <p className="text-xs text-muted-foreground">Custom Keys (all langs)</p>
-                <p className="font-display text-2xl font-bold">
+                <p className="font-display text-xs sm:text-2xl font-bold truncate">
                   {Object.values(custom).reduce((s, v) => s + Object.keys(v).length, 0)}
                 </p>
               </div>
@@ -82,7 +82,7 @@ const AdminLanguage = () => {
           </div>
 
           {/* Read-only table */}
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
+          <div className="rounded-xl border border-border bg-card overflow-hidden overflow-x-auto">
             <div className="px-4 py-3 border-b border-border flex items-center justify-between">
               <span className="font-semibold text-sm">{currentLang?.flag} {currentLang?.label} — {allKeys.length} keys</span>
               <span className="text-xs text-muted-foreground">Read-only view</span>
