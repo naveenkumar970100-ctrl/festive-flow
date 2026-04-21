@@ -450,7 +450,7 @@ const AdminReports = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {(analyticsData.locationStats as any[]).map((loc: any, idx: number) => {
+                      {(analyticsData. ((loc: any, idx: number) => {
                         const maxRevenue = (analyticsData.locationStats as any[])[0]?.revenue || 1;
                         const percentage = Math.round((loc.revenue / maxRevenue) * 100);
                         
