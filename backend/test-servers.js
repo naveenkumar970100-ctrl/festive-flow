@@ -3,7 +3,7 @@ console.log('==============================');
 
 // Test if servers are accessible
 const testUrls = [
-  { name: 'Backend Health', url: 'http://localhost:5000/health' },
+  { name: 'Backend Health', url: 'http://localhost:5001/health' },
   { name: 'Frontend', url: 'http://localhost:8080' }
 ];
 
@@ -31,7 +31,7 @@ async function runTests() {
   }
   
   console.log('\n🎯 Servers Status:');
-  console.log('Backend API: http://localhost:5000');
+  console.log('Backend API: http://localhost:5001');
   console.log('Frontend App: http://localhost:8080');
   console.log('\n💡 If servers are not responding, run: npm start');
 }

@@ -33,7 +33,7 @@ async function runHealthCheck() {
   console.log('🏥 EventFlow Health Check');
   console.log('==========================');
   
-  const backendHealth = await checkHealth('http://localhost:5000/health', 'Backend API');
+  const backendHealth = await checkHealth('http://localhost:5001/health', 'Backend API');
   const frontendHealth = await checkHealth('http://localhost:8080', 'Frontend Server');
   
   console.log('\n📊 Health Check Results:');
@@ -43,7 +43,7 @@ async function runHealthCheck() {
   if (backendHealth && frontendHealth) {
     console.log('\n🎉 All services are running properly!');
     console.log('🌐 Frontend: http://localhost:8080');
-    console.log('📊 Backend API: http://localhost:5000');
+    console.log('📊 Backend API: http://localhost:5001');
   } else {
     console.log('\n⚠️  Some services are not responding properly.');
     console.log('💡 Try running: node start-servers.js');

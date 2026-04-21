@@ -72,6 +72,6 @@ startBackend();
 setTimeout(startFrontend, 2000); // Start frontend 2 seconds after backend
 
 console.log('\n✅ Servers starting...');
-console.log('📊 Backend will be available at: http://localhost:5000');
+console.log('📊 Backend will be available at: http://localhost:5001');
 console.log('🌐 Frontend will be available at: http://localhost:8080');
 console.log('\n💡 Press Ctrl+C to stop all servers');

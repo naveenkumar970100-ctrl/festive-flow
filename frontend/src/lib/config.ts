@@ -1,6 +1,6 @@
 // If VITE_API_URL is localhost but we're being accessed from another device,
 // dynamically use the current host so API calls work on any device on the network.
-const envUrl = (import.meta as any).env?.VITE_API_URL || "http://localhost:5000";
+const envUrl = (import.meta as any).env?.VITE_API_URL || "http://localhost:5001";
 
 function resolveApiUrl(): string {
   try {
