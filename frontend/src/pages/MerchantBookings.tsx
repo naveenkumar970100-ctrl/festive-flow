@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiAssignedBookings, apiCompleteBooking, apiUpdateBookingStatus, apiApproveBooking, apiRejectBooking } from "@/lib/api";
+import { API_URL } from "@/lib/config";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -74,7 +75,6 @@ const MerchantBookings = () => {
   const handleApprove = async (id: string, paymentType: "full" | "advance" = "full", customAdvanceAmount?: number) => {
     setApproving(id);
     try {
-      const API_URL = import.meta.env.VITE_API_URL || '';
       const body: any = { paymentType };
       if (paymentType === "advance" && customAdvanceAmount) {
         body.customAdvanceAmount = customAdvanceAmount;
@@ -102,7 +102,7 @@ const MerchantBookings = () => {
 
   const handleReject = async (id: string) => {
     try {
-      await apiRejectBooking(id, token);
+      await apiRejectBooking(id, "Rejected by merchant", token);
       toast.success("Booking rejected");
       load();
     } catch (e: any) {

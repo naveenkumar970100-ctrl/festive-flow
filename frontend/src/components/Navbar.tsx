@@ -148,10 +148,10 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
       animate={{ y: 0 }}
       className="fixed left-0 right-0 top-0 z-50 w-full glass"
     >
-      <div className="flex items-center justify-between px-3 sm:px-8 lg:px-14 xl:px-20 py-3 w-full">
-        {/* Hamburger — LEFT on mobile only */}
+      <div className="flex items-center justify-between px-3 sm:px-6 lg:px-10 xl:px-16 py-3 w-full overflow-hidden">
+        {/* Hamburger — LEFT on mobile/tablet only */}
         <button
-          className={`flex items-center justify-center w-9 h-9 rounded-lg text-foreground hover:bg-secondary transition-colors xl:hidden mr-2 ${hideDashboardLinks && !onSidebarToggle ? "hidden" : ""}`}
+          className={`flex items-center justify-center w-9 h-9 rounded-lg text-foreground hover:bg-secondary transition-colors lg:hidden mr-2 shrink-0 ${hideDashboardLinks && !onSidebarToggle ? "hidden" : ""}`}
           onClick={() => {
             if (onSidebarToggle) {
               onSidebarToggle();
@@ -171,13 +171,13 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
 
         {logoElement}
 
-        <div className="hidden items-center gap-5 xl:flex">
+        <div className="hidden items-center gap-4 lg:flex flex-nowrap">
           {navLinks.map((link) => {
             if (link.label === "Events") {
               return (
                 <DropdownMenu key={link.to}>
                   <DropdownMenuTrigger
-                    className={`flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary ${location.pathname === link.to ? "text-primary" : "text-muted-foreground"
+                    className={`flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary whitespace-nowrap ${location.pathname === link.to ? "text-primary" : "text-muted-foreground"
                       }`}
                   >
                     Events <ChevronDown className="h-4 w-4" />
@@ -203,7 +203,7 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
               return (
                 <DropdownMenu key={link.to}>
                   <DropdownMenuTrigger
-                    className={`flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary ${location.pathname === link.to ? "text-primary" : "text-muted-foreground"
+                    className={`flex items-center gap-1 text-sm font-medium transition-colors hover:text-primary whitespace-nowrap ${location.pathname === link.to ? "text-primary" : "text-muted-foreground"
                       }`}
                   >
                     Services <ChevronDown className="h-4 w-4" />
@@ -229,7 +229,7 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
               <Link
                 key={link.to}
                 to={link.to}
-                className={`text-sm font-medium transition-colors hover:text-primary ${location.pathname === link.to ? "text-primary" : "text-muted-foreground"
+                className={`text-sm font-medium transition-colors hover:text-primary whitespace-nowrap ${location.pathname === link.to ? "text-primary" : "text-muted-foreground"
                   }`}
               >
                 {link.label}
@@ -238,9 +238,9 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
           })}
         </div>
 
-        <div className="hidden items-center gap-3 xl:flex">
+        <div className="hidden items-center gap-2 lg:flex flex-nowrap shrink-0">
           {isLoggedIn && role === "customer" && (
-            <Link to="/customer-dashboard/favorites" className="relative text-muted-foreground hover:text-primary transition-colors" title="Favorites">
+            <Link to="/customer-dashboard/favorites" className="relative text-muted-foreground hover:text-primary transition-colors shrink-0" title="Favorites">
               <Heart className="h-5 w-5" />
             </Link>
           )}
@@ -254,30 +254,30 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
             variant="ghost"
             size="sm"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="text-foreground hover:bg-secondary"
+            className="text-foreground hover:bg-secondary shrink-0"
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
           {isLoggedIn && (
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-xs font-medium text-foreground">
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-xs font-medium text-foreground whitespace-nowrap shrink-0">
               <RoleIcon className="h-3.5 w-3.5 text-primary" />
               {roleLabels[role]}
             </div>
           )}
           {!isAuthPage && (
             isLoggedIn ? (
-              <Button variant="outline" size="sm" onClick={handleLogout}>
+              <Button variant="outline" size="sm" onClick={handleLogout} className="shrink-0 whitespace-nowrap">
                 {t("logout")}
               </Button>
             ) : (
               <>
-                <Link to="/login">
-                  <Button size="sm" variant="outline" className="text-foreground hover:bg-secondary">
+                <Link to="/login" className="shrink-0">
+                  <Button size="sm" variant="outline" className="text-foreground hover:bg-secondary whitespace-nowrap">
                     {t("sign_in")}
                   </Button>
                 </Link>
-                <Link to="/register">
-                  <Button size="sm" className="bg-gradient-primary text-primary-foreground hover:opacity-90">
+                <Link to="/register" className="shrink-0">
+                  <Button size="sm" className="bg-gradient-primary text-primary-foreground hover:opacity-90 whitespace-nowrap">
                     {t("register")}
                   </Button>
                 </Link>
@@ -285,15 +285,15 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
             )
           )}
           {isLoginPage && !isLoggedIn && (
-            <Link to="/register">
-              <Button size="sm" className="bg-gradient-primary text-primary-foreground hover:opacity-90">
+            <Link to="/register" className="shrink-0">
+              <Button size="sm" className="bg-gradient-primary text-primary-foreground hover:opacity-90 whitespace-nowrap">
                 {t("register")}
               </Button>
             </Link>
           )}
           {isRegisterPage && !isLoggedIn && (
-            <Link to="/login">
-              <Button size="sm" variant="outline" className="text-foreground hover:bg-secondary">
+            <Link to="/login" className="shrink-0">
+              <Button size="sm" variant="outline" className="text-foreground hover:bg-secondary whitespace-nowrap">
                 {t("sign_in")}
               </Button>
             </Link>
@@ -309,7 +309,7 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 xl:hidden"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -319,7 +319,7 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
         initial={{ x: "-100%" }}
         animate={{ x: mobileOpen ? 0 : "-100%" }}
         transition={{ type: "spring", damping: 25, stiffness: 200 }}
-        className="fixed top-0 left-0 bottom-0 w-[280px] bg-card border-r border-border z-50 xl:hidden flex flex-col shadow-2xl"
+        className="fixed top-0 left-0 bottom-0 w-[280px] bg-card border-r border-border z-50 lg:hidden flex flex-col shadow-2xl"
       >
         {/* Drawer header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">

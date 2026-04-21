@@ -25,7 +25,7 @@ const AdminReports = () => {
     conversionRate: 0,
     topMerchants: [] as any[],
     popularEvents: [] as any[],
-    locationStats: {} as any,
+    locationStats: [] as any[],
   });
 
   useEffect(() => {
@@ -436,7 +436,7 @@ const AdminReports = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {analyticsData.locationStats.length === 0 ? (
+              {!Array.isArray(analyticsData.locationStats) || analyticsData.locationStats.length === 0 ? (
                 <p className="text-muted-foreground text-sm">No location data yet</p>
               ) : (
                 <div className="overflow-x-auto">
@@ -450,8 +450,8 @@ const AdminReports = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {analyticsData.locationStats.map((loc: any, idx: number) => {
-                        const maxRevenue = analyticsData.locationStats[0]?.revenue || 1;
+                      {(analyticsData.locationStats as any[]).map((loc: any, idx: number) => {
+                        const maxRevenue = (analyticsData.locationStats as any[])[0]?.revenue || 1;
                         const percentage = Math.round((loc.revenue / maxRevenue) * 100);
                         
                         return (

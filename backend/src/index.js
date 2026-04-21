@@ -34,9 +34,18 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors({  
   origin: (origin, callback) => {
-    // Allow requests with no origin (mobile apps, curl, etc.)
-    // and any origin on the local network or localhost
-    callback(null, true);
+    // In production, ALLOWED_ORIGINS env var can restrict to specific domains.
+    // Falls back to allowing all origins (safe for APIs that use token auth).
+    const allowed = process.env.ALLOWED_ORIGINS;
+    if (!allowed) {
+      // No restriction configured — allow all (default for dev and single-domain deploys)
+      return callback(null, true);
+    }
+    const list = allowed.split(",").map(o => o.trim());
+    if (!origin || list.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS: origin ${origin} not allowed`));
   },
   credentials: true,
 }));

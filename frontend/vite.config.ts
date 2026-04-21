@@ -16,4 +16,10 @@ export default defineConfig({
     strictPort: false,
     // Vite dev server natively handles SPA routing — all 404s fall back to index.html
   },
+  preview: {
+    port: 8080,
+    host: true,
+    strictPort: false,
+    // SPA fallback: all unknown routes serve index.html so React Router works on refresh
+  },
 })

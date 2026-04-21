@@ -5,3 +5,5 @@ yarn-error.log*
 pnpm-debug.log*
 uploads/*
 !uploads/.gitkeep
+logs/*
+!logs/.gitkeep
