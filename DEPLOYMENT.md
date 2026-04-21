@@ -1,4 +1,4 @@
-# FestiveFlow — PM2 Deployment Guide
+# JoyEvents — PM2 Deployment Guide
 
 This guide covers deploying the frontend and backend as **separate PM2 processes** on the same server.
 
@@ -26,8 +26,8 @@ This guide covers deploying the frontend and backend as **separate PM2 processes
 ### 1. Clone and install dependencies
 
 ```bash
-git clone <your-repo-url> festiveflow
-cd festiveflow
+git clone <your-repo-url> JoyEvents
+cd JoyEvents
 ```
 
 ### 2. Configure backend environment
@@ -106,16 +106,16 @@ pm2 startup
 
 ```bash
 pm2 logs                          # all logs
-pm2 logs festiveflow-backend      # backend only
-pm2 logs festiveflow-frontend     # frontend only
+pm2 logs JoyEvents-backend      # backend only
+pm2 logs JoyEvents-frontend     # frontend only
 ```
 
 ### Restart services
 
 ```bash
 pm2 restart ecosystem.config.cjs  # restart both
-pm2 restart festiveflow-backend   # backend only
-pm2 restart festiveflow-frontend  # frontend only
+pm2 restart JoyEvents-backend   # backend only
+pm2 restart JoyEvents-frontend  # frontend only
 ```
 
 ### Stop services
@@ -140,7 +140,7 @@ pm2 monit  # live monitoring
 ```bash
 git pull
 cd backend && npm install
-pm2 restart festiveflow-backend
+pm2 restart JoyEvents-backend
 ```
 
 ### Frontend code changes
@@ -148,7 +148,7 @@ pm2 restart festiveflow-backend
 ```bash
 git pull
 cd frontend && npm install && npm run build
-pm2 restart festiveflow-frontend
+pm2 restart JoyEvents-frontend
 ```
 
 ### Both
@@ -239,13 +239,13 @@ pm2 restart ecosystem.config.cjs
 
 - Check browser console for errors
 - Verify `VITE_API_URL` in `frontend/.env` is correct
-- Rebuild: `cd frontend && npm run build && pm2 restart festiveflow-frontend`
+- Rebuild: `cd frontend && npm run build && pm2 restart JoyEvents-frontend`
 
 ### API calls fail with CORS errors
 
 - Check `ALLOWED_ORIGINS` in `backend/.env`
 - Ensure it matches the frontend URL exactly (including protocol)
-- Restart backend: `pm2 restart festiveflow-backend`
+- Restart backend: `pm2 restart JoyEvents-backend`
 
 ### PM2 processes crash on startup
 

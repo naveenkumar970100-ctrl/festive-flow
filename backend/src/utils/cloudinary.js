@@ -22,7 +22,7 @@ if (!isConfigured) {
 }
 
 // Upload image to Cloudinary — accepts file path OR buffer
-export const uploadToCloudinary = async (filePathOrBuffer, folder = 'tilluevents') => {
+export const uploadToCloudinary = async (filePathOrBuffer, folder = 'joyevents') => {
   try {
     if (!isConfigured) {
       throw new Error('Cloudinary not configured. Please check .env file and add CLOUDINARY credentials.');

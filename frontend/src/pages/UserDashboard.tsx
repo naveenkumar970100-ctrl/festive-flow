@@ -88,7 +88,7 @@ const UserDashboard = () => {
     const isEvent = !!b.event;
     const customerName = user?.name || "Customer";
     const customerEmail = user?.email || "";
-    const merchantName = b.assignedTo?.name || "TilluEvents Team";
+    const merchantName = b.assignedTo?.name || "JoyEvents Team";
     const merchantEmail = b.assignedTo?.email || "";
     const bookingDate = new Date(b.datetime).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
     const bookingTime = new Date(b.datetime).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
@@ -120,12 +120,12 @@ const UserDashboard = () => {
 .rating-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 16px;margin-top:16px;font-size:13px;color:#92400e;}
 .footer{background:#f9fafb;border-top:1px solid #f0f0f0;padding:20px 40px;text-align:center;font-size:11px;color:#9ca3af;line-height:1.9;}
 </style></head><body><div class="page">
-<div class="header"><div class="brand">🎉 TilluEvents<span>Premium Event Services Platform</span></div>
+<div class="header"><div class="brand">🎉 JoyEvents<span>Premium Event Services Platform</span></div>
 <div class="inv-meta"><h2>INVOICE</h2><p>${invoiceNo}</p><p>Issued: ${issuedDate}</p></div></div>
 <div class="body">
 <div class="parties">
   <div class="party"><h4>Billed To</h4><div class="name">${customerName}</div>${customerEmail ? `<p>${customerEmail}</p>` : ""}</div>
-  <div class="party"><h4>Service Provider</h4><div class="name">${merchantName}</div>${merchantEmail ? `<p>${merchantEmail}</p>` : ""}<p>TilluEvents Platform</p></div>
+  <div class="party"><h4>Service Provider</h4><div class="name">${merchantName}</div>${merchantEmail ? `<p>${merchantEmail}</p>` : ""}<p>JoyEvents Platform</p></div>
 </div>
 <div class="info-grid">
   <div class="info-item"><label>Date</label><span>${bookingDate}</span></div>
@@ -147,7 +147,7 @@ const UserDashboard = () => {
 </div>
 ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
 </div>
-<div class="footer">Thank you for choosing TilluEvents! · This is a computer-generated invoice.<br>support@tilluevents.com · www.tilluevents.com</div>
+<div class="footer">Thank you for choosing JoyEvents! · This is a computer-generated invoice.<br>support@joyevents.com · www.joyevents.com</div>
 </div></body></html>`;
 
     const blob = new Blob([html], { type: "text/html" });
@@ -746,7 +746,7 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
   <div class="ticket">
     <div class="ticket-header">
       <h1>🎫 EVENT TICKET</h1>
-      <p>TilluEvents</p>
+      <p>JoyEvents</p>
     </div>
     ${eventImage ? `<img src="${eventImage}" alt="Event" class="event-image" onerror="this.style.display='none'">` : ''}
     <div class="ticket-body">
@@ -1120,7 +1120,7 @@ ${rating ? `<div class="rating-box">⭐ Your Rating: ${rating}</div>` : ""}
   <div class="ticket">
     <div class="ticket-header">
       <h1>🎫 EVENT TICKET</h1>
-      <p>TilluEvents</p>
+      <p>JoyEvents</p>
     </div>
     ${eventImage ? `<img src="${eventImage}" alt="Event" class="event-image" onerror="this.style.display='none'">` : ''}
     <div class="ticket-body">

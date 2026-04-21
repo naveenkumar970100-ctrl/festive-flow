@@ -1,5 +1,5 @@
 #!/bin/bash
-# ─── FestiveFlow — PM2 Deploy Script ──────────────────────────────────────────
+# ─── JoyEvents — PM2 Deploy Script ────────────────────────────────────────────
 #
 # Run this script on the server after pulling the latest code:
 #   chmod +x deploy.sh
@@ -13,7 +13,7 @@
 
 set -e  # exit on any error
 
-echo "🚀 FestiveFlow Deploy"
+echo "🚀 JoyEvents Deploy"
 echo "====================="
 
 # ── 1. Install dependencies ────────────────────────────────────────────────────
@@ -40,7 +40,7 @@ cd ..
 # ── 3. Start / restart PM2 processes ──────────────────────────────────────────
 echo ""
 echo "⚙️  Starting PM2 processes..."
-if pm2 list | grep -q "festiveflow-backend"; then
+if pm2 list | grep -q "joyevents-backend"; then
   echo "   Restarting existing PM2 processes..."
   pm2 restart ecosystem.config.cjs
 else

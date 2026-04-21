@@ -87,7 +87,7 @@ const AboutUs = () => (
               We build <span className="text-primary">unforgettable</span> event experiences
             </h1>
             <p className="mt-5 text-lg text-white/75">
-              TilluEvents brings strategy, hospitality, production, and design together so every celebration feels effortless, premium, and deeply memorable.
+              JoyEvents brings strategy, hospitality, production, and design together so every celebration feels effortless, premium, and deeply memorable.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/portfolio">
@@ -142,7 +142,7 @@ const AboutUs = () => (
             We are a modern event management team focused on premium weddings, business events, private celebrations, and branded experiences. Our workflow combines creative concepts with reliable on-ground execution so clients get both beauty and structure.
           </p>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            Founded in 2014, TilluEvents has grown from a boutique planning studio into a full-service digital platform connecting clients with the best event professionals in the industry. Every feature we build, every merchant we onboard, and every event we host is driven by one goal: making your occasion truly unforgettable.
+            Founded in 2014, JoyEvents has grown from a boutique planning studio into a full-service digital platform connecting clients with the best event professionals in the industry. Every feature we build, every merchant we onboard, and every event we host is driven by one goal: making your occasion truly unforgettable.
           </p>
           <div className="mt-8 grid grid-cols-2 gap-4">
             {[

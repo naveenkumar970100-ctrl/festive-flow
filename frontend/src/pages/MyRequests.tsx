@@ -101,7 +101,7 @@ const MyRequests = () => {
     const bookingTime = new Date(b.datetime).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
     const issuedDate = new Date(b.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
     const completedDate = b.completedAt ? new Date(b.completedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" }) : "—";
-    const merchantName = b.assignedTo?.name || "TilluEvents Team";
+    const merchantName = b.assignedTo?.name || "JoyEvents Team";
     const merchantEmail = b.assignedTo?.email || "";
     const location = b.event?.location || b.customerLocation?.address || "—";
     const paymentMethod = b.paymentMethod === "upi" ? `UPI${b.upiId ? ` (${b.upiId})` : ""}` : b.paymentMethod === "card" ? `Card${b.cardLast4 ? ` ····${b.cardLast4}` : ""}${b.cardholderName ? ` · ${b.cardholderName}` : ""}` : "CARD";
@@ -216,7 +216,7 @@ const MyRequests = () => {
 <body>
 <div class="page">
   <div class="header">
-    <div class="brand">🎉 TilluEvents<span>Premium Event Services Platform</span></div>
+    <div class="brand">🎉 JoyEvents<span>Premium Event Services Platform</span></div>
     <div class="inv-meta">
       <h2>INVOICE</h2>
       <p>${invoiceNo}</p>
@@ -237,7 +237,7 @@ const MyRequests = () => {
         <h4>Service Provider</h4>
         <div class="name">${merchantName}</div>
         ${merchantEmail ? `<p>${merchantEmail}</p>` : ""}
-        <p>TilluEvents Platform</p>
+        <p>JoyEvents Platform</p>
       </div>
     </div>
 
@@ -285,8 +285,8 @@ const MyRequests = () => {
   </div>
 
   <div class="footer">
-    Thank you for choosing TilluEvents! &nbsp;·&nbsp; This is a computer-generated invoice — no signature required.<br>
-    For support: support@TilluEvents.com &nbsp;·&nbsp; www.TilluEvents.com
+    Thank you for choosing JoyEvents! &nbsp;·&nbsp; This is a computer-generated invoice — no signature required.<br>
+    For support: support@joyevents.com &nbsp;·&nbsp; www.joyevents.com
   </div>
 </div>
 </body>
@@ -583,7 +583,7 @@ const MyRequests = () => {
   <div class="ticket">
     <div class="ticket-header">
       <h1>🎫 EVENT TICKET</h1>
-      <p>TilluEvents</p>
+      <p>JoyEvents</p>
     </div>
     ${eventImage ? `<img src="${eventImage}" alt="Event" class="event-image" onerror="this.style.display='none'">` : ''}
     <div class="ticket-body">

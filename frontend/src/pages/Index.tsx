@@ -658,7 +658,7 @@ const Index = () => {
         <div className="container mx-auto">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-8 sm:mb-12">
             <h2 className="font-display text-2xl font-bold sm:text-3xl md:text-4xl">
-              How <span className="text-gradient">TilluEvents</span> Works
+              How <span className="text-gradient">JoyEvents</span> Works
             </h2>
             <p className="mt-2 text-sm sm:text-base text-muted-foreground">Three simple steps to your next great experience</p>
           </motion.div>
@@ -787,7 +787,7 @@ const Index = () => {
               Ready to Host Your Event?
             </h2>
             <p className="relative mt-4 text-primary-foreground/80 max-w-xl mx-auto">
-              Join hundreds of merchants who trust TilluEvents to manage and promote their events to thousands of attendees.
+              Join hundreds of merchants who trust JoyEvents to manage and promote their events to thousands of attendees.
             </p>
             <Link to="/register" className="relative mt-8 inline-block">
               <Button size="lg" className="bg-white text-primary hover:bg-white/90 border-0 font-semibold">

@@ -2,8 +2,8 @@ import { API_URL } from "./config";
 
 const NAME_KEY = "platformName";
 const EMAIL_KEY = "platformSupportEmail";
-const DEFAULT_NAME = "TilluEvents";
-const DEFAULT_EMAIL = "hello@tilluevents.com";
+const DEFAULT_NAME = "JoyEvents";
+const DEFAULT_EMAIL = "hello@joyevents.com";
 
 export const getPlatformName = (): string =>
   localStorage.getItem(NAME_KEY) || DEFAULT_NAME;

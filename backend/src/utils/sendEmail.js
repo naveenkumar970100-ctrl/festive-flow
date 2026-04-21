@@ -12,9 +12,9 @@ const getTransporter = () =>
 export const sendMerchantCredentials = async ({ name, email, password }) => {
   try {
     await getTransporter().sendMail({
-      from: `"TilluEvents Admin" <${process.env.SMTP_USER}>`,
+      from: `"JoyEvents Admin" <${process.env.SMTP_USER}>`,
       to: email,
-      subject: "Welcome to TilluEvents! Your Merchant Account Created",
+      subject: "Welcome to JoyEvents! Your Merchant Account Created",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #FF5A00;">Welcome, ${name}!</h2>
@@ -24,8 +24,8 @@ export const sendMerchantCredentials = async ({ name, email, password }) => {
             <p><strong>Email:</strong> ${email}</p>
             <p><strong>Password:</strong> ${password}</p>
           </div>
-          <p style="margin-top: 20px;">Please login at <a href="${process.env.FRONTEND_URL || 'http://localhost:8080'}/login">TilluEvents</a> and change your password as soon as possible.</p>
-          <p>Best regards,<br>The TilluEvents Team</p>
+          <p style="margin-top: 20px;">Please login at <a href="${process.env.FRONTEND_URL || 'http://localhost:8080'}/login">JoyEvents</a> and change your password as soon as possible.</p>
+          <p>Best regards,<br>The JoyEvents Team</p>
         </div>
       `,
     });
@@ -39,9 +39,9 @@ export const sendMerchantCredentials = async ({ name, email, password }) => {
 export const sendPasswordResetEmail = async ({ name, email, resetUrl }) => {
   try {
     await getTransporter().sendMail({
-      from: `"TilluEvents" <${process.env.SMTP_USER}>`,
+      from: `"JoyEvents" <${process.env.SMTP_USER}>`,
       to: email,
-      subject: "Reset Your Password — TilluEvents",
+      subject: "Reset Your Password — JoyEvents",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
           <div style="background: linear-gradient(135deg, #FF5A00, #FF8C00); padding: 30px; text-align: center;">
@@ -57,7 +57,7 @@ export const sendPasswordResetEmail = async ({ name, email, resetUrl }) => {
             </div>
             <p style="color: #888; font-size: 13px;">This link expires in <strong>1 hour</strong>. If you didn't request this, you can safely ignore this email.</p>
             <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-            <p style="color: #aaa; font-size: 12px; text-align: center;">TilluEvents &mdash; Manage your events with ease</p>
+            <p style="color: #aaa; font-size: 12px; text-align: center;">JoyEvents &mdash; Manage your events with ease</p>
           </div>
         </div>
       `,
@@ -72,10 +72,10 @@ export const sendPasswordResetEmail = async ({ name, email, resetUrl }) => {
 export const sendContactMessage = async ({ senderName, senderEmail, message, merchantEmail, merchantName, itemTitle }) => {
   try {
     await getTransporter().sendMail({
-      from: `"TilluEvents" <${process.env.SMTP_USER}>`,
+      from: `"JoyEvents" <${process.env.SMTP_USER}>`,
       to: merchantEmail,
       replyTo: senderEmail,
-      subject: `New enquiry about "${itemTitle}" — TilluEvents`,
+      subject: `New enquiry about "${itemTitle}" — JoyEvents`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
           <div style="background: linear-gradient(135deg, #FF5A00, #FF8C00); padding: 24px 30px;">
@@ -90,7 +90,7 @@ export const sendContactMessage = async ({ senderName, senderEmail, message, mer
             </div>
             <p style="color: #555; font-size: 13px;">You can reply directly to this email to respond to the customer.</p>
             <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-            <p style="color: #aaa; font-size: 12px; text-align: center;">TilluEvents &mdash; Connecting customers with great experiences</p>
+            <p style="color: #aaa; font-size: 12px; text-align: center;">JoyEvents &mdash; Connecting customers with great experiences</p>
           </div>
         </div>
       `,

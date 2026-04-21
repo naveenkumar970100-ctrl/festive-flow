@@ -14,14 +14,14 @@
 //   3. pm2 start ecosystem.config.cjs
 //
 // After code updates:
-//   cd frontend && npm run build && pm2 restart festiveflow-frontend
-//   pm2 restart festiveflow-backend
+//   cd frontend && npm run build && pm2 restart joyevents-frontend
+//   pm2 restart joyevents-backend
 
 module.exports = {
   apps: [
     // ── Backend API (Node/Express) ──────────────────────────────────────────
     {
-      name: "festiveflow-backend",
+      name: "joyevents-backend",
       cwd: "./backend",
       script: "src/index.js",
       interpreter: "node",
@@ -56,7 +56,7 @@ module.exports = {
     // `serve -s dist` serves the Vite build with SPA fallback (all 404s → index.html)
     // so React Router works correctly on page refresh.
     {
-      name: "festiveflow-frontend",
+      name: "joyevents-frontend",
       cwd: "./frontend",
       script: "node_modules/.bin/serve",
       args: "-s dist -l 8080",

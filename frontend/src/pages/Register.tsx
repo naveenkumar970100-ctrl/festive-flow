@@ -47,7 +47,7 @@ const Register = () => {
         >
           <div className="mb-8 text-center">
             <h1 className="font-display text-3xl font-bold">Create Your Account</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Sign up to get started with TilluEvents</p>
+            <p className="mt-2 text-sm text-muted-foreground">Sign up to get started with JoyEvents</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
