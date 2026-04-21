@@ -148,7 +148,7 @@ const Navbar = ({ hideDashboardLinks = false, onSidebarToggle }: { hideDashboard
       animate={{ y: 0 }}
       className="fixed left-0 right-0 top-0 z-50 w-full glass"
     >
-      <div className="flex items-center justify-between px-3 sm:px-6 lg:px-10 py-3 w-full">
+      <div className="flex items-center justify-between px-3 sm:px-8 lg:px-14 xl:px-20 py-3 w-full">
         {/* Hamburger — LEFT on mobile only */}
         <button
           className={`flex items-center justify-center w-9 h-9 rounded-lg text-foreground hover:bg-secondary transition-colors xl:hidden mr-2 ${hideDashboardLinks && !onSidebarToggle ? "hidden" : ""}`}

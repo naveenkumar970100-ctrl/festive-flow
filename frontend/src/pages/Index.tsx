@@ -18,7 +18,7 @@ const Index = () => {
   const { isLoggedIn, token } = useAuth() as any;
   const navigate = useNavigate();
 
-  const [services,   setServices]   = useState<any[]>([]);
+  const [services, setServices] = useState<any[]>([]);
   const [svcLoading, setSvcLoading] = useState(true);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedService, setSelectedService] = useState<any>(null);
@@ -35,7 +35,7 @@ const Index = () => {
   const [showAllPromos, setShowAllPromos] = useState(false);
 
   useEffect(() => {
-    apiListCategories("service").then(res => setDbCategories(res.categories || [])).catch(() => {});
+    apiListCategories("service").then(res => setDbCategories(res.categories || [])).catch(() => { });
   }, []);
 
   // Load promo codes
@@ -67,14 +67,14 @@ const Index = () => {
   useEffect(() => {
     apiListServices()
       .then((res) => setServices((res.services || []).filter((s: any) => s.active !== false)))
-      .catch(() => {/* silent */})
+      .catch(() => {/* silent */ })
       .finally(() => setSvcLoading(false));
   }, []);
 
   useEffect(() => {
     apiGetPublicReviews()
       .then(d => setReviews((d.reviews || []).slice(0, 6)))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Load live events
@@ -104,7 +104,7 @@ const Index = () => {
     return () => clearInterval(pollInterval);
   }, []);
 
-  const imgSrc = (image: string) => 
+  const imgSrc = (image: string) =>
     image?.startsWith("http") ? image : image ? `${API_URL}${image}` : "";
 
   const handleImageClick = (event: any, imageIndex: number) => {
@@ -189,13 +189,13 @@ const Index = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden h-[65vh] flex items-start sm:items-center">
+      <section className="relative isolate overflow-hidden h-[75vh] flex items-center">
         <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&q=80" alt="Event celebration" className="absolute inset-0 h-full w-full object-cover" loading="eager" />
         <div className="absolute inset-0 bg-black/55" />
         <div className="absolute inset-0" style={{ background: "var(--gradient-glow)" }} />
-        
+
         <div className="relative w-full">
-          <div className="container mx-auto pt-20 sm:pt-28 sm:pb-20">
+          <div className="container mx-auto py-24 sm:py-20">
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
@@ -218,7 +218,7 @@ const Index = () => {
                 <span className="text-white"> Moments</span>
               </h1>
               <p className="mt-2 sm:mt-4 max-w-xl text-xs sm:text-base lg:text-lg text-white/80 line-clamp-2 sm:line-clamp-none">
-                From intimate workshops to grand festivals — discover, book, and manage events 
+                From intimate workshops to grand festivals — discover, book, and manage events
                 that bring people together and create lasting memories.
               </p>
               <div className="mt-3 sm:mt-6 flex flex-wrap gap-2 sm:gap-3">
@@ -271,7 +271,7 @@ const Index = () => {
               </div>
             </div>
           </motion.div>
-          
+
           {loading ? (
             <div className="flex items-center justify-center py-16 text-muted-foreground gap-2">
               <Loader2 className="h-5 w-5 animate-spin" /> Loading live events...
@@ -291,9 +291,9 @@ const Index = () => {
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.07 }}
                 >
-                  <EventCard 
-                    event={event} 
-                    index={idx} 
+                  <EventCard
+                    event={event}
+                    index={idx}
                     onBookNow={handleBookEvent}
                     onViewDetails={(e) => navigate(`/events/${e._id}`)}
                     onImageClick={(imageIdx) => handleImageClick(event, imageIdx)}
@@ -302,7 +302,7 @@ const Index = () => {
               ))}
             </div>
           )}
-          
+
           <div className="mt-8 text-center">
             <Link to="/events">
               <Button variant="outline" size="lg">
@@ -334,7 +334,7 @@ const Index = () => {
               </div>
             </motion.div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {(showAllPromos ? promoCodes : promoCodes.slice(0, 3)).map((promo, idx) => (
                 <motion.div
                   key={promo._id}
@@ -443,9 +443,9 @@ const Index = () => {
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.07 }}
                 >
-                  <EventCard 
-                    event={event} 
-                    index={idx} 
+                  <EventCard
+                    event={event}
+                    index={idx}
                     onBookNow={handleBookEvent}
                     onViewDetails={(e) => navigate(`/events/${e._id}`)}
                     onImageClick={(imageIdx) => handleImageClick(event, imageIdx)}
@@ -662,7 +662,7 @@ const Index = () => {
             </h2>
             <p className="mt-2 text-sm sm:text-base text-muted-foreground">Three simple steps to your next great experience</p>
           </motion.div>
-          <div className="grid gap-6 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-3">
             {[
               { icon: <Sparkles className="h-6 w-6" />, title: "Discover", desc: "Browse thousands of events across categories that match your interests." },
               { icon: <Users className="h-6 w-6" />, title: "Book", desc: "Secure your spot with our seamless booking experience and instant confirmations." },
@@ -711,7 +711,7 @@ const Index = () => {
               </Link>
             </motion.div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {reviews.map((review, i) => (
                 <motion.div key={review._id}
                   initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
@@ -720,13 +720,12 @@ const Index = () => {
                   {/* Stars */}
                   <div className="flex items-center justify-between">
                     <div className="flex gap-0.5">
-                      {[1,2,3,4,5].map(s => (
+                      {[1, 2, 3, 4, 5].map(s => (
                         <Star key={s} className={`h-4 w-4 ${s <= review.score ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/20"}`} />
                       ))}
                     </div>
-                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                      review.type === "event" ? "bg-primary/10 text-primary" : "bg-orange-500/10 text-orange-500"
-                    }`}>
+                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${review.type === "event" ? "bg-primary/10 text-primary" : "bg-orange-500/10 text-orange-500"
+                      }`}>
                       {review.type === "event" ? "🎫 Event" : "🛠️ Service"}
                     </span>
                   </div>
@@ -791,7 +790,7 @@ const Index = () => {
               Join hundreds of merchants who trust TilluEvents to manage and promote their events to thousands of attendees.
             </p>
             <Link to="/register" className="relative mt-8 inline-block">
-              <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
+              <Button size="lg" className="bg-white text-primary hover:bg-white/90 border-0 font-semibold">
                 Get Started Free <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>

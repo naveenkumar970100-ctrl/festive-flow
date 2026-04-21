@@ -70,7 +70,7 @@ const AboutUs = () => (
       <img
         src={aboutHero}
         alt="Elegant event management team coordinating a luxury celebration"
-        className="h-[65vh] w-full object-cover"
+        className="h-[75vh] w-full object-cover"
         loading="eager"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
@@ -83,7 +83,7 @@ const AboutUs = () => (
             className="max-w-xl"
           >
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">About Us</p>
-            <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
+            <h1 className="mt-4 font-display text-lg sm:text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
               We build <span className="text-primary">unforgettable</span> event experiences
             </h1>
             <p className="mt-5 text-lg text-white/75">
@@ -116,7 +116,7 @@ const AboutUs = () => (
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
             >
-              <div className="font-display text-4xl font-bold text-primary">{s.value}</div>
+              <div className="font-display text-xl sm:text-4xl font-bold text-primary">{s.value}</div>
               <div className="mt-1 text-sm text-muted-foreground">{s.label}</div>
             </motion.div>
           ))}
@@ -177,7 +177,7 @@ const AboutUs = () => (
           </div>
           {/* Floating badge */}
           <div className="absolute -bottom-5 -left-5 rounded-2xl border border-border bg-card p-4 shadow-xl">
-            <div className="font-display text-3xl font-bold text-primary">12+</div>
+            <div className="font-display text-xl sm:text-3xl font-bold text-primary">12+</div>
             <div className="text-xs text-muted-foreground">Years of excellence</div>
           </div>
         </motion.div>
@@ -302,7 +302,7 @@ const AboutUs = () => (
         viewport={{ once: true }}
         className="rounded-3xl bg-gradient-to-br from-primary/20 via-secondary to-background border border-primary/20 p-12 text-center"
       >
-        <h2 className="font-display text-4xl font-bold">Ready to create something extraordinary?</h2>
+        <h2 className="font-display text-xl sm:text-4xl font-bold">Ready to create something extraordinary?</h2>
         <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
           Let's bring your vision to life. Whether it's an intimate gathering or a grand celebration, our team is ready.
         </p>

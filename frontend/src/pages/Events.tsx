@@ -208,7 +208,7 @@ const Events = () => {
         <img
           src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=1600&q=80"
           alt="Browse Events"
-          className="h-[65vh] w-full object-cover"
+          className="h-[75vh] w-full object-cover"
           loading="eager"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
@@ -221,7 +221,7 @@ const Events = () => {
               className="max-w-xl"
             >
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Browse Events</p>
-              <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
+              <h1 className="mt-4 font-display text-lg sm:text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
                 Discover events that <span className="text-primary">move</span> you
               </h1>
               <p className="mt-5 text-lg text-white/75">
@@ -324,12 +324,12 @@ const Events = () => {
               viewport={{ once: true }}
               className="mb-8"
             >
-              <h2 className="font-display text-2xl font-bold md:text-3xl">
+              <h2 className="font-display text-lg sm:text-2xl font-bold md:text-3xl">
                 <span className="text-gradient">Exclusive</span> Offers
               </h2>
               <p className="mt-1 text-muted-foreground">Active promo codes for your next booking</p>
             </motion.div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {promoCodes.slice(0, 3).map((promo, idx) => (
                 <motion.div
                   key={promo._id}

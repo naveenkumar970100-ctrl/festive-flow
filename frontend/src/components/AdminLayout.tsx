@@ -11,7 +11,7 @@ const AdminLayout = ({ children }: { children: ReactNode }) => {
       <Navbar hideDashboardLinks={true} onSidebarToggle={() => setSidebarOpen(o => !o)} />
       <div className="flex flex-1 w-full pt-16">
         <AdminSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} onToggle={() => setSidebarOpen(o => !o)} />
-        <main className="flex-1 w-full overflow-auto min-w-0 px-2 sm:pl-8 sm:pr-8 lg:px-12">{children}</main>
+        <main className="flex-1 w-full overflow-auto min-w-0 px-2 sm:px-8 lg:px-14 xl:px-20">{children}</main>
       </div>
       <Footer />
     </div>

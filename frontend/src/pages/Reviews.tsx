@@ -50,7 +50,7 @@ const Reviews = () => {
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary mb-6">
               <Star className="h-4 w-4 fill-primary" /> Customer Reviews
             </span>
-            <h1 className="font-display text-4xl font-bold md:text-6xl mb-4">
+            <h1 className="font-display text-xl sm:text-4xl font-bold md:text-6xl mb-4">
               What Our <span className="text-gradient">Customers</span> Say
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
@@ -70,7 +70,7 @@ const Reviews = () => {
             ].map((stat, i) => (
               <div key={i} className="rounded-2xl border border-border bg-card p-4 text-center">
                 <div className="text-2xl mb-1">{stat.icon}</div>
-                <div className="font-display text-2xl font-bold text-gradient">{stat.value}</div>
+                <div className="font-display text-lg sm:text-2xl font-bold text-gradient">{stat.value}</div>
                 <div className="text-xs text-muted-foreground mt-1">{stat.label}</div>
               </div>
             ))}
@@ -193,7 +193,7 @@ const Reviews = () => {
       <section className="py-16 bg-secondary/30">
         <div className="container mx-auto text-center max-w-2xl">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <h2 className="font-display text-3xl font-bold mb-4">Share Your Experience</h2>
+            <h2 className="font-display text-xl sm:text-3xl font-bold mb-4">Share Your Experience</h2>
             <p className="text-muted-foreground mb-6">
               Booked an event or service with us? Your review helps thousands of others make the right choice.
               Log in to your dashboard and rate your completed bookings.

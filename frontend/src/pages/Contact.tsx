@@ -41,13 +41,13 @@ const Contact = () => {
     <Layout>
       {/* ── Hero ─────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden">
-        <img src={contactHero} alt="Event planning consultation" className="h-[65vh] w-full object-cover" loading="eager" />
+        <img src={contactHero} alt="Event planning consultation" className="h-[75vh] w-full object-cover" loading="eager" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
         <div className="absolute inset-0 flex items-center">
           <div className="container mx-auto">
             <motion.div initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="max-w-xl">
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Contact Us</p>
-              <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
+              <h1 className="mt-4 font-display text-lg sm:text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
                 Let's plan your next event with <span className="text-primary">clarity</span>
               </h1>
               <p className="mt-5 text-lg text-white/75">
@@ -79,7 +79,7 @@ const Contact = () => {
               { value: "24/7",   label: "On-Event Support" },
             ].map((s, i) => (
               <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
-                <div className="font-display text-4xl font-bold text-primary">{s.value}</div>
+                <div className="font-display text-xl sm:text-4xl font-bold text-primary">{s.value}</div>
                 <div className="mt-1 text-sm text-muted-foreground">{s.label}</div>
               </motion.div>
             ))}
@@ -100,16 +100,16 @@ const Contact = () => {
               Whether you're planning an intimate gathering or a large-scale celebration, our team is ready to guide you through every decision. Reach out — we typically respond within 2 hours.
             </p>
 
-            <div className="mt-8 grid gap-4">
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-1">
               {CONTACT_INFO.map((item) => (
-                <div key={item.title} className="flex items-start gap-4 rounded-xl border border-border bg-card p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                    <item.icon className="h-5 w-5 text-primary" />
+                <div key={item.title} className="flex items-start gap-2 sm:gap-4 rounded-xl border border-border bg-card p-3 sm:p-4">
+                  <div className="flex h-7 w-7 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <item.icon className="h-3.5 w-3.5 sm:h-5 sm:w-5 text-primary" />
                   </div>
-                  <div className="flex-1">
-                    <div className="font-semibold text-foreground text-sm">{item.title}</div>
-                    <div className="text-sm text-muted-foreground">{item.desc}</div>
-                    <div className="mt-1 font-medium text-primary text-sm">{item.value}</div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-foreground text-[11px] sm:text-sm">{item.title}</div>
+                    <div className="text-[10px] sm:text-sm text-muted-foreground line-clamp-2">{item.desc}</div>
+                    <div className="mt-0.5 font-medium text-primary text-[10px] sm:text-sm truncate">{item.value}</div>
                   </div>
                 </div>
               ))}
@@ -118,7 +118,7 @@ const Contact = () => {
             {/* Second image - placed below contact info */}
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="relative mt-8 overflow-hidden rounded-3xl shadow-2xl">
               <img
-                src="https://images.unsplash.com/photo-1556761175-5973b08e79b2?w=900&q=80"
+                src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=900&q=80"
                 alt="Our team ready to assist"
                 className="h-[320px] w-full object-cover"
               />
@@ -135,10 +135,10 @@ const Contact = () => {
             <div className="rounded-3xl border border-border bg-card p-8 shadow-xl">
               <div className="mb-6 flex items-center gap-3">
                 <MessageSquare className="h-6 w-6 text-primary" />
-                <h3 className="font-display text-2xl font-bold">Send us a message</h3>
+                <h3 className="font-display text-lg sm:text-2xl font-bold">Send us a message</h3>
               </div>
               <form onSubmit={handleSubmit} className="grid gap-4">
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-muted-foreground">Your Name *</label>
                     <Input placeholder="John Doe" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-secondary" required />
@@ -177,7 +177,7 @@ const Contact = () => {
       {/* ── CTA ─────────────────────────────────────── */}
       <section className="container mx-auto pb-20">
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl bg-gradient-to-br from-primary/20 via-secondary to-background border border-primary/20 p-12 text-center">
-          <h2 className="font-display text-4xl font-bold">Still have questions?</h2>
+          <h2 className="font-display text-xl sm:text-4xl font-bold">Still have questions?</h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
             Our support team is available Monday–Friday, 9am–6pm. We typically respond within 2 hours.
           </p>

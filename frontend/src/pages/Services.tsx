@@ -294,7 +294,7 @@ const Services = () => {
     <Layout>
       {/* ── Hero ─────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden">
-        <img src={servicesHero} alt="Our Services" className="h-[65vh] w-full object-cover" loading="eager" />
+        <img src={servicesHero} alt="Our Services" className="h-[75vh] w-full object-cover" loading="eager" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
         <div className="absolute inset-0 flex items-center">
           <div className="container mx-auto">
@@ -305,7 +305,7 @@ const Services = () => {
               className="max-w-xl"
             >
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Our Services</p>
-              <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
+              <h1 className="mt-4 font-display text-lg sm:text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
                 Full-service planning for <span className="text-primary">every</span> kind of event
               </h1>
               <p className="mt-5 text-lg text-white/75">
@@ -337,7 +337,7 @@ const Services = () => {
               { value: "98%", label: "Satisfaction Rate" },
             ].map((s, i) => (
               <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
-                <div className="font-display text-4xl font-bold text-primary">{s.value}</div>
+                <div className="font-display text-xl sm:text-4xl font-bold text-primary">{s.value}</div>
                 <div className="mt-1 text-sm text-muted-foreground">{s.label}</div>
               </motion.div>
             ))}
@@ -557,12 +557,12 @@ const Services = () => {
               viewport={{ once: true }}
               className="mb-12"
             >
-              <h2 className="font-display text-3xl font-bold md:text-4xl">
+              <h2 className="font-display text-xl sm:text-3xl font-bold md:text-4xl">
                 <span className="text-gradient">Exclusive</span> Offers
               </h2>
               <p className="mt-2 text-muted-foreground">Active promo codes for your next booking</p>
             </motion.div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {promoCodes.slice(0, 3).map((promo, idx) => (
                 <motion.div
                   key={promo._id}
@@ -621,7 +621,7 @@ const Services = () => {
                 <div className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/40 to-transparent" />
               </div>
               <div className="absolute -bottom-5 -right-5 rounded-2xl border border-border bg-card p-4 shadow-xl">
-                <div className="font-display text-3xl font-bold text-primary">50K+</div>
+                <div className="font-display text-xl sm:text-3xl font-bold text-primary">50K+</div>
                 <div className="text-xs text-muted-foreground">Satisfied clients</div>
               </div>
             </motion.div>
@@ -635,7 +635,7 @@ const Services = () => {
               <p className="mt-4 text-muted-foreground leading-relaxed">
                 EventFlow brings together the best event professionals under one platform. Whether you need a full wedding package or just a caterer for a corporate lunch, we make the booking process effortless and transparent.
               </p>
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2">
                 {WHY_US.map((item) => (
                   <div key={item.title} className="rounded-xl border border-border bg-card p-4">
                     <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
@@ -678,7 +678,7 @@ const Services = () => {
       {/* ── CTA ───────────────────────────────────────── */}
       <section className="container mx-auto pb-20">
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl bg-gradient-to-br from-primary/20 via-secondary to-background border border-primary/20 p-12 text-center">
-          <h2 className="font-display text-4xl font-bold">Ready to start planning?</h2>
+          <h2 className="font-display text-xl sm:text-4xl font-bold">Ready to start planning?</h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
             Let our team help you find the perfect service package for your next event. Get in touch or explore upcoming events now.
           </p>
@@ -1053,7 +1053,7 @@ const Services = () => {
             )}
 
             <div className="p-6">
-              <h3 className="font-display text-2xl font-bold text-foreground mb-4">
+              <h3 className="font-display text-lg sm:text-2xl font-bold text-foreground mb-4">
                 {showDetailsModal.name}
               </h3>
 

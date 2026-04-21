@@ -61,7 +61,7 @@ const Portfolio = () => (
   <Layout>
     {/* ── Hero ─────────────────────────────────────── */}
     <section className="relative isolate overflow-hidden">
-      <img src={portfolioHero} alt="Our Portfolio" className="h-[65vh] w-full object-cover" loading="eager" />
+      <img src={portfolioHero} alt="Our Portfolio" className="h-[75vh] w-full object-cover" loading="eager" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
       <div className="absolute inset-0 flex items-center">
         <div className="container mx-auto">
@@ -72,7 +72,7 @@ const Portfolio = () => (
             className="max-w-xl"
           >
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Our Portfolio</p>
-            <h1 className="mt-4 font-display text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
+            <h1 className="mt-4 font-display text-lg sm:text-2xl font-bold leading-tight text-white sm:text-5xl md:text-6xl">
               A portfolio shaped by <span className="text-primary">atmosphere</span>, scale, and detail
             </h1>
             <p className="mt-5 text-lg text-white/75">
@@ -99,7 +99,7 @@ const Portfolio = () => (
         <div className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
           {METRICS.map((m, i) => (
             <motion.div key={m.label} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
-              <div className="font-display text-4xl font-bold text-primary">{m.value}</div>
+              <div className="font-display text-xl sm:text-4xl font-bold text-primary">{m.value}</div>
               <div className="mt-1 text-sm text-muted-foreground">{m.label}</div>
             </motion.div>
           ))}
@@ -194,7 +194,7 @@ const Portfolio = () => (
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/40 to-transparent" />
             </div>
             <div className="absolute -bottom-5 -left-5 rounded-2xl border border-border bg-card p-4 shadow-xl">
-              <div className="font-display text-3xl font-bold text-primary">98%</div>
+              <div className="font-display text-xl sm:text-3xl font-bold text-primary">98%</div>
               <div className="text-xs text-muted-foreground">Client satisfaction</div>
             </div>
           </motion.div>
@@ -208,7 +208,7 @@ const Portfolio = () => (
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">Testimonials</p>
         <h2 className="font-display mt-3 text-4xl font-bold">What our clients say</h2>
       </motion.div>
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3">
         {[
           { quote: "TilluEvents transformed our annual summit into a world-class experience. The attention to detail was unmatched.", name: "Sarah Chen", role: "VP Operations, NovaTech" },
           { quote: "Our wedding was everything we dreamed of and more. The team managed every tiny detail so we could just enjoy the day.", name: "James & Priya Harrington", role: "Wedding Clients" },
@@ -226,7 +226,7 @@ const Portfolio = () => (
     {/* ── CTA ───────────────────────────────────────── */}
     <section className="container mx-auto pb-20">
       <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl bg-gradient-to-br from-primary/20 via-secondary to-background border border-primary/20 p-12 text-center">
-        <h2 className="font-display text-4xl font-bold">Let's create your next success story</h2>
+        <h2 className="font-display text-2xl sm:text-4xl font-bold">Let's create your next success story</h2>
         <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
           Your event deserves a place in our portfolio. Let's build something extraordinary together.
         </p>

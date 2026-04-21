@@ -75,7 +75,7 @@ const BookingHistory = () => {
                 <p className="text-sm mt-2">Your completed bookings will appear here</p>
               </div>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {bookings.map((booking, index) => (
                   <motion.div
                     key={booking._id}
@@ -85,11 +85,11 @@ const BookingHistory = () => {
                     className="rounded-xl border border-border bg-card overflow-hidden hover:shadow-lg transition-shadow"
                   >
                     {/* Card Header */}
-                    <div className="bg-gradient-to-r from-primary/10 to-secondary/10 p-4 border-b border-border">
+                    <div className="bg-gradient-to-r from-primary/10 to-secondary/10 p-2 sm:p-4 border-b border-border">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Ticket className="h-4 w-4 text-primary" />
-                          <span className="font-semibold text-sm">
+                          <span className="font-semibold text-[11px] sm:text-sm line-clamp-1">
                             {booking.event?.title || booking.serviceName}
                           </span>
                         </div>
@@ -100,12 +100,11 @@ const BookingHistory = () => {
                     </div>
 
                     {/* Card Body */}
-                    <div className="p-4 space-y-3">
+                    <div className="p-2 sm:p-4 space-y-2 sm:space-y-3">
                       {/* Date & Time */}
                       <div className="flex items-start gap-2">
                         <Clock className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                        <div className="text-sm">
-                          <div className="font-medium">{new Date(booking.datetime).toLocaleDateString()}</div>
+                        <div className="text-[11px] sm:text-sm"><div className="font-medium">{new Date(booking.datetime).toLocaleDateString()}</div>
                           <div className="text-xs text-muted-foreground">
                             {new Date(booking.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </div>
@@ -116,8 +115,7 @@ const BookingHistory = () => {
                       {booking.event?.location && (
                         <div className="flex items-start gap-2">
                           <MapPin className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                          <div className="text-sm">
-                            <div className="font-medium">{booking.event.location}</div>
+                          <div className="text-[11px] sm:text-sm"><div className="font-medium">{booking.event.location}</div>
                             <button
                               onClick={() => {
                                 const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.event.location)}`;
@@ -135,8 +133,7 @@ const BookingHistory = () => {
                       {booking.assignedTo && (
                         <div className="flex items-start gap-2">
                           <User className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                          <div className="text-sm">
-                            <div className="font-medium">{booking.assignedTo.name}</div>
+                          <div className="text-[11px] sm:text-sm"><div className="font-medium">{booking.assignedTo.name}</div>
                             <div className="text-xs text-muted-foreground">{booking.assignedTo.email}</div>
                           </div>
                         </div>

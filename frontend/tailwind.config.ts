@@ -10,10 +10,10 @@ export default {
       padding: {
         DEFAULT: "0.5rem",
         sm: "2rem",
-        md: "2.5rem",
-        lg: "3.5rem",
-        xl: "4rem",
-        "2xl": "5rem",
+        md: "3rem",
+        lg: "5rem",
+        xl: "7rem",
+        "2xl": "9rem",
       },
       screens: {
         sm: "100%",

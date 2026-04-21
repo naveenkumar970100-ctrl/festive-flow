@@ -121,7 +121,7 @@ const Blog = () => {
             <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
               <Tag className="h-3.5 w-3.5" /> TilluEvents Blog
             </span>
-            <h1 className="font-display mt-4 text-5xl font-bold leading-tight md:text-6xl">
+            <h1 className="font-display mt-4 text-2xl font-bold leading-tight sm:text-5xl md:text-6xl">
               Insights &amp; <span className="text-primary">Inspiration</span>
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
